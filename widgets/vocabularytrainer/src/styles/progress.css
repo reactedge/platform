@@ -1,0 +1,11 @@
+.vocabularytrainer-progress {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: 1rem;
+    color: var(--vt-muted, #69738a);
+    font-size: .9rem;
+}
+.vocabularytrainer-progress p { margin: 0; }
+.vocabularytrainer-progress strong { color: var(--vt-ink, #20283c); }
+.vocabularytrainer-progress__timer { color: var(--vt-accent, #5548d9); }
