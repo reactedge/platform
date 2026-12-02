@@ -24,22 +24,22 @@ export function WidgetVocabularyTrainerView({ title, screen }: Props) {
 }
 
 function ScreenContent({ screen }: { readonly screen: VocabularyTrainerScreen }) {
-    switch (screen.kind) {
-        case 'loading':
-            return <LoadingState />;
-        case 'unavailable':
-            return <ServiceUnavailable onRetry={screen.onRetry} />;
-        case 'complete':
-            return (
+    return (
+        <>
+            {screen.kind === 'loading' && <LoadingState />}
+            {screen.kind === 'unavailable' && (
+                <ServiceUnavailable onRetry={screen.onRetry} />
+            )}
+            {screen.kind === 'complete' && (
                 <GameSummary
                     correct={screen.correct}
                     total={screen.total}
                     onRestart={screen.onRestart}
                 />
-            );
-        case 'playing':
-            return <PlayingScreen screen={screen} />;
-    }
+            )}
+            {screen.kind === 'playing' && <PlayingScreen screen={screen} />}
+        </>
+    );
 }
 
 function PlayingScreen({
