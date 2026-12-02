@@ -1,4 +1,4 @@
-import type { VocabularyWord } from '../../services/vocabulary/word.ts';
+import type { VocabularyWord } from '../services/vocabulary/word.ts';
 
 export type VocabularyTrainerScreen =
     | { readonly kind: 'loading' }

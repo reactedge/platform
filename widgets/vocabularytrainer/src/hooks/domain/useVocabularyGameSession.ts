@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { VocabularyWord } from '../../services/vocabulary/word.ts';
-import { createGameDeck } from './gameDeck.ts';
-import { useCardRevealTimer } from './useCardRevealTimer.ts';
+import { createGameDeck } from '../../components/WidgetVocabularyTrainer/gameDeck.ts';
+import { useCardRevealTimer } from '../ui/useCardRevealTimer.ts';
 
 type GameSession = {
     readonly deck: VocabularyWord[];

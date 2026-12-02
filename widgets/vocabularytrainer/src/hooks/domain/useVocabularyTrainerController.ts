@@ -1,8 +1,8 @@
 import type { WidgetConfig } from '../../bootstrap/config/Config.ts';
 import type { VocabularyWord } from '../../services/vocabulary/word.ts';
 import { useVocabularyGameSession } from './useVocabularyGameSession.ts';
-import { useVocabularyWords } from './useVocabularyWords.ts';
-import type { VocabularyTrainerScreen } from './screen.ts';
+import { useVocabularyWords } from '../infra/useVocabularyWords.ts';
+import type { VocabularyTrainerScreen } from '../../types/vocabularyTrainerScreen.ts';
 
 const EMPTY_WORDS: VocabularyWord[] = [];
 

@@ -1,6 +1,6 @@
 import type { WidgetConfig } from '../bootstrap/config/Config.ts';
 import { useSystemState } from '../state/System/useSystemState.ts';
-import { useVocabularyTrainerController } from './WidgetVocabularyTrainer/useVocabularyTrainerController.ts';
+import { useVocabularyTrainerController } from '../hooks/domain/useVocabularyTrainerController.ts';
 import { WidgetVocabularyTrainerView } from './WidgetVocabularyTrainer/View.tsx';
 
 type Props = { config: WidgetConfig };

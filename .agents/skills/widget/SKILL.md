@@ -21,6 +21,10 @@ This document contains widget-specific standards.
 - API entry points: `api/package.ts` is the package export entry point. Each widget must also
   keep exactly one variant entry point: `api/widget.tsx`, `api/runtime-widget.tsx`, or `api/runtime-shadow-widget.tsx`, according to
   its template. Preserve the existing variant filename and public API.
+- Hook placement: Put feature hooks (controllers and domain, infrastructure, or UI behavior) under
+  `src/hooks/`, organized by responsibility or feature. Do not place hook files under
+  `src/components/` or a component's child-component folder. Hooks that expose state owned by a
+  provider may stay beside that provider under `src/state/`.
 
 ### Bootstrap folder responsability:
 - Config validation: `src/bootstrap/config/` owns widget configuration and schema files.
@@ -57,7 +61,8 @@ This document contains widget-specific standards.
   `screen` or `status` union when the UI has mutually exclusive loading, error, active, and
   completed states; this keeps impossible combinations out of the view.
   Keep the widget component as a small composition point that calls the controller and renders
-  the view. Put the hook near its feature components. If the controller itself starts combining
+  the view. Place the controller under `src/hooks/` in the appropriate feature/responsibility
+  folder. If the controller itself starts combining
   distinct lifecycles, split those into focused feature hooks and compose them in the controller.
   Do not create a controller merely to move JSX, duplicate state ownership, or collect unrelated
   widget concerns into one catch-all object. Keep the view model scoped to the feature and do not

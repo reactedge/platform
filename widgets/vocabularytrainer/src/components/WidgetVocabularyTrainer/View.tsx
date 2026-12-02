@@ -1,4 +1,4 @@
-import type { VocabularyTrainerScreen } from './screen.ts';
+import type { VocabularyTrainerScreen } from '../../types/vocabularyTrainerScreen.ts';
 import { Card } from './Card.tsx';
 import { GameProgress } from './GameProgress.tsx';
 import { GameSummary } from './GameSummary.tsx';
