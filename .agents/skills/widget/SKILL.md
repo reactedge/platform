@@ -45,11 +45,21 @@ This document contains widget-specific standards.
   When related values need to travel together, group them into a typed object by purpose.
   Avoid arbitrary bags that combine unrelated concerns, and do not use grouping to hide excessive handler forwarding.
 
-- use controller: When a widget component mostly coordinates feature state, domain hooks, and
-  callbacks to assemble grouped props for a child, consider extracting that
-  composition into a feature-scoped controller hook. the component should remain focused on rendering.
-  Do not create a controller merely to move JSX, duplicate state ownership, or collect
-  unrelated widget concerns into one catch-all object.
+- feature controller: Keep a React component focused on rendering. Extract orchestration into a
+  feature-scoped controller hook when the component owns multiple related state transitions or
+  effects, such as service loading/retry plus a game/session lifecycle, timers, and response
+  handling. A useful signal is that understanding the component requires following effects,
+  callbacks, and conditional screen branches in addition to its JSX.
+  The controller owns that feature's state, lifecycle effects, and action handlers, then returns
+  a typed view model containing only the data and actions the UI needs. Prefer a discriminated
+  `screen` or `status` union when the UI has mutually exclusive loading, error, active, and
+  completed states; this keeps impossible combinations out of the view.
+  Keep the widget component as a small composition point that calls the controller and renders
+  the view. Put the hook near its feature components. If the controller itself starts combining
+  distinct lifecycles, split those into focused feature hooks and compose them in the controller.
+  Do not create a controller merely to move JSX, duplicate state ownership, or collect unrelated
+  widget concerns into one catch-all object. Keep the view model scoped to the feature and do not
+  use it to hide excessive prop drilling.
 
 - destructured parameters: destructure controller result, then use those names directly.
   Avoid keeping the whole result under a generic variable such as `controller` throughout the render.
