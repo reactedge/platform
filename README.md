@@ -60,7 +60,7 @@ npm ci
 From the repository root, start the local configuration UI:
 
 ```bash
-mise run configure-ui
+mise run configure:ui
 ```
 
 Or use `npm run configure:ui` if Node is already available. The UI itself needs
@@ -73,6 +73,8 @@ no installed project dependencies. Open <http://127.0.0.1:4173> in your browser.
    your Magento installation), then choose the environment and capabilities.
    If the site has a product catalog, provide an example SKU and category.
    Maps and reviews share one Google API key; reviews also need a Place ID.
+   The Vocabulary Trainer API defaults to `http://localhost:8000`. Set its base
+   URL to the word service address reachable from the browser.
 3. Click **Review changes** to inspect the workspace setup, allowed URL hosts,
    and files to change. The Site URL host is included automatically; local
    hosts are included in development. Add other domains only for absolute URLs

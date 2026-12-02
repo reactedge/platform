@@ -64,6 +64,33 @@ test('rejects unsafe store paths and incomplete optional services before writing
     } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test('Vocabulary Trainer API URL defaults for older stores and is scoped to its widget', () => {
+    const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
+    try {
+        writeWorkspaceSample(root);
+        for (const dir of ['widgets/vocabularytrainer', 'widgets/usp', 'packages/widget-template/runtime']) {
+            mkdirSync(join(root, dir, 'public'), { recursive: true });
+        }
+        writeFileSync(join(root, '.env.fr'), 'SITEURL=https://example.org\n');
+        const config = { ...readConfiguration(root, 'fr'), targetRoot: join(root, 'site') };
+        assert.equal(config.vocabularytrainerApiBaseUrl, 'http://localhost:8000');
+
+        const configured = { ...config, vocabularytrainerApiBaseUrl: 'https://words.example.org/api///' };
+        const runtime = (dir: string) => JSON.parse(readFileSync(join(root, dir, 'public/reactedge-runtime.json'), 'utf8'));
+        const preview = applyConfiguration(root, configured);
+        assert.ok(preview.changed.includes('widgets/vocabularytrainer/public/reactedge-runtime.json'));
+        assert.deepEqual(runtime('widgets/vocabularytrainer').integrations.vocabularytrainerApi, {
+            baseUrl: 'https://words.example.org/api',
+        });
+        assert.equal(runtime('widgets/usp').integrations.vocabularytrainerApi, undefined);
+        assert.equal(runtime('packages/widget-template/runtime').integrations.vocabularytrainerApi, undefined);
+        assert.equal(readConfiguration(root, 'fr').vocabularytrainerApiBaseUrl, configured.vocabularytrainerApiBaseUrl);
+        assert.throws(() => previewConfiguration(root, { ...config, vocabularytrainerApiBaseUrl: 'ftp://example.org' }), /Vocabulary Trainer API URL/);
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+});
+
 test('sites without a catalog do not require or write demo SKU and category', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
     const targetParent = mkdtempSync(join(tmpdir(), 'reactedge-target-'));
