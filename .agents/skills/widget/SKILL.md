@@ -25,6 +25,8 @@ This document contains widget-specific standards.
   `src/hooks/`, organized by responsibility or feature. Do not place hook files under
   `src/components/` or a component's child-component folder. Hooks that expose state owned by a
   provider may stay beside that provider under `src/state/`.
+- Empty directories: Remove empty directories left behind by scaffolding or refactors (for example,
+  an unused `src/services/magento/`) instead of keeping placeholder folders.
 
 ### Bootstrap folder responsability:
 - Config validation: `src/bootstrap/config/` owns widget configuration and schema files.
