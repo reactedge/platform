@@ -9,6 +9,9 @@ Your responsibility is to implement and maintain widgets in the ReactEdge platfo
 For any widget creation or modification, follow:
 .agents/skills/widget/SKILL.md
 
+When working on the Vocabulary Trainer widget, also follow the feature guidance in
+.codex/agents/vocabulary-trainer-agent.toml.
+
 Stay within widget-related responsibilities.
 Report completed work and validation results.
 """
