@@ -64,6 +64,7 @@ README-DEPLOY-DEMO.md
 
 widgets/**/.github
 widgets/*.zip
+/widgets/vocabularytrainer/
 public/*
 
 # Python bytecode

@@ -137,6 +137,28 @@ else
     CMSBLOCK_API_BASE_URL=""
 fi
 
+prompt \
+    "Vocabulary Trainer API base URL" \
+    VOCABULARYTRAINER_API_BASE_URL \
+    "http://localhost:8000"
+
+if ! VOCABULARYTRAINER_API_JSON=$(node --input-type=module - "$VOCABULARYTRAINER_API_BASE_URL" <<'NODE'
+const value = process.argv[2];
+try {
+    const url = new URL(value);
+    if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || /[\r\n']/.test(value)) {
+        process.exit(1);
+    }
+    process.stdout.write(JSON.stringify({ baseUrl: value.trim().replace(/\/+$/, '') }));
+} catch {
+    process.exit(1);
+}
+NODE
+); then
+    echo "Vocabulary Trainer API URL must be an http(s) URL without newlines or apostrophes."
+    exit 1
+fi
+
 
 REACTEDGE_ROOT="$(dirname "$TARGET_ROOT")/reactedge"
 
@@ -327,12 +349,18 @@ for dir in "$ROOT"/widgets/*; do
     }"
         fi
 
+        VOCABULARYTRAINER_API_CONFIG=""
+        if [[ "$WIDGET_NAME" == "vocabularytrainer" ]]; then
+            VOCABULARYTRAINER_API_CONFIG=",
+    \"vocabularytrainerApi\": $VOCABULARYTRAINER_API_JSON"
+        fi
+
         cat > "$dir/public/reactedge-runtime.json" <<EOF
 {
   "integrations": {
     "magentoGraphql": {
       "api": "$SITEURL/graphql"
-    }$CMSBLOCK_API_CONFIG$INTENT_API_CONFIG$GOOGLE_API_CONFIG$CLOUDFLARE_TURNSTILE_CONFIG
+    }$CMSBLOCK_API_CONFIG$VOCABULARYTRAINER_API_CONFIG$INTENT_API_CONFIG$GOOGLE_API_CONFIG$CLOUDFLARE_TURNSTILE_CONFIG
   },
   "context": {
     "storeCode": "$STORE_CODE",
@@ -386,6 +414,7 @@ CATEGORY=$CATEGORY
 INTENT_DISCOVERY_ENABLED=$INTENT_DISCOVERY_ENABLED
 CMSBLOCK_ENABLED=$CMSBLOCK_ENABLED
 CMSBLOCK_API_BASE_URL="$CMSBLOCK_API_BASE_URL"
+VOCABULARYTRAINER_API_BASE_URL='$VOCABULARYTRAINER_API_BASE_URL'
 SELLER_LISTING_ENABLED=$SELLER_LISTING_ENABLED
 DEFAULT_SELLER_ID="${DEFAULT_SELLER_ID:-}"
 CLOUDFLARE_TURNSTILE_ENABLED=$CLOUDFLARE_TURNSTILE_ENABLED
