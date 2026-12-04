@@ -1,0 +1,33 @@
+.vocabularytrainer-levels { text-align: center; }
+
+.vocabularytrainer-levels h3 { margin: 0 0 1rem; }
+
+.vocabularytrainer-levels__options {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.vocabularytrainer-levels button {
+    min-height: 2.75rem;
+    padding: .5rem 1rem;
+    border: 1px solid var(--vt-primary);
+    border-radius: .6rem;
+    background: var(--vt-surface);
+    color: var(--vt-primary);
+    font-weight: 650;
+}
+
+.vocabularytrainer-levels button:hover {
+    background: var(--vt-primary);
+    color: var(--vt-primary-foreground);
+}
+
+.vocabularytrainer-levels button:focus-visible {
+    outline: 2px solid var(--vt-primary);
+    outline-offset: 3px;
+}

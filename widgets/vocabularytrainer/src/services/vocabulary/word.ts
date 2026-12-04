@@ -3,25 +3,19 @@ export type VocabularyWord = {
     french: string;
 };
 
-export function parseWords(input: unknown): VocabularyWord[] {
-    if (!Array.isArray(input)) {
-        throw new Error('Vocabulary service returned an invalid word list.');
+export function parseWord(input: unknown): VocabularyWord {
+    if (
+        typeof input !== 'object' || input === null ||
+        !('english' in input) || !('french' in input) ||
+        typeof input.english !== 'string' ||
+        typeof input.french !== 'string' ||
+        !input.english.trim() || !input.french.trim()
+    ) {
+        throw new Error('Vocabulary service returned an invalid word.');
     }
 
-    return input.map((item, index) => {
-        if (
-            typeof item !== 'object' || item === null ||
-            !('english' in item) || !('french' in item) ||
-            typeof item.english !== 'string' ||
-            typeof item.french !== 'string' ||
-            !item.english.trim() || !item.french.trim()
-        ) {
-            throw new Error(`Vocabulary record ${index + 1} is invalid.`);
-        }
-
-        return {
-            english: item.english.trim(),
-            french: item.french.trim(),
-        };
-    });
+    return {
+        english: input.english.trim(),
+        french: input.french.trim(),
+    };
 }

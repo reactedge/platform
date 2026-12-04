@@ -3,7 +3,7 @@ import { parseConfig, type SchemaWidgetConfig } from './ConfigSchema.ts';
 import { parseRuntimeConfig, type SchemaRuntimeConfig } from './ConfigSchemaRuntime.ts';
 
 export interface WidgetConfig {
-    readonly data: { title: string };
+    readonly data: SchemaWidgetConfig['data'];
     readonly game: {
         cardsPerGame: number;
         revealAfterSeconds: number | null;

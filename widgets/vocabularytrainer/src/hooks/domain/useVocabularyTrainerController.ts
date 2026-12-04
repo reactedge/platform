@@ -1,10 +1,9 @@
+import { useState } from 'react';
 import type { WidgetConfig } from '../../bootstrap/config/Config.ts';
-import type { VocabularyWord } from '../../services/vocabulary/word.ts';
 import { useVocabularyGameSession } from './useVocabularyGameSession.ts';
 import { useVocabularyWords } from '../infra/useVocabularyWords.ts';
 import type { VocabularyTrainerScreen } from '../../types/vocabularyTrainerScreen.ts';
-
-const EMPTY_WORDS: VocabularyWord[] = [];
+import type { VocabularyLevel } from '../../types/vocabularyLevel.ts';
 
 type Props = {
     readonly apiBaseUrl: string;
@@ -15,40 +14,48 @@ export function useVocabularyTrainerController({
     apiBaseUrl,
     game,
 }: Props): VocabularyTrainerScreen {
-    const wordsQuery = useVocabularyWords(apiBaseUrl);
-    const words = wordsQuery.state.kind === 'ready'
-        ? wordsQuery.state.words
-        : EMPTY_WORDS;
+    const [level, setLevel] = useState<VocabularyLevel | null>(null);
+    const wordsQuery = useVocabularyWords(apiBaseUrl, level);
     const session = useVocabularyGameSession(
-        words,
         game.cardsPerGame,
         game.revealAfterSeconds,
+        level !== null && wordsQuery.state.kind === 'ready',
+        wordsQuery.loadNext,
     );
 
+    if (level === null) {
+        return {
+            kind: 'select-level',
+            onSelectLevel: (selectedLevel) => {
+                session.start();
+                setLevel(selectedLevel);
+            },
+        };
+    }
     if (wordsQuery.state.kind === 'loading') {
-        return { kind: 'loading' };
+        return { kind: 'loading', level };
     }
     if (wordsQuery.state.kind === 'unavailable') {
         return { kind: 'unavailable', onRetry: wordsQuery.retry };
     }
-    if (session.session === null) return { kind: 'loading' };
-    if (session.activeWord === undefined) {
-        const total = session.session.deck.length;
+    if (session.session.currentIndex >= game.cardsPerGame) {
         return {
             kind: 'complete',
+            level,
             correct: session.session.correct,
-            total,
-            onRestart: session.start,
+            total: game.cardsPerGame,
+            onRestart: () => setLevel(null),
         };
     }
 
     return {
         kind: 'playing',
+        level,
         current: session.session.currentIndex + 1,
-        total: session.session.deck.length,
+        total: game.cardsPerGame,
         correct: session.session.correct,
         secondsLeft: session.secondsLeft,
-        word: session.activeWord,
+        word: wordsQuery.state.word,
         revealed: session.session.revealed,
         onFlip: session.flip,
         onKnown: () => session.answer(true),
