@@ -3,6 +3,7 @@ import { z } from 'zod';
 export const WidgetConfigSchema = z.object({
     data: z.object({
         title: z.string(),
+        description: z.string().optional(),
     }),
     game: z.object({
         cardsPerGame: z.number().int().positive(),

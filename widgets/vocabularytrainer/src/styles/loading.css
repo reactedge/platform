@@ -1,0 +1,20 @@
+.vocabularytrainer-loading {
+    min-height: 14rem;
+    color: var(--vt-primary-foreground, #ffffff);
+    text-align: center;
+}
+
+.vocabularytrainer-loading__header h2 {
+    margin: 0;
+    font-size: 1.35rem;
+}
+
+.vocabularytrainer-loading__header p {
+    margin: .35rem 0 0;
+    color: rgb(255 255 255 / 84%);
+}
+
+.vocabularytrainer-loading__message {
+    margin: 0;
+    padding: 1.5rem 1rem 0;
+}

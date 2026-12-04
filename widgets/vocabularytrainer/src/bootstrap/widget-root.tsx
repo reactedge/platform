@@ -1,4 +1,3 @@
-import {WIDGET_ID} from "./config/Config.ts";
 import {ActivityContextProvider} from "../activity/Context/ActivityContextProvider.tsx";
 import WidgetWrapper from "./WidgetWrapper.tsx";
 
@@ -15,12 +14,10 @@ export function WidgetRoot({
    hostElement,
 }: WidgetRootProps) {
     return (
-        <div className={`reactedge-${WIDGET_ID}`}>
-            <ActivityContextProvider
-                {...(hostElement ? { hostElement } : {})}
-            >
-                <WidgetWrapper contract={contract} runtime={runtime} />
-            </ActivityContextProvider>
-        </div>
+        <ActivityContextProvider
+            {...(hostElement ? { hostElement } : {})}
+        >
+            <WidgetWrapper contract={contract} runtime={runtime} />
+        </ActivityContextProvider>
     );
 }

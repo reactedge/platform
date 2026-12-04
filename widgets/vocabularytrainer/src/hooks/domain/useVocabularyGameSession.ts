@@ -1,68 +1,48 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { VocabularyWord } from '../../services/vocabulary/word.ts';
-import { createGameDeck } from '../../components/WidgetVocabularyTrainer/gameDeck.ts';
+import { useCallback, useState } from 'react';
 import { useCardRevealTimer } from '../ui/useCardRevealTimer.ts';
 
 type GameSession = {
-    readonly deck: VocabularyWord[];
     readonly currentIndex: number;
     readonly correct: number;
     readonly revealed: boolean;
 };
 
 export function useVocabularyGameSession(
-    words: VocabularyWord[],
     cardsPerGame: number,
     revealAfterSeconds: number | null,
+    wordReady: boolean,
+    loadNext: () => void,
 ) {
-    const [session, setSession] = useState<GameSession | null>(null);
+    const [session, setSession] = useState<GameSession>({
+        currentIndex: 0,
+        correct: 0,
+        revealed: false,
+    });
 
     const start = useCallback(() => {
-        if (words.length === 0) return;
-        setSession({
-            deck: createGameDeck(words, cardsPerGame),
-            currentIndex: 0,
-            correct: 0,
-            revealed: false,
-        });
-    }, [cardsPerGame, words]);
-
-    useEffect(() => start(), [start]);
-
+        setSession({ currentIndex: 0, correct: 0, revealed: false });
+        loadNext();
+    }, [loadNext]);
     const reveal = useCallback(() => {
-        setSession((current) => current
-            ? { ...current, revealed: true }
-            : current);
+        setSession((current) => ({ ...current, revealed: true }));
     }, []);
     const flip = useCallback(() => {
-        setSession((current) => current
-            ? { ...current, revealed: !current.revealed }
-            : current);
+        setSession((current) => ({ ...current, revealed: !current.revealed }));
     }, []);
     const answer = useCallback((known: boolean) => {
-        setSession((current) => current
-            ? {
-                ...current,
-                currentIndex: current.currentIndex + 1,
-                correct: current.correct + Number(known),
-                revealed: false,
-            }
-            : current);
-    }, []);
+        setSession((current) => ({
+            currentIndex: current.currentIndex + 1,
+            correct: current.correct + Number(known),
+            revealed: false,
+        }));
+        if (session.currentIndex + 1 < cardsPerGame) loadNext();
+    }, [cardsPerGame, loadNext, session.currentIndex]);
 
-    const activeWord = session?.deck[session.currentIndex];
     const secondsLeft = useCardRevealTimer(
-        session !== null && activeWord !== undefined && !session.revealed,
+        wordReady && session.currentIndex < cardsPerGame && !session.revealed,
         revealAfterSeconds,
         reveal,
     );
 
-    return {
-        session,
-        activeWord,
-        secondsLeft,
-        start,
-        flip,
-        answer,
-    };
+    return { session, secondsLeft, start, flip, answer };
 }
