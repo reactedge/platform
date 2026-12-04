@@ -5,14 +5,19 @@ import {createRouteOperationMiddleware} from '../observability/request-operation
 
 export function setupWordRoutes(app: Application): void {
     const handler = new WordHandler(app.locals.wordStore as WordStore, app.locals.wordStoreV2 as WordStore);
+    const legacyOperation = createRouteOperationMiddleware('vocabularytrainer.words.random');
+    const v2Operation = createRouteOperationMiddleware('vocabularytrainer.words.v2.random');
+
     app.get(
-        '/words/random',
-        createRouteOperationMiddleware('vocabularytrainer.words.random'),
-        handler.random,
+        ['/words/random', '/v2/words/random'],
+        (req, res, next) => {
+            const operation = isV2Path(req.path) ? v2Operation : legacyOperation;
+            operation(req, res, next);
+        },
+        (req, res) => isV2Path(req.path) ? handler.randomV2(req, res) : handler.random(req, res),
     );
-    app.get(
-        '/v2/words/random',
-        createRouteOperationMiddleware('vocabularytrainer.words.v2.random'),
-        handler.randomV2,
-    );
+}
+
+function isV2Path(path: string): boolean {
+    return path.toLowerCase().startsWith('/v2/');
 }
