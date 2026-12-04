@@ -66,6 +66,33 @@ set -euo pipefail
 exec ./launcher/scripts/widget-update.sh "${usage_widget_name?}" "${usage_version?}"
 '''
 
+[tasks."api-install"]
+description = "Install an API repository at a specified version"
+usage = '''
+arg "<api-name>" help="API name"
+arg "<version>" help="API version tag (with or without a v prefix)"
+'''
+run = "./launcher/scripts/api-install.sh {{ usage.api_name }} {{ usage.version }}"
+
+[tasks."api-remove"]
+description = "Remove an API repository from the local workspace"
+usage = '''
+arg "<api-name>" help="API name"
+'''
+run = "./launcher/scripts/api-remove.sh {{ usage.api_name }}"
+
+[tasks."api-update"]
+description = "Push an API update and create a version tag"
+usage = '''
+arg "<api-name>" help="API name"
+arg "<version>" help="Release version without the v prefix"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+exec ./launcher/scripts/api-update.sh "${usage_api_name?}" "${usage_version?}"
+'''
+
 [tasks."widgets-clean"]
 description = "Kill all widget development servers"
 run = "./launcher/scripts/widgets-clean.sh"

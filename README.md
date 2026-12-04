@@ -180,6 +180,14 @@ mise run widget-install -- sizeguide <version>
 mise run widget-install -- megamenu <version>
 ```
 
+API repositories are managed separately under `widgets-api/`:
+
+```bash
+mise run api-install -- <api-name> <version>
+mise run api-update -- <api-name> <version>
+mise run api-remove -- <api-name>
+```
+
 ## 6. Launch a widget locally
 
 For example:
