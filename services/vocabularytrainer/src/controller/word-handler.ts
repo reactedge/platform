@@ -38,17 +38,17 @@ export class WordHandler {
             res.json(word);
         } catch (error) {
             operation.fail(error);
-            sendDataError(res, error);
+            this.sendDataError(res, error);
         }
     }
-}
 
-function sendDataError(res: Response, error: unknown): void {
-    if (error instanceof VocabularyDataError) {
-        res.status(503).json({error: {code: error.code, message: error.message}});
-        return;
+    private sendDataError(res: Response, error: unknown): void {
+        if (error instanceof VocabularyDataError) {
+            res.status(503).json({error: {code: error.code, message: error.message}});
+            return;
+        }
+        res.status(500).json({
+            error: {code: 'internal_error', message: 'Unable to retrieve a vocabulary word.'},
+        });
     }
-    res.status(500).json({
-        error: {code: 'internal_error', message: 'Unable to retrieve a vocabulary word.'},
-    });
 }
