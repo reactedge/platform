@@ -1,0 +1,15 @@
+.vocabularytrainer-choices { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: 1rem; }
+.vocabularytrainer-choices button,
+.vocabularytrainer-summary button,
+.vocabularytrainer-outage button {
+    min-height: 2.8rem;
+    padding: .65rem 1rem;
+    border: 1px solid transparent;
+    border-radius: .7rem;
+    font-weight: 650;
+}
+.vocabularytrainer-choices__known { background: #2d8a69; color: #fff; }
+.vocabularytrainer-choices__learning { background: #fff; border-color: var(--vt-line, #e4e7f0) !important; color: var(--vt-ink, #20283c); }
+.vocabularytrainer-choices button:focus-visible,
+.vocabularytrainer-summary button:focus-visible,
+.vocabularytrainer-outage button:focus-visible { outline: 3px solid #958cf2; outline-offset: 2px; }

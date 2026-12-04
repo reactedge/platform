@@ -1,0 +1,12 @@
+{
+  "data": {
+    "title": "Vocabulary trainer"
+  },
+  "game": {
+    "cardsPerGame": 10,
+    "revealAfterSeconds": 8
+  },
+  "integration": {
+    "requires": ["vocabularytrainerApi"]
+  }
+}

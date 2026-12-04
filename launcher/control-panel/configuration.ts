@@ -16,6 +16,7 @@ const defaults = {
     intentApiBaseUrl: 'http://localhost:8000',
     cmsblockEnabled: false,
     cmsblockApiBaseUrl: 'http://127.0.0.1:4191',
+    vocabularytrainerApiBaseUrl: 'http://localhost:8000',
     sellerListingEnabled: false,
     defaultSellerId: 'default-seller',
     turnstileEnabled: false,
@@ -88,6 +89,7 @@ export function readConfiguration(root: string, storeCode: string, includeStoreE
         intentApiBaseUrl: env.INTENT_API_BASE_URL || defaults.intentApiBaseUrl,
         cmsblockEnabled: enabled('CMSBLOCK_ENABLED', false),
         cmsblockApiBaseUrl: env.CMSBLOCK_API_BASE_URL || defaults.cmsblockApiBaseUrl,
+        vocabularytrainerApiBaseUrl: env.VOCABULARYTRAINER_API_BASE_URL || defaults.vocabularytrainerApiBaseUrl,
         sellerListingEnabled: enabled('SELLER_LISTING_ENABLED', false),
         defaultSellerId: env.DEFAULT_SELLER_ID || defaults.defaultSellerId,
         turnstileEnabled: enabled('CLOUDFLARE_TURNSTILE_ENABLED', false),
@@ -128,9 +130,9 @@ export function retainAdvancedSsrSettings(root: string, input: unknown): unknown
     return { ...submitted, ssrPort: stored.ssrPort, ssrBaseUrl: stored.ssrBaseUrl };
 }
 
-export function validateConfiguration(input: unknown): Configuration {
+function configurationFields(input: unknown): Configuration {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Expected a configuration object.');
-    const source = input as Record<string, unknown>;
+    const source = { vocabularytrainerApiBaseUrl: defaults.vocabularytrainerApiBaseUrl, ...input } as Record<string, unknown>;
     for (const key of Object.keys(defaults)) {
         const value = source[key];
         if (typeof value !== typeof defaults[key as keyof Configuration]) throw new Error(`Invalid ${key}.`);
@@ -138,27 +140,42 @@ export function validateConfiguration(input: unknown): Configuration {
             throw new Error(`${key} cannot contain a newline or apostrophe (environment files are shell sourced).`);
         }
     }
-    const config = source as Configuration;
+    return source as Configuration;
+}
+
+function validatePlatform(config: Configuration): void {
     if (!/^[a-zA-Z0-9_-]+$/.test(config.storeCode)) throw new Error('Store code may contain letters, numbers, underscores and hyphens only.');
     if (config.hasCatalog && (!config.sku || !config.category)) throw new Error('Demo SKU and category are required when the site has a catalog.');
     if (!isAbsolute(config.targetRoot)) throw new Error('Platform root must be an absolute path.');
     if (!['development', 'production'].includes(config.environment)) throw new Error('Environment must be development or production.');
-    for (const host of config.additionalHosts.split(',').map(value => value.trim()).filter(Boolean)) {
-        if (!/^[a-zA-Z0-9.-]+$/.test(host) || host.startsWith('.') || host.endsWith('.') || host.includes('..')) {
-            throw new Error(`Additional host "${host}" must be a hostname without a scheme, port or path.`);
-        }
+}
+
+function validateAdditionalHost(host: string): void {
+    if (!/^[a-zA-Z0-9.-]+$/.test(host) || host.startsWith('.') || host.endsWith('.') || host.includes('..')) {
+        throw new Error(`Additional host "${host}" must be a hostname without a scheme, port or path.`);
     }
+}
+
+function validateServiceUrls(config: Configuration): void {
     if (config.cmsblockEnabled && !config.cmsblockApiBaseUrl.trim()) {
         throw new Error('CMSBlock API URL is required when CMSBlock is enabled.');
     }
-    for (const [name, value] of [['Site URL', config.siteUrl], ['Intent API URL', config.intentApiBaseUrl], ['CMSBlock API URL', config.cmsblockApiBaseUrl], ['OpenTelemetry URL', config.otelHost]]) {
-        if (name === 'CMSBlock API URL' && !config.cmsblockEnabled) continue;
-        if (name === 'OpenTelemetry URL' && !config.observabilityEnabled) continue;
+    const urls = [
+        ['Site URL', config.siteUrl],
+        ['Intent API URL', config.intentApiBaseUrl],
+        ['Vocabulary Trainer API URL', config.vocabularytrainerApiBaseUrl],
+    ];
+    if (config.cmsblockEnabled) urls.push(['CMSBlock API URL', config.cmsblockApiBaseUrl]);
+    if (config.observabilityEnabled) urls.push(['OpenTelemetry URL', config.otelHost]);
+    for (const [name, value] of urls) {
         try {
             const url = new URL(value);
             if (!['http:', 'https:'].includes(url.protocol) || !url.hostname) throw new Error();
         } catch { throw new Error(`${name} must be an http(s) URL.`); }
     }
+}
+
+function validateCapabilitySettings(config: Configuration): void {
     if (config.sellerListingEnabled && !config.defaultSellerId.trim()) {
         throw new Error('Default Seller ID is required when Seller Listing is enabled.');
     }
@@ -167,6 +184,14 @@ export function validateConfiguration(input: unknown): Configuration {
         throw new Error('Google Maps API key is required for maps or reviews.');
     }
     if (config.googleReviewsEnabled && !config.googlePlaceId) throw new Error('Google Place ID is required when reviews are enabled.');
+}
+
+export function validateConfiguration(input: unknown): Configuration {
+    const config = configurationFields(input);
+    validatePlatform(config);
+    config.additionalHosts.split(',').map(value => value.trim()).filter(Boolean).forEach(validateAdditionalHost);
+    validateServiceUrls(config);
+    validateCapabilitySettings(config);
     return config;
 }
 
@@ -174,17 +199,7 @@ function envFile(values: Record<string, string>): string {
     return Object.entries(values).map(([key, value]) => `${key}='${value}'`).join('\n') + '\n';
 }
 
-export function planConfiguration(root: string, input: unknown) {
-    const c = validateConfiguration(input);
-    const workspaceRoot = join(root, 'workspace');
-    const storePath = join(workspaceRoot, c.storeCode);
-    const samplePath = join(root, 'workspace.sample');
-    if (!existsSync(join(samplePath, 'default')) && !existsSync(storePath)) throw new Error('Missing workspace.sample/default.');
-    if (!existsSync(join(samplePath, 'registry.json')) && !existsSync(join(workspaceRoot, 'registry.json'))) {
-        throw new Error('Missing workspace.sample/registry.json.');
-    }
-    const siteUrl = c.siteUrl.replace(/\/+$/, '');
-    const allowedHosts = allowedHostDetails(c).map(entry => entry.host).join(',');
+function runtimeGenerator(c: Configuration, siteUrl: string) {
     const integrations: Record<string, object> = { magentoGraphql: { api: `${siteUrl}/graphql` } };
     integrations.intentApi = { baseUrl: c.intentApiBaseUrl.replace(/\/+$/, '') };
     if (c.googleMapsEnabled || c.googleReviewsEnabled) {
@@ -195,10 +210,11 @@ export function planConfiguration(root: string, input: unknown) {
     }
     if (c.turnstileEnabled) integrations.cloudflare = { siteKey: c.turnstileSiteKey };
     const baseContext = { storeCode: c.storeCode, ...(c.hasCatalog ? { sku: c.sku, category: c.category } : {}) };
-    const runtimeFor = (widgetName: string) => JSON.stringify({
-        integrations: c.cmsblockEnabled && widgetName === 'cmsblock'
-            ? { ...integrations, cmsblockApi: { api: c.cmsblockApiBaseUrl.replace(/\/+$/, '') } }
-            : integrations,
+    return (widgetName: string) => JSON.stringify({
+        integrations: {
+            ...integrations,
+            ...widgetIntegrations(c, widgetName),
+        },
         context: {
             ...baseContext,
             ...(c.sellerListingEnabled && widgetName === 'createlisting'
@@ -209,27 +225,22 @@ export function planConfiguration(root: string, input: unknown) {
             ? { identity: { userId: c.defaultSellerId, access: ['seller'] } }
             : {}),
     }, null, 2) + '\n';
+}
+
+function widgetIntegrations(c: Configuration, widgetName: string): Record<string, object> {
+    if (widgetName === 'vocabularytrainer') {
+        return { vocabularytrainerApi: { baseUrl: c.vocabularytrainerApiBaseUrl.trim().replace(/\/+$/, '') } };
+    }
+    if (widgetName === 'cmsblock' && c.cmsblockEnabled) {
+        return { cmsblockApi: { api: c.cmsblockApiBaseUrl.replace(/\/+$/, '') } };
+    }
+    return {};
+}
+
+function environmentFiles(root: string, c: Configuration, siteUrl: string, allowedHosts: string) {
     const bool = (value: boolean) => value ? '1' : '0';
     const files = new Map<string, string>();
-    files.set(join(root, `.env.${c.storeCode}`), envFile({
-        STORE_CODE: c.storeCode, SITEURL: siteUrl, PHP_ENV: bool(c.phpEnv), TARGET_ROOT: c.targetRoot,
-        CATALOG_ENABLED: bool(c.hasCatalog),
-        SSR_ENABLED: bool(c.ssrEnabled), SSR_PORT: c.ssrPort, SSR_BASE_URL: c.ssrBaseUrl,
-        ...(c.hasCatalog ? { SKU: c.sku, CATEGORY: c.category } : {}),
-        OBSERVABILITY_ENABLED: bool(c.observabilityEnabled),
-        INTENT_DISCOVERY_ENABLED: bool(c.intentDiscoveryEnabled),
-        INTENT_API_BASE_URL: c.intentApiBaseUrl,
-        CMSBLOCK_ENABLED: bool(c.cmsblockEnabled),
-        CMSBLOCK_API_BASE_URL: c.cmsblockEnabled ? c.cmsblockApiBaseUrl : '',
-        SELLER_LISTING_ENABLED: bool(c.sellerListingEnabled),
-        DEFAULT_SELLER_ID: c.sellerListingEnabled ? c.defaultSellerId : '',
-        CLOUDFLARE_TURNSTILE_ENABLED: bool(c.turnstileEnabled),
-        CLOUDFLARE_TURNSTILE_SITE_KEY: c.turnstileEnabled ? c.turnstileSiteKey : '',
-        GOOGLE_MAPS_ENABLED: bool(c.googleMapsEnabled), GOOGLE_REVIEWS_ENABLED: bool(c.googleReviewsEnabled),
-        GOOGLE_MAPS_API_KEY: c.googleMapsEnabled || c.googleReviewsEnabled ? c.googleMapsApiKey : '',
-        GOOGLE_PLACE_ID: c.googleReviewsEnabled ? c.googlePlaceId : '',
-        REACTEDGE_ENV: c.environment, OTEL_HOST: c.observabilityEnabled ? c.otelHost : '', ALLOWED_HOSTS: allowedHosts,
-    }));
+    files.set(join(root, `.env.${c.storeCode}`), envFile(storeEnvironment(c, siteUrl, allowedHosts, bool)));
     files.set(join(root, 'services/ssr/.env'), envFile({
         SSR_PORT: c.ssrPort, ALLOW_SELF_SIGNED_SSL: c.environment === 'development' ? 'true' : 'false',
         OTEL_HOST: c.observabilityEnabled ? c.otelHost : '',
@@ -248,6 +259,39 @@ export function planConfiguration(root: string, input: unknown) {
         GOOGLE_PLACE_ID: c.googleReviewsEnabled ? c.googlePlaceId : '',
     }));
     files.set(join(root, `browser-mcp/.env.${c.storeCode}`), envFile({ SITEURL: siteUrl }));
+    return files;
+}
+
+function storeEnvironment(c: Configuration, siteUrl: string, allowedHosts: string, bool: (value: boolean) => string) {
+    return {
+        STORE_CODE: c.storeCode, SITEURL: siteUrl, PHP_ENV: bool(c.phpEnv), TARGET_ROOT: c.targetRoot,
+        CATALOG_ENABLED: bool(c.hasCatalog),
+        SSR_ENABLED: bool(c.ssrEnabled), SSR_PORT: c.ssrPort, SSR_BASE_URL: c.ssrBaseUrl,
+        ...(c.hasCatalog ? { SKU: c.sku, CATEGORY: c.category } : {}),
+        OBSERVABILITY_ENABLED: bool(c.observabilityEnabled),
+        INTENT_DISCOVERY_ENABLED: bool(c.intentDiscoveryEnabled),
+        INTENT_API_BASE_URL: c.intentApiBaseUrl,
+        CMSBLOCK_ENABLED: bool(c.cmsblockEnabled),
+        CMSBLOCK_API_BASE_URL: c.cmsblockEnabled ? c.cmsblockApiBaseUrl : '',
+        VOCABULARYTRAINER_API_BASE_URL: c.vocabularytrainerApiBaseUrl,
+        ...capabilityEnvironment(c, bool),
+        REACTEDGE_ENV: c.environment, OTEL_HOST: c.observabilityEnabled ? c.otelHost : '', ALLOWED_HOSTS: allowedHosts,
+    };
+}
+
+function capabilityEnvironment(c: Configuration, bool: (value: boolean) => string) {
+    return {
+        SELLER_LISTING_ENABLED: bool(c.sellerListingEnabled),
+        DEFAULT_SELLER_ID: c.sellerListingEnabled ? c.defaultSellerId : '',
+        CLOUDFLARE_TURNSTILE_ENABLED: bool(c.turnstileEnabled),
+        CLOUDFLARE_TURNSTILE_SITE_KEY: c.turnstileEnabled ? c.turnstileSiteKey : '',
+        GOOGLE_MAPS_ENABLED: bool(c.googleMapsEnabled), GOOGLE_REVIEWS_ENABLED: bool(c.googleReviewsEnabled),
+        GOOGLE_MAPS_API_KEY: c.googleMapsEnabled || c.googleReviewsEnabled ? c.googleMapsApiKey : '',
+        GOOGLE_PLACE_ID: c.googleReviewsEnabled ? c.googlePlaceId : '',
+    };
+}
+
+function addWidgetRuntimeFiles(root: string, files: Map<string, string>, runtimeFor: (widgetName: string) => string) {
     for (const parent of ['widgets', 'packages/widget-template']) {
         const dir = join(root, parent);
         if (!existsSync(dir)) continue;
@@ -258,6 +302,21 @@ export function planConfiguration(root: string, input: unknown) {
             }
         }
     }
+}
+
+export function planConfiguration(root: string, input: unknown) {
+    const c = validateConfiguration(input);
+    const workspaceRoot = join(root, 'workspace');
+    const storePath = join(workspaceRoot, c.storeCode);
+    const samplePath = join(root, 'workspace.sample');
+    if (!existsSync(join(samplePath, 'default')) && !existsSync(storePath)) throw new Error('Missing workspace.sample/default.');
+    if (!existsSync(join(samplePath, 'registry.json')) && !existsSync(join(workspaceRoot, 'registry.json'))) {
+        throw new Error('Missing workspace.sample/registry.json.');
+    }
+    const siteUrl = c.siteUrl.replace(/\/+$/, '');
+    const allowedHosts = allowedHostDetails(c).map(entry => entry.host).join(',');
+    const files = environmentFiles(root, c, siteUrl, allowedHosts);
+    addWidgetRuntimeFiles(root, files, runtimeGenerator(c, siteUrl));
     return { config: c, files, workspaceRoot, storePath, samplePath, targetWorkspace: join(dirname(c.targetRoot), 'reactedge') };
 }
 

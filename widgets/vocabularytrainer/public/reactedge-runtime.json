@@ -1,0 +1,7 @@
+{
+  "integrations": {
+    "vocabularytrainerApi": {
+      "baseUrl": "http://localhost:8000"
+    }
+  }
+}

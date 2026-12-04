@@ -6,10 +6,11 @@ python = "3.13"
 
 [tasks.configure]
 description = "Configure ReactEdge integrations"
-run = "./launcher/scripts/widgets-configure.sh"
+run = "bash launcher/scripts/widgets-configure.sh"
 
 [tasks."configure-ui"]
 description = "Try the local configuration control panel"
+alias = "configure:ui"
 run = "node --experimental-strip-types launcher/control-panel/server.ts"
 
 [tasks."serve"]

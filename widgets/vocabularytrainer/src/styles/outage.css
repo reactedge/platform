@@ -1,0 +1,14 @@
+.vocabularytrainer-outage { padding: 1.5rem .5rem; text-align: center; }
+.vocabularytrainer-outage__avatar {
+    display: grid;
+    place-items: center;
+    width: 4.25rem;
+    height: 4.25rem;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+    background: #e8e6ff;
+    color: var(--vt-accent, #5548d9);
+    font-size: 2rem;
+}
+.vocabularytrainer-outage h3 { margin: 0; font-size: 1.15rem; }
+.vocabularytrainer-outage p { margin: .5rem 0 1.25rem; color: var(--vt-muted, #69738a); }

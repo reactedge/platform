@@ -1,0 +1,12 @@
+[
+  {"english":"hello","french":"bonjour"},
+  {"english":"goodbye","french":"au revoir"},
+  {"english":"please","french":"s'il vous plaît"},
+  {"english":"thank you","french":"merci"},
+  {"english":"water","french":"eau"},
+  {"english":"bread","french":"pain"},
+  {"english":"house","french":"maison"},
+  {"english":"book","french":"livre"},
+  {"english":"friend","french":"ami"},
+  {"english":"today","french":"aujourd'hui"}
+]

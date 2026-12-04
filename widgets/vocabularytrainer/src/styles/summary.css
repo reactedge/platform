@@ -1,0 +1,5 @@
+.vocabularytrainer-summary { padding: 2rem 1rem; text-align: center; }
+.vocabularytrainer-summary__score { margin: .25rem 0; color: var(--vt-accent, #5548d9); font-size: 3rem; font-weight: 750; line-height: 1.1; }
+.vocabularytrainer-summary > p:not(.vocabularytrainer-summary__score) { margin: .5rem 0 1.5rem; color: var(--vt-muted, #69738a); }
+.vocabularytrainer-summary button,
+.vocabularytrainer-outage button { background: var(--vt-accent, #5548d9); color: #fff; }

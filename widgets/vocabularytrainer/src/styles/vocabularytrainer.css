@@ -1,0 +1,20 @@
+.vocabularytrainer {
+    --vt-ink: #20283c;
+    --vt-muted: #69738a;
+    --vt-primary: var(--primary, #0072bb);
+    --vt-primary-foreground: var(--primary-foreground, #ffffff);
+    --vt-accent: var(--accent, #800020);
+    --vt-surface: #ffffff;
+    --vt-line: #e4e7f0;
+    width: min(100%, 34rem);
+    margin-inline: auto;
+    padding: 1.5rem;
+    background: #f5f6fb;
+    border: 1px solid var(--vt-line);
+    border-radius: 1.25rem;
+    color: var(--vt-ink);
+}
+
+.vocabularytrainer__header { text-align: center; margin-bottom: 1.25rem; }
+.vocabularytrainer__header h2 { margin: 0; color: var(--vt-primary); font-size: 1.35rem; }
+.vocabularytrainer__header p { margin: .35rem 0 0; color: var(--vt-muted); }
