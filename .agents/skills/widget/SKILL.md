@@ -21,6 +21,12 @@ This document contains widget-specific standards.
 - API entry points: `api/package.ts` is the package export entry point. Each widget must also
   keep exactly one variant entry point: `api/widget.tsx`, `api/runtime-widget.tsx`, or `api/runtime-shadow-widget.tsx`, according to
   its template. Preserve the existing variant filename and public API.
+- Hook placement: Put feature hooks (controllers and domain, infrastructure, or UI behavior) under
+  `src/hooks/`, organized by responsibility or feature. Do not place hook files under
+  `src/components/` or a component's child-component folder. Hooks that expose state owned by a
+  provider may stay beside that provider under `src/state/`.
+- Empty directories: Remove empty directories left behind by scaffolding or refactors (for example,
+  an unused `src/services/magento/`) instead of keeping placeholder folders.
 
 ### Bootstrap folder responsability:
 - Config validation: `src/bootstrap/config/` owns widget configuration and schema files.
@@ -32,7 +38,9 @@ This document contains widget-specific standards.
 - Other startup and host integration code belongs under `src/bootstrap/`.
 
 ### React component structure:
-- Child components: Extract JSX-returning render helpers and component functions in a parent component file into separate child React components. Render each child as `<Child />` and pass its inputs as props. Put each child in its own `.tsx` file inside a folder named after the parent, beside the parent file. For example, keep `SearchPanel.tsx` beside `SearchPanel/ConnectorFilter.tsx`.
+- Single JSX tree: Each React component should return one JSX tree. Render mutually exclusive states
+  through conditional children inside that tree instead of multiple early returns containing JSX.
+- Child components: Do not keep local subcomponent functions inside a React component file. When a component contains multiple JSX-producing subfunctions or distinct UI sections, extract each section into a child React component in its own `.tsx` file, render it as `<Child />`, and pass its inputs as props. Place those files in a folder named after the parent React component, alongside the parent component file. For example, `SearchPanel.tsx` can render `SearchPanel/ConnectorFilter.tsx`; for `WidgetVocabularyTrainerView`, place its child components under `WidgetVocabularyTrainerView/` beside `WidgetVocabularyTrainerView.tsx`. Keep non-visual helpers (for example, formatting or data transformation functions) as ordinary functions rather than components.
 - JSX size: Keep the JSX returned by each React component to 30 lines or fewer. Extract focused child components when a component's JSX would exceed this limit.
 - JSX line width: Target 60–150 characters per substantive JSX line, counting indentation, and never exceed 150. Do not put multiple elements on one line to save vertical space; break attributes and children into readable lines. Short tags and short labels may be shorter; do not pad them to meet the target.
 - props drills: When forwarding a callback or event handler through a React component tree, pass
@@ -45,11 +53,22 @@ This document contains widget-specific standards.
   When related values need to travel together, group them into a typed object by purpose.
   Avoid arbitrary bags that combine unrelated concerns, and do not use grouping to hide excessive handler forwarding.
 
-- use controller: When a widget component mostly coordinates feature state, domain hooks, and
-  callbacks to assemble grouped props for a child, consider extracting that
-  composition into a feature-scoped controller hook. the component should remain focused on rendering.
-  Do not create a controller merely to move JSX, duplicate state ownership, or collect
-  unrelated widget concerns into one catch-all object.
+- feature controller: Keep a React component focused on rendering. Extract orchestration into a
+  feature-scoped controller hook when the component owns multiple related state transitions or
+  effects, such as service loading/retry plus a game/session lifecycle, timers, and response
+  handling. A useful signal is that understanding the component requires following effects,
+  callbacks, and conditional screen branches in addition to its JSX.
+  The controller owns that feature's state, lifecycle effects, and action handlers, then returns
+  a typed view model containing only the data and actions the UI needs. Prefer a discriminated
+  `screen` or `status` union when the UI has mutually exclusive loading, error, active, and
+  completed states; this keeps impossible combinations out of the view.
+  Keep the widget component as a small composition point that calls the controller and renders
+  the view. Place the controller under `src/hooks/` in the appropriate feature/responsibility
+  folder. If the controller itself starts combining
+  distinct lifecycles, split those into focused feature hooks and compose them in the controller.
+  Do not create a controller merely to move JSX, duplicate state ownership, or collect unrelated
+  widget concerns into one catch-all object. Keep the view model scoped to the feature and do not
+  use it to hide excessive prop drilling.
 
 - destructured parameters: destructure controller result, then use those names directly.
   Avoid keeping the whole result under a generic variable such as `controller` throughout the render.
