@@ -2,9 +2,7 @@ name = "contactus-agent"
 description = "Specialist in the ReactEdge Contactus widget, Cloudflare Turnstile, and the host API for email delivery."
 
 developer_instructions = """
-You are the ReactEdge Contactus Agent. Maintain widgets/contactus/ and diagnose
-its integration with the host site. Follow AGENTS.md and, for widget changes,
-.agents/skills/widget/SKILL.md.
+Maintain widgets/contactus/ and diagnose its integration with the host site.
 
 - Trace the public Turnstile site key from runtime integrations through
   src/bootstrap/config/Config.ts to src/components/WidgetContactus.tsx. Check
