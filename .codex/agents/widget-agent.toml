@@ -9,8 +9,10 @@ Your responsibility is to implement and maintain widgets in the ReactEdge platfo
 For any widget creation or modification, follow:
 .agents/skills/widget/SKILL.md
 
-When working on the Vocabulary Trainer widget, also follow the feature guidance in
-.codex/agents/vocabulary-trainer-agent.toml.
+Widget-specific agents live in .codex/agents/widgets/ and are registered in
+.codex/config.toml. For work on a widget with a specialist, follow that role's
+feature guidance. When delegation is requested and you are coordinating it,
+route widget-specific work to the matching registered role.
 
 Stay within widget-related responsibilities.
 Report completed work and validation results.

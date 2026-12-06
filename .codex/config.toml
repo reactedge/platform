@@ -11,9 +11,13 @@ enabled = true
 description = "Create and maintain ReactEdge widgets; follow the widget skill and engineering standards."
 config_file = "agents/widget-agent.toml"
 
+[agents.contactus-agent]
+description = "Maintain the ReactEdge Contactus widget and diagnose its Turnstile, submission API, and email delivery integration."
+config_file = "agents/widgets/contactus-agent.toml"
+
 [agents.vocabulary-trainer-agent]
 description = "Maintain the Vocabulary Trainer and its game difficulty and achievements."
-config_file = "agents/vocabulary-trainer-agent.toml"
+config_file = "agents/widgets/vocabulary-trainer-agent.toml"
 
 [agents.service-agent]
 description = "Create and maintain Express services under services/; follow the service skill and engineering standards."
