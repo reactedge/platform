@@ -9,7 +9,7 @@ export interface ContractWrapper {
     _meta?: {
         site: string;
     };
-    data: ContractData;
+    data?: ContractData;
 }
 
 export interface AssetRegistryResult {

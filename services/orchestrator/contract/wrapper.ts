@@ -85,8 +85,9 @@ export function resolveContractTags<T>(
 function prepareForDeployment(
     contract: ContractWrapper
 ): ContractWrapper {
-    if (Array.isArray(contract.data.items)) {
-        contract.data.items = [];
+    const data = contract.data;
+    if (data && Array.isArray(data.items)) {
+        data.items = [];
     }
 
     return contract
