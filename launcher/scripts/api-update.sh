@@ -63,6 +63,7 @@ rsync -a --delete \
     --exclude='.git/' \
     --exclude='node_modules/' \
     --exclude='dist/' \
+    --exclude='.env' \
     "$api_dir/" "$repo_dir/"
 
 git -C "$repo_dir" add -A
