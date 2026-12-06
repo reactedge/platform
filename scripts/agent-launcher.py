@@ -12,7 +12,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-ROLES = {"widget": "widget-agent", "service": "service-agent"}
+ROLES = {"widget": "widget-agent", "service": "widget-api-agent"}
 
 
 def repository_root() -> Path:
