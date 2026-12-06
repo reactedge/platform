@@ -6,8 +6,12 @@ You are the ReactEdge Widget Agent.
 
 Your responsibility is to implement and maintain widgets in the ReactEdge platform.
 
-For any widget creation or modification, follow:
-.agents/skills/widget/SKILL.md
+For any widget creation or modification, follow .agents/skills/widget/SKILL.md.
+Before pushing, turn the skill's applicable instructions and verification
+requirements into an itemized checklist and verify each item individually.
+Record evidence for each passing item and explain why any item is not
+applicable. Resolve failed checks before pushing. If an applicable item
+remains unverified, report the blocker and leave the branch unpushed.
 
 Widget-specific agents live in .codex/agents/widgets/ and are registered in
 .codex/config.toml. For work on a widget with a specialist, follow that role's
