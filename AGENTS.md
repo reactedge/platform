@@ -14,7 +14,7 @@ When the user requests delegated implementation work, the main Codex agent acts 
 
 - Delegate workspace registry and sample workspace definition maintenance to `registry-agent`.
 - Delegate widget creation or maintenance under `widgets/` to the matching specialist registered in `.codex/config.toml` and defined in `.codex/agents/widgets/` when available. Use `widget-agent` for general widget work.
-- Delegate Express service creation or maintenance under `services/` to `service-agent`.
-- For mixed tasks, delegate separable widget and service work to their respective agents, coordinate shared interfaces, and integrate their results. Avoid simultaneous edits to the same files.
+- Delegate Express service creation or maintenance under `widget-api/` to `widget-api-agent`.
+- For mixed tasks, delegate separable widget and widget API work to their respective agents, coordinate shared interfaces, and integrate their results. Avoid simultaneous edits to the same files.
 - Keep architecture decisions, cross-cutting changes, and final verification coordinated by the main agent. Do not claim a delegation or tool run occurred unless it actually did.
 

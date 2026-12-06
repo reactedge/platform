@@ -19,9 +19,9 @@ config_file = "agents/widgets/contactus-agent.toml"
 description = "Maintain the Vocabulary Trainer and its game difficulty and achievements."
 config_file = "agents/widgets/vocabulary-trainer-agent.toml"
 
-[agents.service-agent]
-description = "Create and maintain Express services under services/; follow the service skill and engineering standards."
-config_file = "agents/service-agent.toml"
+[agents.widget-api-agent]
+description = "Create and maintain Express APIs for widgets."
+config_file = "agents/widget-api-agent.toml"
 
 [agents.registry-agent]
 description = "Maintain ReactEdge workspace registries and sample widget contracts."
