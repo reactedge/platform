@@ -53,6 +53,15 @@ fi
 echo "Fetching $repo_url at tag $tag..."
 git clone --depth 1 --branch="$tag" "$repo_url" "$staging_dir/widget"
 
+widget_checkout="$staging_dir/widget"
+if [[ ! -f "$widget_checkout/package-lock.json" && ! -f "$widget_checkout/npm-shrinkwrap.json" ]]; then
+    echo "Generating standalone npm lockfile for $widget..."
+    npm --prefix "$widget_checkout" install --package-lock-only --ignore-scripts --include=dev --workspaces=false
+fi
+
+echo "Installing dependencies for $widget..."
+npm --prefix "$widget_checkout" ci --include=dev --workspaces=false
+
 rm -rf -- "$destination"
 mv -- "$staging_dir/widget" "$destination"
 echo "Installed widget $widget at $tag"
