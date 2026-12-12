@@ -65,9 +65,14 @@ export class BuildPaths {
     }
 
     getRegistryPath(): string {
+        const store = this.storeCodeProvider();
+        if (!store || !/^[a-zA-Z0-9_-]+$/.test(store)) {
+            throw new Error('Invalid registry store code');
+        }
         return path.join(
             this.repositoryRoot,
             'workspace',
+            store,
             'registry.json'
         );
     }

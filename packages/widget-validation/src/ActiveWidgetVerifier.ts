@@ -79,7 +79,7 @@ export class ActiveWidgetVerifier {
             };
         }
 
-        const registry = this.readRegistry();
+        const registry = this.readRegistry(store);
         const entry = registry[instance];
 
         if (!entry) {
@@ -128,10 +128,12 @@ export class ActiveWidgetVerifier {
         };
     }
 
-    private readRegistry(): Registry {
+    private readRegistry(store: string): Registry {
+        if (!/^[a-zA-Z0-9_-]+$/.test(store)) throw new Error('Invalid registry store code');
         const registryPath = resolve(
             this.repositoryRoot,
             'workspace',
+            store,
             'registry.json',
         );
 

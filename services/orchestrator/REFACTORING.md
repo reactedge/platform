@@ -15,7 +15,7 @@ Build should not decide whether a widget is deployed to an environment, nor shou
 
 Deployment establishes the environment-specific state of the workspace.
 
-A deployed/active widget instance is represented by a dedicated manifest for that store/environment. The manifest must remain related to the shared registry entry for the instance and to the artifacts produced by the build.
+A deployed/active widget instance is represented by a dedicated manifest for that store/environment. The manifest must remain related to the store registry entry for the instance and to the artifacts produced by the build.
 
 The resulting relationship is:
 
@@ -38,7 +38,7 @@ Workspace validation observes the deployed state; it must not rebuild or repair 
 For each deployed instance it should eventually be possible to establish that:
 
 - the store manifest exists;
-- the instance resolves through the shared registry;
+- the instance resolves through the store registry;
 - the manifest refers to the correct widget/artifact metadata;
 - the artifacts declared by the manifest exist in the deployed workspace;
 - environment-specific requirements are satisfied.

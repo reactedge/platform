@@ -80,8 +80,8 @@ no installed project dependencies. Open <http://127.0.0.1:4173> in your browser.
    hosts are included in development. Add other domains only for absolute URLs
    used in widget contracts.
 4. Click **Save configuration** to write the files. This creates
-   `.env.<store-code>`, the store workspace from `workspace.sample`, the global
-   registry and release directory if missing, service environment files, and
+   `.env.<store-code>`, the store workspace and registry from `workspace.sample/default`,
+   the shared release directory if missing, service environment files, and
    widget runtime JSON. The target workspace is created alongside the platform
    root.
 
@@ -298,9 +298,17 @@ bin/magento cache:flush
 
 ## 11. Modify and redeploy a widget
 
-Widget deployments use the contracts referenced by the workspace registry (see `workspace/registry.json`)
+The selected target’s `STORE_CODE` determines which registry to load from
+`workspace/<store-code>/registry.json`. Stores can use different instance names,
+contracts and SSR settings. Widget code and `workspace/release/source` remain shared.
 
-Open the workspace registry and identify the contract configured for the widget you want to modify.
+When upgrading, copy `workspace/registry.json` into each existing store directory
+before deploying. Preserve any store registry already present. Both configuration
+interfaces also perform this copy when saving an existing store with no registry.
+Archive the old file once every store has its own copy. Deployment and verification
+require the store file and never fall back to the old one.
+
+Open the store registry and identify the contract configured for the widget you want to modify.
 
 Either update that contract or create a new contract and update the registry to reference it.
 

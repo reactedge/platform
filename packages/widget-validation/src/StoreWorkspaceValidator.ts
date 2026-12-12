@@ -113,6 +113,10 @@ export class StoreWorkspaceValidator {
             errors: deploymentErrors,
         } = this.validateDeployments(storeRoot);
 
+        if (!existsSync(join(storeRoot, "registry.json"))) {
+            deploymentErrors.push("Store registry.json is missing.");
+        }
+
         const result: StoreWorkspaceValidationResult = {
             store,
             valid:

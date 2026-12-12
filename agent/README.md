@@ -25,7 +25,7 @@ Reuse the environment you use with MCP Inspector. The MCP server loads
 The server configuration reads `STORE_CODE`, `SITEURL`, and `ALLOWED_HOSTS`.
 
 Widget discovery reads `workspace/<STORE_CODE>/manifests/*.json`. Verification
-also needs `workspace/registry.json`, the widget sources, and their dependencies.
+also needs `workspace/<store-code>/registry.json`, the widget sources, and their dependencies.
 A fresh clone alone does not contain a configured deployment workspace.
 
 ## Install and run
@@ -87,7 +87,7 @@ introduced for this first goal.
 ## What a build check does
 
 The existing `ActiveWidgetVerifier` resolves the active instance through the
-workspace registry and runs `mise run widget-build -- <widget>`. It then checks
+store registry and runs `mise run widget-build -- <widget>`. It then checks
 that `workspace/release/source/<widget>/widget-<widget>.manifest.json` was
 regenerated and that its version matches the widget's `package.json`.
 

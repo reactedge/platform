@@ -6,14 +6,17 @@ export class DeploymentEnvironment {
     private config?: Config;
 
     load(envFile: string): void {
-        dotenv.config({
+        const { parsed, error } = dotenv.config({
             path: envFile,
             override: true
         });
 
+        if (error) throw error;
+        if (!parsed?.STORE_CODE) throw new Error(`Missing STORE_CODE in ${envFile}`);
+
         this.config = {
             target: envFile,
-            storeCode: process.env.STORE_CODE!,
+            storeCode: parsed.STORE_CODE,
             targetSiteUrl: process.env.SITEURL!,
             allowedHosts: (process.env.ALLOWED_HOSTS ?? '')
                 .split(',')

@@ -1,4 +1,4 @@
-workspace/registry.json
+workspace/{store-code}/registry.json
 ↓
 ReactEdge build
 ↓
