@@ -11,14 +11,22 @@ import { manifestPlugin } from './shared-resources/widget-preset/manifestPlugin.
 test('switching widget formats keeps only the current bundle and its manifest hash', async (t) => {
     const root = mkdtempSync(join(tmpdir(), 'widget-output-'));
     t.after(() => rmSync(root, { recursive: true, force: true }));
-    const outDir = join(root, 'release');
+    const outDir = join(root, 'release', 'fixture');
+    const sibling = join(root, 'release', 'other');
+    mkdirSync(sibling, { recursive: true });
+    writeFileSync(join(sibling, 'index.js'), 'other');
+    writeFileSync(join(root, 'release', 'react-shared.iife.js'), 'shared');
     const entry = join(root, 'main.js');
     const options = { widgetName: 'fixture', version: '1.0.0', entry };
-    writeFileSync(entry, 'export const value = 42;');
+    writeFileSync(join(root, 'widget.css'), '.fixture { display: flex; }');
 
     for (const php of [false, true, false]) {
+        mkdirSync(join(outDir, 'old'), { recursive: true });
+        writeFileSync(join(outDir, 'old', 'data.json'), '{}');
+        writeFileSync(join(outDir, 'stale.css'), 'stale');
+        writeFileSync(entry, (php ? 'import "./widget.css";' : '') + 'export const value = 42;');
         const defaults = php
-            ? createWidgetBuildDefaults<BuildOptions>({ ...options, outDir })
+            ? createWidgetBuildDefaults<BuildOptions>({ ...options, outDir, emitCss: true })
             : createNpmBuildDefaults<BuildOptions>({ ...options, widgetRoot: root });
         await build({
             configFile: false, root, logLevel: 'silent',
@@ -29,33 +37,14 @@ test('switching widget formats keeps only the current bundle and its manifest ha
         const filename = php ? 'widget-fixture@1.0.0.iife.js' : 'index.js';
         const manifest = JSON.parse(readFileSync(join(outDir, 'widget-fixture.manifest.json'), 'utf8'));
         const bytes = readFileSync(join(outDir, filename));
-        assert.deepEqual(readdirSync(outDir).filter(file => file.endsWith('.js')), [filename]);
+        const expected = [filename, 'widget-fixture.manifest.json'];
+        if (php) expected.push('widget-fixture.css');
+        assert.deepEqual(readdirSync(outDir).sort(), expected.sort());
+        assert.equal(manifest.cssFilename, php ? 'widget-fixture.css' : undefined);
+        assert.equal(readFileSync(join(sibling, 'index.js'), 'utf8'), 'other');
+        assert.equal(readFileSync(join(root, 'release', 'react-shared.iife.js'), 'utf8'), 'shared');
         assert.equal(manifest.filename, filename);
         assert.equal(manifest.hash, 'sha256-' + createHash('sha256').update(bytes).digest('base64'));
         assert.match(bytes.toString(), /@reactedge-signature/);
     }
-});
-
-test('a clean npm build emits the widget stylesheet and registers it in the manifest', async (t) => {
-    const root = mkdtempSync(join(tmpdir(), 'widget-css-'));
-    t.after(() => rmSync(root, { recursive: true, force: true }));
-    const entry = join(root, 'package.ts');
-    const outDir = join(root, 'release');
-    mkdirSync(join(root, 'src/styles'), { recursive: true });
-    writeFileSync(join(root, 'src/styles/widget.css'), '@import "./view.css";');
-    writeFileSync(join(root, 'src/styles/view.css'), '.fixture { display: flex; }');
-    writeFileSync(entry, 'export const value = 42;');
-
-    const defaults = createNpmBuildDefaults<BuildOptions>({
-        widgetName: 'fixture', version: '1.0.0', widgetRoot: root, entry
-    });
-    await build({
-        configFile: false, root, logLevel: 'silent',
-        build: { ...defaults, outDir }
-    });
-
-    const manifest = JSON.parse(readFileSync(join(outDir, 'widget-fixture.manifest.json'), 'utf8'));
-    assert.equal(manifest.cssFilename, 'widget-fixture.css');
-    assert.match(readFileSync(join(outDir, manifest.cssFilename), 'utf8'), /\.fixture\s*\{\s*display:\s*flex/);
-    assert.deepEqual(readdirSync(outDir).filter(file => file.endsWith('.js')), ['index.js']);
 });

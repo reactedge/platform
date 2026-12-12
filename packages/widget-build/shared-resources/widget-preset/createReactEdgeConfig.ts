@@ -1,5 +1,3 @@
-import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { releaseManifest } from './manifestPlugin.ts';
 import { generateWidgetSignature } from './generateWidgetSignature.ts';
 
@@ -25,7 +23,7 @@ export function createWidgetBuildDefaults<TBuild>(
     return {
         outDir,
         cssCodeSplit: false,
-        emptyOutDir: false,
+        emptyOutDir: true,
         lib: {
             entry,
             name: `ReactEdge_${widgetName}`,
@@ -62,18 +60,13 @@ export function createNpmBuildDefaults<TBuild>({
         throw new Error(`createNpmBuildDefaults requires a version for ${widgetName}`);
     }
 
-    const stylesheet = resolve(widgetRoot, 'src/styles/widget.css');
-
     return {
         outDir: `../../workspace/release/source/${widgetName}/`,
-        emptyOutDir: false,
-        cssCodeSplit: true,
+        emptyOutDir: true,
         lib: {
-            entry: existsSync(stylesheet)
-                ? { index: entry, [`widget-${widgetName}`]: stylesheet }
-                : { index: entry },
+            entry,
             formats: ["es"],
-            fileName: (_format: string, name: string) => `${name}.js`,
+            fileName: () => "index.js",
         },
         rollupOptions: {
             plugins: [{

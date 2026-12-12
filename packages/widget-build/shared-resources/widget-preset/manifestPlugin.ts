@@ -72,18 +72,6 @@ export function manifestPlugin({
     return plugin;
 }
 
-function removeObsoleteBundles(outDir: string, widgetName: string, current: string): void {
-    for (const file of fs.readdirSync(outDir, { withFileTypes: true })) {
-        if (!file.isFile()) continue;
-
-        const name = file.name.replace(/\.map$/, '');
-        const iife = name.startsWith(`widget-${widgetName}@`) && name.endsWith('.iife.js');
-        if (name !== current && (name === 'index.js' || iife)) {
-            fs.unlinkSync(path.join(outDir, file.name));
-        }
-    }
-}
-
 // Read the final bytes after Vite has written the signed entry and any source maps.
 export function releaseManifest(
     { widgetName, version }: Options,
@@ -113,7 +101,6 @@ export function releaseManifest(
 
             const manifestPath = path.join(dir, `widget-${widgetName}.manifest.json`);
             fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
-            removeObsoleteBundles(dir, widgetName, filename);
         }
     };
 }
