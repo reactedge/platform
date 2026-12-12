@@ -2,23 +2,32 @@ import { createHash } from 'crypto'
 import fs from 'fs'
 import path from 'path'
 import type { Plugin } from "vite";
+import { generateWidgetSignature } from './generateWidgetSignature.ts';
 
 type Options = {
-    widgetName: string,
-    version: string
-}
+    widgetName: string;
+    version: string;
+};
 
 export function manifestPlugin({
-   widgetName,
-   version
+    widgetName,
+    version
 }: Options): Plugin {
     if (!widgetName) {
         throw new Error('manifestPlugin requires widgetName')
     }
 
+    let widgetRoot: string;
+
     const plugin: Plugin = {
         name: 'reactedge-manifest-plugin',
         apply: 'build',
+
+        // Vite calls this lifecycle hook after resolving the final configuration.
+        // Capture the widget root for Git provenance extraction during bundle generation.
+        configResolved(config) {
+            widgetRoot = config.root;
+        },
 
         generateBundle(options, bundle) {
             const entries = Object.entries(bundle).filter(
@@ -49,6 +58,14 @@ export function manifestPlugin({
                     ""
                 );
             }
+
+            const signature = generateWidgetSignature({
+                widgetName,
+                version,
+                widgetRoot
+            });
+
+            output.code = `${signature}\n${output.code}`;
 
             const digest = createHash("sha256")
                 .update(output.code)

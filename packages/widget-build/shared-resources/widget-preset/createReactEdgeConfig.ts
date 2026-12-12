@@ -1,3 +1,5 @@
+import { generateWidgetSignature } from './generateWidgetSignature.ts';
+
 const reactGlobals = {
     "react": "ReactEdgeSharedReact.React",
     "react-dom": "ReactEdgeSharedReact.ReactDOM",
@@ -15,7 +17,7 @@ export function createWidgetBuildDefaults<TBuild>(
         sourcemap?: boolean
     }
 ): TBuild {
-    const {widgetName, version, entry, outDir, emitCss, sourcemap } = options;
+    const { widgetName, version, entry, outDir, emitCss, sourcemap } = options;
 
     return {
         outDir,
@@ -38,17 +40,25 @@ export function createWidgetBuildDefaults<TBuild>(
             },
         },
         minify: true,
-        sourcemap: sourcemap?? false
+        sourcemap: sourcemap ?? false
     } as TBuild
 }
 
 export function createNpmBuildDefaults<TBuild>({
-   widgetName,
-   entry = "api/package.ts",
+    widgetName,
+    version,
+    widgetRoot = process.cwd(),
+    entry = "api/package.ts",
 }: {
     widgetName: string;
+    version: string;
+    widgetRoot?: string;
     entry?: string;
 }): TBuild {
+    if (typeof version !== 'string' || !version.trim()) {
+        throw new Error(`createNpmBuildDefaults requires a version for ${widgetName}`);
+    }
+
     return {
         outDir: `../../workspace/release/source/${widgetName}/`,
         emptyOutDir: false,
@@ -65,6 +75,13 @@ export function createNpmBuildDefaults<TBuild>({
                 "react-dom/server",
                 "react/jsx-runtime",
             ],
+            output: {
+                banner: () => generateWidgetSignature({
+                    widgetName,
+                    version,
+                    widgetRoot,
+                }),
+            },
         },
     } as TBuild
 }
