@@ -106,8 +106,9 @@ description = "Build the ReactEdge deployment orchestrator"
 run = "./launcher/scripts/widgets-build-manifest.sh"
 
 [tasks."widgets-deploy"]
-description = "Build the ReactEdge deployment orchestrator"
-run = "./launcher/scripts/widgets-deploy.sh"
+description = "Publish store manifests and their widget sources"
+usage = 'arg "[store]" default="default"'
+run = './launcher/scripts/widgets-deploy.sh "${usage_store}"'
 
 [tasks."widgets-test"]
 description = "Test the ReactEdge deployed widgets"

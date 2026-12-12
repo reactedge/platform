@@ -224,11 +224,18 @@ at the same URL, invalidate that URL as part of the rollout.
 
 ## 7. Deploy widgets
 
-Build and publish the widgets:
+Build the selected widgets and publish the store’s manifests and sources.
 
 ```bash
-mise run widgets-deploy
+mise run widgets-build-manifest
+mise run widgets-deploy -- default
 ```
+
+Replace `default` with the store selected during the manifest build. You can
+rebuild a subset of widgets. Deployment syncs each distinct widget referenced
+by all current store manifests, including instances from earlier builds. Registry
+entries without manifests do not trigger a source sync. Unrelated widget
+directories in the target’s shared release remain untouched.
 
 ---
 
@@ -336,7 +343,7 @@ inspected before running them.
 | `mise run configure` | Generates the local ReactEdge configuration |
 | `mise run widget-dev -- <widget>` | Starts a widget locally with Vite |
 | `mise run widget-build -- <widget>` | Builds a selected widget |
-| `mise run widgets-deploy` | Builds and deploys selected widget assets |
+| `mise run widgets-deploy` | Publishes widget sources referenced by the store manifests |
 | `mise run widget-test -- <widget>` | Runs tests for a selected widget |
 
 
