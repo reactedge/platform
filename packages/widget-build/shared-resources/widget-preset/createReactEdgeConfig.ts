@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { widgetOutput } from '../filesystem/releaseSource.ts';
 import { releaseManifest } from './manifestPlugin.ts';
 import { generateWidgetSignature } from './generateWidgetSignature.ts';
@@ -63,13 +65,18 @@ export function createNpmBuildDefaults<TBuild>({
         throw new Error(`createNpmBuildDefaults requires a version for ${widgetName}`);
     }
 
+    // The npm entry exports components without importing the browser stylesheet.
+    const stylesheet = resolve(widgetRoot, 'src/styles/widget.css');
     return {
         outDir: widgetOutput(widgetName, widgetRoot),
         emptyOutDir: true,
+        cssCodeSplit: true,
         lib: {
-            entry,
+            entry: existsSync(stylesheet)
+                ? { index: entry, [`widget-${widgetName}`]: stylesheet }
+                : { index: entry },
             formats: ["es"],
-            fileName: () => "index.js",
+            fileName: (_format: string, name: string) => `${name}.js`,
         },
         rollupOptions: {
             plugins: [{
