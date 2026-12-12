@@ -1,3 +1,4 @@
+import { releaseManifest } from './manifestPlugin.ts';
 import { generateWidgetSignature } from './generateWidgetSignature.ts';
 
 const reactGlobals = {
@@ -68,6 +69,10 @@ export function createNpmBuildDefaults<TBuild>({
             fileName: () => "index.js",
         },
         rollupOptions: {
+            plugins: [{
+                name: 'reactedge-npm-manifest',
+                ...releaseManifest({ widgetName, version }, 'es'),
+            }],
             external: [
                 "react",
                 "react-dom",
