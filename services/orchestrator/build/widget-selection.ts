@@ -1,5 +1,5 @@
 import {checkbox} from "@inquirer/prompts";
-import type {BuildWidgetRegistry} from "@reactedge/framework/contracts/BuildWidgetRegistry.ts";
+import type {BuildWidgetRegistry} from "@reactedge/framework/contracts/buiild/BuildWidgetRegistry.ts";
 
 export class WidgetSelector {
     constructor(

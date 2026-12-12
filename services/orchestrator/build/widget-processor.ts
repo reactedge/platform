@@ -15,9 +15,8 @@ import type { BuildWidgetRegistry } from "@reactedge/framework/contracts/buiild/
 import { getFilename } from "./util";
 import { SsrGenerationCoordinator } from "./widget-processor/ssr-generation-coordinator.ts";
 
-const widgetBuilder = new WidgetBuilder();
-
 export class WidgetProcessor {
+    private readonly widgetBuilder = new WidgetBuilder();
     private readonly registryResolver = new RegistryResolver();
     private readonly paths = new BuildPaths();
     private readonly contractLoader: ContractLoader;
@@ -54,7 +53,7 @@ export class WidgetProcessor {
     async process(
         instanceName: string
     ): Promise<ProcessedWidget> {
-        let manifestResult: string | null = null;
+        let manifestResult = '';
 
         const resolved =
             this.registryResolver.resolveWidgetEntry(
@@ -75,7 +74,7 @@ export class WidgetProcessor {
 
         try {
             const widgetPath = this.paths.getWidgetPath(widgetName);
-            widgetBuilder.build(widgetName, widgetPath, this.report);
+            this.widgetBuilder.build(widgetName, widgetPath, this.report);
 
             const registryResult = this.assetRegistry.update(
                 widgetName,
@@ -137,7 +136,7 @@ export class WidgetProcessor {
                 css: registryResult.cssFilename,
                 ssr: {
                     css: cssSsr,
-                    strategy: resolved?.ssr?.strategy
+                    strategy: ssrStrategy
                 },
                 integrity: registryResult.integrity,
                 contract: contractResult,

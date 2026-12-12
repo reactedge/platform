@@ -42,6 +42,12 @@ export class RegistryRebuilder {
                 )
             );
 
+        const failed = processedWidgets.filter(widget => !widget.manifestFile);
+        if (failed.length) {
+            this.report.renderConsole();
+            throw new Error(`Deployment failed for ${failed.map(widget => widget.name).join(', ')}`);
+        }
+
         this.report.success(
             'Widget processing completed',
             {

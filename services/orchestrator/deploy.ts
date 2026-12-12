@@ -1,3 +1,4 @@
+import {closeSsrQueue} from "./ssr-worker/queue.ts";
 import {RegistryRebuilder} from "./build/rebuild-registry.ts";
 import {Report} from "./deployment/report.ts";
 import {loadRegistry} from "./deployment/registry-loader.ts";
@@ -21,8 +22,8 @@ report.info(
 );
 
 const widgets = await new WidgetSelector(registry).select()
-new RegistryRebuilder(registry, report).rebuild(widgets)
-
-await new Promise(
-    resolve => setTimeout(resolve, 10000)
-);
+try {
+    await new RegistryRebuilder(registry, report).rebuild(widgets);
+} finally {
+    await closeSsrQueue();
+}
