@@ -235,7 +235,7 @@ export class StoreWorkspaceValidator {
 
         const widget = manifest.widget as string;
         const src = manifest.src as string;
-        const release = this.validateRelease(manifest, widget, src);
+        const release = this.validateRelease(storeRoot, manifest, widget, src);
         const ssr = this.validateSsr(storeRoot, instance, manifest);
         return {
             instance,
@@ -276,8 +276,8 @@ export class StoreWorkspaceValidator {
         };
     }
 
-    private validateRelease(manifest: JsonObject, widget: string, src: string): DeploymentCheck {
-        const releaseRoot = resolve(this.repositoryRoot, "workspace", "release", "source", widget);
+    private validateRelease(storeRoot: string, manifest: JsonObject, widget: string, src: string): DeploymentCheck {
+        const releaseRoot = resolve(storeRoot, "release", "source", widget);
         const errors: string[] = [];
         const files: string[] = [];
         if (!existsSync(releaseRoot)) {
@@ -451,6 +451,7 @@ export class StoreWorkspaceValidator {
         };
         const walkDirectory = (directory: string): void => {
             for (const entry of readdirSync(directory, {withFileTypes: true})) {
+                if (directory === storeRoot && entry.name === "release") continue;
                 const entryPath = join(directory, entry.name);
                 if (entry.isDirectory()) {
                     walkDirectory(entryPath);

@@ -116,7 +116,7 @@ export class ActiveWidgetVerifier {
         }
 
         const verification = check === 'build'
-            ? await this.verifyBuild(widget, packagePath)
+            ? await this.verifyBuild(store, widget, packagePath)
             : await this.verifyTest(widget);
 
         return {
@@ -187,12 +187,14 @@ export class ActiveWidgetVerifier {
     }
 
     private async verifyBuild(
+        store: string,
         widget: string,
         packagePath: string,
     ) {
         const manifestPath = resolve(
             this.repositoryRoot,
             'workspace',
+            store,
             'release',
             'source',
             widget,
@@ -202,7 +204,7 @@ export class ActiveWidgetVerifier {
 
         const command = await this.runCommand(
             'mise',
-            ['run', 'widget-build', '--', widget],
+            ['run', 'widget-build', '--', widget, store],
             COMMAND_TIMEOUT_MS,
         );
 

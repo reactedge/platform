@@ -4,8 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { StoreWorkspaceValidator } from '../../../packages/widget-validation/src/StoreWorkspaceValidator.ts';
-import { WidgetBuilder } from '../build/widget-processor/build-widget.ts';
-import { loadConfig } from './config.ts';
+import { getConfig, loadConfig } from './config.ts';
 import { Report } from './report.ts';
 
 function prepareStore(root: string, store: string, widget: string) {
@@ -24,7 +23,7 @@ function prepareStore(root: string, store: string, widget: string) {
 }
 
 function prepareRelease(root: string, widget: string) {
-    const release = join(root, 'workspace/release/source', widget);
+    const release = join(root, 'workspace', getConfig().storeCode, 'release/source', widget);
     mkdirSync(release, { recursive: true });
     const filename = widget + '.js';
     writeFileSync(join(release, filename), '/* fixture */');
@@ -39,6 +38,7 @@ test('two deployments isolate manifests and report foreign artifacts and failure
         rmSync(root, { recursive: true, force: true });
     });
     process.env.REACTEDGE_ROOT = root;
+    const { WidgetBuilder } = await import('../build/widget-processor/build-widget.ts');
     const { RegistryRebuilder } = await import('../build/rebuild-registry.ts');
     const { loadRegistry } = await import('./registry-loader.ts');
     t.mock.method(WidgetBuilder.prototype, 'build', (widget: string) => prepareRelease(root, widget));

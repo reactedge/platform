@@ -15,8 +15,8 @@ source "$ROOT/.env.$STORE_CODE"
 REACTEDGE_WORKSPACE="$(dirname "$TARGET_ROOT")/reactedge"
 
 STORE="$ROOT/workspace/$STORE_CODE"
-SOURCE="$ROOT/workspace/release/source"
-DESTINATION="$REACTEDGE_WORKSPACE/release/source"
+SOURCE="$STORE/release/source"
+DESTINATION="$REACTEDGE_WORKSPACE/$STORE_CODE/release/source"
 
 # Validate the complete manifest set before changing the target.
 widgets=$(node --experimental-strip-types "$ROOT/launcher/scripts/manifest-sources.ts" "$STORE" "$SOURCE")
@@ -28,11 +28,11 @@ if (( ${#runtime[@]} )); then
     rsync -av "${runtime[@]}" "$DESTINATION/"
 fi
 
-# The release directory is shared by stores. Only mirror individual widget directories.
+# Mirror only manifested widgets. The store sync below must leave release/ untouched.
 while IFS= read -r widget; do
     rsync -av --delete --exclude='.git/' "$SOURCE/$widget/" "$DESTINATION/$widget/"
 done <<< "$widgets"
 
-rsync -av --delete --exclude='.git/' "$STORE/" "$REACTEDGE_WORKSPACE/$STORE_CODE/"
+rsync -av --delete --exclude='.git/' --exclude='/release/' "$STORE/" "$REACTEDGE_WORKSPACE/$STORE_CODE/"
 
 echo "Deployed $STORE_CODE to $REACTEDGE_WORKSPACE"

@@ -39,10 +39,7 @@ export default defineConfig({
     widgetName,
     version: pkg.version,
     entry: resolve(widgetDir, "api/runtime-shadow-widget.tsx"),
-    outDir: resolve(
-        widgetDir,
-        `../../workspace/release/source/${widgetName}`
-    ),
+    widgetRoot: widgetDir,
     emitCss: false,
     sourcemap: false
   }),

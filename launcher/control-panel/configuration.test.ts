@@ -7,10 +7,10 @@ import { allowedHostDetails, applyConfiguration, listEnvironments, previewConfig
 
 function writeWorkspaceSample(root: string) {
     mkdirSync(join(root, 'workspace.sample/default/contracts'), { recursive: true });
-    mkdirSync(join(root, 'workspace.sample/release/source'), { recursive: true });
+    mkdirSync(join(root, 'workspace.sample/default/release/source'), { recursive: true });
     writeFileSync(join(root, 'workspace.sample/default/registry.json'), '{}');
     writeFileSync(join(root, 'workspace.sample/default/contracts/example.json'), '{}');
-    writeFileSync(join(root, 'workspace.sample/release/source/example.txt'), 'release');
+    writeFileSync(join(root, 'workspace.sample/default/release/source/example.txt'), 'release');
 }
 
 test('preview and save cover all configuration outputs without touching a real host', () => {
@@ -216,13 +216,12 @@ test('fresh clones have no environments and create a store from the sample layou
         assert.equal(preview.workspace, 'create from sample');
         assert.deepEqual(preview.workspaceSetup, [
             'workspace/new-store/ from workspace.sample/default/',
-            'workspace/release/ from workspace.sample/release/',
         ]);
         applyConfiguration(root, config);
         assert.deepEqual(listEnvironments(root), [{ storeCode: 'new-store', siteUrl: 'https://sample.example' }]);
         assert.equal(readFileSync(join(root, 'workspace/new-store/registry.json'), 'utf8'), '{}');
         assert.equal(readFileSync(join(root, 'workspace/new-store/contracts/example.json'), 'utf8'), '{}');
-        assert.equal(readFileSync(join(root, 'workspace/release/source/example.txt'), 'utf8'), 'release');
+        assert.equal(readFileSync(join(root, 'workspace/new-store/release/source/example.txt'), 'utf8'), 'release');
         assert.equal(previewConfiguration(root, config).workspace, 'existing');
         assert.deepEqual(previewConfiguration(root, config).workspaceSetup, []);
 

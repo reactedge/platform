@@ -108,6 +108,7 @@ elif [[ ! -f "$STORE_WORKSPACE/registry.json" ]]; then
     echo "Missing registry: $STORE_WORKSPACE/registry.json" >&2
     exit 1
 fi
+mkdir -p "$STORE_WORKSPACE/release/source"
 
 prompt \
     "Platform root directory" \

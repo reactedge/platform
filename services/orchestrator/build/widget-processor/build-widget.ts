@@ -1,5 +1,5 @@
-import { execSync } from 'child_process';
-import path from 'path';
+import { execFileSync } from 'node:child_process';
+import { getWidgetAssetsPath } from '../paths.ts';
 import type {Report} from "../../deployment/report.ts";
 import {getConfig} from "../../deployment/config.ts";
 
@@ -39,14 +39,9 @@ export class WidgetBuilder {
         );
 
         try {
-            execSync(
-                `npm run ${buildCommand} --prefix ${path.join(
-                    widgetPath
-                )}`,
-                {
-                    stdio: 'inherit'
-                }
-            );
+            execFileSync('npm', [
+                '--prefix', widgetPath, 'run', buildCommand, '--', '--outDir', getWidgetAssetsPath(widgetName)
+            ], { stdio: 'inherit' });
 
             this.buildCache.add(
                 widgetName

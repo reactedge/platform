@@ -1,3 +1,4 @@
+import { releaseSource } from "../packages/widget-build/shared-resources/filesystem/releaseSource.ts";
 import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -7,7 +8,7 @@ import { expect, test } from "@playwright/test";
 const requireFromRoot = createRequire(resolve("package.json"));
 const version = (requireFromRoot("react/package.json") as { version: string }).version;
 const vendor = `react-shared@${version}.iife.js`;
-const root = resolve(process.env.REACTEDGE_RELEASE_SOURCE ?? "workspace/release/source");
+const root = resolve(process.env.REACTEDGE_RELEASE_SOURCE ?? releaseSource(process.cwd()));
 const widgets = readdirSync("widgets").filter(hasBrowserBuild);
 
 interface Manifest {
