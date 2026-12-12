@@ -105,9 +105,8 @@ if [[ ! -d "$STORE_WORKSPACE" ]]; then
     cp -R "$ROOT/workspace.sample/default/." "$STORE_WORKSPACE/"
     echo "✓ Created workspace for store '$STORE_CODE' from workspace.sample"
 elif [[ ! -f "$STORE_WORKSPACE/registry.json" ]]; then
-    seed="$ROOT/workspace/registry.json"
-    [[ -f "$seed" ]] || seed="$ROOT/workspace.sample/default/registry.json"
-    cp -n "$seed" "$STORE_WORKSPACE/registry.json"
+    echo "Missing registry: $STORE_WORKSPACE/registry.json" >&2
+    exit 1
 fi
 
 prompt \

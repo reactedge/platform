@@ -30,7 +30,6 @@ test('deployment and verification resolve the same instance independently per st
         assert.equal(loadRegistry().example.contract, store + '.json');
         assert.equal((await verifier.verify(store, 'example', 'test')).widget, store);
     }
-    writeFileSync(join(root, 'workspace/registry.json'), '{}');
     rmSync(join(root, 'workspace/de/registry.json'));
     assert.throws(loadRegistry, /ENOENT/);
     await assert.rejects(verifier.verify('de', 'example', 'test'), /registry does not exist/);

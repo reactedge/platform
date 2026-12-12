@@ -362,24 +362,22 @@ test('CMSBlock API URL is saved and emitted with the runtime api key', () => {
     }
 });
 
-test('existing stores inherit a legacy registry once while new stores use the sample', () => {
-    const root = mkdtempSync(join(tmpdir(), 'reactedge-migration-'));
+test('existing stores require their own registry and new stores use the sample', () => {
+    const root = mkdtempSync(join(tmpdir(), 'reactedge-stores-'));
     try {
         writeWorkspaceSample(root);
         mkdirSync(join(root, 'workspace/fr/contracts'), { recursive: true });
         const contract = join(root, 'workspace/fr/contracts/example.json');
         writeFileSync(contract, 'custom');
-        writeFileSync(join(root, 'workspace/registry.json'), '{"legacy":{}}');
         const configure = (store: string) => applyConfiguration(root, {
             ...readConfiguration(root, store), targetRoot: join(root, 'host/site'),
         });
-        configure('fr');
+        assert.throws(() => configure('fr'), /Missing registry: .*fr.*registry.json/);
         const registry = join(root, 'workspace/fr/registry.json');
-        assert.equal(readFileSync(registry, 'utf8'), '{"legacy":{}}');
-        assert.equal(readFileSync(contract, 'utf8'), 'custom');
         writeFileSync(registry, '{"custom":{}}');
         configure('fr');
         configure('de');
+        assert.equal(readFileSync(contract, 'utf8'), 'custom');
         assert.equal(readFileSync(registry, 'utf8'), '{"custom":{}}');
         assert.equal(readFileSync(join(root, 'workspace/de/registry.json'), 'utf8'), '{}');
     } finally {

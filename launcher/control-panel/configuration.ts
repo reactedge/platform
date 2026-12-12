@@ -309,16 +309,13 @@ export function planConfiguration(root: string, input: unknown) {
     const workspaceRoot = join(root, 'workspace');
     const storePath = join(workspaceRoot, c.storeCode);
     const samplePath = join(root, 'workspace.sample');
-    if (!existsSync(join(samplePath, 'default')) && !existsSync(storePath)) throw new Error('Missing workspace.sample/default.');
-    const legacy = join(workspaceRoot, 'registry.json');
-    const registry = join(storePath, 'registry.json');
-    const seed = existsSync(storePath) && existsSync(legacy) ? legacy : join(samplePath, 'default', 'registry.json');
-    if (!existsSync(registry) && !existsSync(seed)) throw new Error(`Missing registry seed: ${seed}`);
+    const registry = join(existsSync(storePath) ? storePath : join(samplePath, 'default'), 'registry.json');
+    if (!existsSync(registry)) throw new Error(`Missing registry: ${registry}`);
     const siteUrl = c.siteUrl.replace(/\/+$/, '');
     const allowedHosts = allowedHostDetails(c).map(entry => entry.host).join(',');
     const files = environmentFiles(root, c, siteUrl, allowedHosts);
     addWidgetRuntimeFiles(root, files, runtimeGenerator(c, siteUrl));
-    return { config: c, files, workspaceRoot, storePath, samplePath, registry, seed, targetWorkspace: join(dirname(c.targetRoot), 'reactedge') };
+    return { config: c, files, workspaceRoot, storePath, samplePath, targetWorkspace: join(dirname(c.targetRoot), 'reactedge') };
 }
 
 export function previewConfiguration(root: string, input: unknown) {
@@ -327,8 +324,6 @@ export function previewConfiguration(root: string, input: unknown) {
         .map(([path]) => path.slice(root.length + 1));
     const workspaceSetup = [
         ...(!existsSync(plan.storePath) ? [`workspace/${plan.config.storeCode}/ from workspace.sample/default/`] : []),
-        ...(existsSync(plan.storePath) && !existsSync(plan.registry)
-            ? [`workspace/${plan.config.storeCode}/registry.json from ${plan.seed.slice(root.length + 1)}`] : []),
         ...(!existsSync(join(plan.workspaceRoot, 'release')) && existsSync(join(plan.samplePath, 'release'))
             ? ['workspace/release/ from workspace.sample/release/'] : []),
     ];
@@ -355,7 +350,6 @@ export function applyConfiguration(root: string, input: unknown) {
     rmSync(probe);
     mkdirSync(plan.workspaceRoot, { recursive: true });
     if (!existsSync(plan.storePath)) cpSync(join(plan.samplePath, 'default'), plan.storePath, { recursive: true });
-    if (!existsSync(plan.registry)) cpSync(plan.seed, plan.registry, { force: false });
     if (!existsSync(join(plan.workspaceRoot, 'release')) && existsSync(join(plan.samplePath, 'release'))) {
         cpSync(join(plan.samplePath, 'release'), join(plan.workspaceRoot, 'release'), { recursive: true });
     }

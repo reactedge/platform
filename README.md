@@ -309,11 +309,8 @@ The selected target’s `STORE_CODE` determines which registry to load from
 `workspace/<store-code>/registry.json`. Stores can use different instance names,
 contracts and SSR settings. Widget code and `workspace/release/source` remain shared.
 
-When upgrading, copy `workspace/registry.json` into each existing store directory
-before deploying. Preserve any store registry already present. Both configuration
-interfaces also perform this copy when saving an existing store with no registry.
-Archive the old file once every store has its own copy. Deployment and verification
-require the store file and never fall back to the old one.
+New stores start with `workspace.sample/default/registry.json`. Configuration
+preserves each existing store’s registry and stops if that file is missing.
 
 Open the store registry and identify the contract configured for the widget you want to modify.
 
