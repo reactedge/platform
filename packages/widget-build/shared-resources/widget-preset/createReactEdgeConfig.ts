@@ -1,3 +1,4 @@
+import { releaseManifest } from './manifestPlugin.ts';
 import { generateWidgetSignature } from './generateWidgetSignature.ts';
 
 const reactGlobals = {
@@ -22,7 +23,7 @@ export function createWidgetBuildDefaults<TBuild>(
     return {
         outDir,
         cssCodeSplit: false,
-        emptyOutDir: false,
+        emptyOutDir: true,
         lib: {
             entry,
             name: `ReactEdge_${widgetName}`,
@@ -61,13 +62,17 @@ export function createNpmBuildDefaults<TBuild>({
 
     return {
         outDir: `../../workspace/release/source/${widgetName}/`,
-        emptyOutDir: false,
+        emptyOutDir: true,
         lib: {
             entry,
             formats: ["es"],
             fileName: () => "index.js",
         },
         rollupOptions: {
+            plugins: [{
+                name: 'reactedge-npm-manifest',
+                ...releaseManifest({ widgetName, version }, 'es'),
+            }],
             external: [
                 "react",
                 "react-dom",
