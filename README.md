@@ -224,10 +224,12 @@ at the same URL, invalidate that URL as part of the rollout.
 
 ## 7. Deploy widgets
 
-Build the selected widgets and publish the store’s manifests and sources.
+For server-side rendering (SSR), [start Redis on port 6380](services/orchestrator/ssr-worker/README.md#local-redis).
+The manifest build uses `REDIS_URL` to connect the orchestrator and SSR worker
+to the same queue. Select the store and widgets when prompted.
 
 ```bash
-mise run widgets-build-manifest
+REDIS_URL=redis://127.0.0.1:6380 mise run widgets-build-manifest
 mise run widgets-deploy -- default
 ```
 
@@ -318,10 +320,12 @@ Either update that contract or create a new contract and update the registry to 
 
 For example, change the Product Gallery presentation mode from "tile" to "gallery" in its contract.
 
-Redeploy the widgets:
+Rebuild the affected manifests and publish them to the same store. Replace
+`default` with your store code.
 
 ```bash
-mise run widgets-deploy
+REDIS_URL=redis://127.0.0.1:6380 mise run widgets-build-manifest
+mise run widgets-deploy -- default
 ```
 
 Then clear the ReactEdge Magento cache:
@@ -340,7 +344,8 @@ inspected before running them.
 | `mise run configure` | Generates the local ReactEdge configuration |
 | `mise run widget-dev -- <widget>` | Starts a widget locally with Vite |
 | `mise run widget-build -- <widget>` | Builds a selected widget |
-| `mise run widgets-deploy` | Publishes widget sources referenced by the store manifests |
+| `REDIS_URL=redis://127.0.0.1:6380 mise run widgets-build-manifest` | Builds manifests and queues SSR jobs for widgets with SSR enabled |
+| `mise run widgets-deploy -- <store>` | Publishes widget sources referenced by the store manifests |
 | `mise run widget-test -- <widget>` | Runs tests for a selected widget |
 
 
