@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { generateWidgetSignature } from './generateWidgetSignature.ts';
 
 const reactGlobals = {
@@ -46,16 +44,6 @@ export function createWidgetBuildDefaults<TBuild>(
     } as TBuild
 }
 
-// Older widget configs only supply the widget name.
-function readWidgetVersion(widgetRoot: string): string {
-    const packagePath = join(widgetRoot, 'package.json');
-    const { version } = JSON.parse(readFileSync(packagePath, 'utf8'));
-    if (typeof version !== 'string' || !version) {
-        throw new Error(`Missing widget version in ${packagePath}`);
-    }
-    return version;
-}
-
 export function createNpmBuildDefaults<TBuild>({
     widgetName,
     version,
@@ -63,10 +51,14 @@ export function createNpmBuildDefaults<TBuild>({
     entry = "api/package.ts",
 }: {
     widgetName: string;
-    version?: string;
+    version: string;
     widgetRoot?: string;
     entry?: string;
 }): TBuild {
+    if (typeof version !== 'string' || !version.trim()) {
+        throw new Error(`createNpmBuildDefaults requires a version for ${widgetName}`);
+    }
+
     return {
         outDir: `../../workspace/release/source/${widgetName}/`,
         emptyOutDir: false,
@@ -86,7 +78,7 @@ export function createNpmBuildDefaults<TBuild>({
             output: {
                 banner: () => generateWidgetSignature({
                     widgetName,
-                    version: version ?? readWidgetVersion(widgetRoot),
+                    version,
                     widgetRoot,
                 }),
             },
