@@ -80,8 +80,8 @@ no installed project dependencies. Open <http://127.0.0.1:4173> in your browser.
    hosts are included in development. Add other domains only for absolute URLs
    used in widget contracts.
 4. Click **Save configuration** to write the files. This creates
-   `.env.<store-code>`, the store workspace from `workspace.sample`, the global
-   registry and release directory if missing, service environment files, and
+   `.env.<store-code>`, the store workspace and registry from `workspace.sample/default`,
+   the store’s release directory, service environment files, and
    widget runtime JSON. The target workspace is created alongside the platform
    root.
 
@@ -211,11 +211,12 @@ root. Intent Discovery uses its own `vite_project` and requires its dependencies
 to be installed there.
 
 ```bash
-npm run build:shared-react
-npm run test:shared-react
+STORE_CODE=default npm run build:shared-react
+STORE_CODE=default npm run test:shared-react
 ```
 
-The build writes to `workspace/release/source/`. The host loads
+Replace `default` with the store code. The build writes to
+`workspace/<store-code>/release/source/`. The host loads
 `react-shared@19.2.8.iife.js` from that directory once, before any widget script.
 Widget scripts keep the `widget-<name>@<version>.iife.js` filename. Use ordered
 `defer` scripts and call the widget mount APIs after their scripts have loaded.
@@ -224,13 +225,35 @@ at the same URL, invalidate that URL as part of the rollout.
 
 ## 7. Deploy widgets
 
-Build and publish the widgets:
+For server-side rendering (SSR), [start Redis on port 6380](services/orchestrator/ssr-worker/README.md#local-redis).
+The manifest build uses `REDIS_URL` to connect the orchestrator and SSR worker
+to the same queue. Select the store and widgets when prompted.
 
 ```bash
-mise run widgets-deploy
+REDIS_URL=redis://127.0.0.1:6380 mise run widgets-build-manifest
+mise run widgets-deploy -- default
 ```
 
----
+Replace `default` with the store selected during the manifest build. You can
+rebuild a subset of widgets. Deployment syncs each distinct widget referenced
+by all current store manifests, including instances from earlier builds. Registry
+entries without manifests do not trigger a source sync. Deployment writes
+bundles and the React runtime to `reactedge/<store-code>/release/source/`
+beside the store’s manifests and SSR output. Other stores remain untouched.
+
+When upgrading a host, build and publish each store’s complete set of deployed
+widgets before switching its asset reader. Resolve the registry and release
+relative to the same store directory that contains `manifests/`. In the Next.js
+adapter, update `getRegistry` and `readFileWidgetSourceContent` in
+`src/reactedge/Model/RegistryReader/AssetsReader.ts` to use these paths.
+
+```ts
+const registryPath = path.join(storePath, "registry.json");
+const assetPath = path.join(storePath, "release", "source", widgetName, filename);
+```
+
+Use the same release directory for the React runtime. Deployment leaves
+previously published files outside the selected store untouched.
 
 ---
 
@@ -298,18 +321,25 @@ bin/magento cache:flush
 
 ## 11. Modify and redeploy a widget
 
-Widget deployments use the contracts referenced by the workspace registry (see `workspace/registry.json`)
+The selected target’s `STORE_CODE` determines which registry to load from
+`workspace/<store-code>/registry.json`. Stores can use different instance names,
+contracts, SSR settings and bundle versions. Widget source code remains shared.
 
-Open the workspace registry and identify the contract configured for the widget you want to modify.
+New stores start with `workspace.sample/default/registry.json`. Configuration
+preserves each existing store’s registry and stops if that file is missing.
+
+Open the store registry and identify the contract configured for the widget you want to modify.
 
 Either update that contract or create a new contract and update the registry to reference it.
 
 For example, change the Product Gallery presentation mode from "tile" to "gallery" in its contract.
 
-Redeploy the widgets:
+Rebuild the affected manifests and publish them to the same store. Replace
+`default` with your store code.
 
 ```bash
-mise run widgets-deploy
+REDIS_URL=redis://127.0.0.1:6380 mise run widgets-build-manifest
+mise run widgets-deploy -- default
 ```
 
 Then clear the ReactEdge Magento cache:
@@ -327,8 +357,9 @@ inspected before running them.
 | --- | --- |
 | `mise run configure` | Generates the local ReactEdge configuration |
 | `mise run widget-dev -- <widget>` | Starts a widget locally with Vite |
-| `mise run widget-build -- <widget>` | Builds a selected widget |
-| `mise run widgets-deploy` | Builds and deploys selected widget assets |
+| `mise run widget-build -- <widget> [store]` | Builds one widget for the given store (defaults to `STORE_CODE` or `default`) |
+| `REDIS_URL=redis://127.0.0.1:6380 mise run widgets-build-manifest` | Builds manifests and queues SSR jobs for widgets with SSR enabled |
+| `mise run widgets-deploy -- <store>` | Publishes widget sources referenced by the store manifests |
 | `mise run widget-test -- <widget>` | Runs tests for a selected widget |
 
 

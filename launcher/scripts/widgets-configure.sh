@@ -40,6 +40,8 @@ prompt \
 
 STORE_CODE_INPUT="${STORE_CODE_INPUT:-default}"
 
+[[ "$STORE_CODE_INPUT" =~ ^[a-zA-Z0-9_-]+$ ]] || { echo "Invalid store code"; exit 1; }
+
 CONFIG="$ROOT/.env.${STORE_CODE_INPUT}"
 
 echo "Preparing ReactEdge workspace..."
@@ -97,17 +99,16 @@ echo
 # Initialise store workspace.
 STORE_WORKSPACE="$ROOT/workspace/$STORE_CODE"
 
-if [[ ! -f "$STORE_WORKSPACE/registry.json" ]]; then
-    if [[ ! -d "$ROOT/workspace.sample" ]]; then
-        echo "❌ Missing workspace.sample"
-        exit 1
-    fi
-
+if [[ ! -d "$STORE_WORKSPACE" ]]; then
+    test -f "$ROOT/workspace.sample/default/registry.json" || { echo "Missing sample registry"; exit 1; }
     mkdir -p "$STORE_WORKSPACE"
     cp -R "$ROOT/workspace.sample/default/." "$STORE_WORKSPACE/"
-
     echo "✓ Created workspace for store '$STORE_CODE' from workspace.sample"
+elif [[ ! -f "$STORE_WORKSPACE/registry.json" ]]; then
+    echo "Missing registry: $STORE_WORKSPACE/registry.json" >&2
+    exit 1
 fi
+mkdir -p "$STORE_WORKSPACE/release/source"
 
 prompt \
     "Platform root directory" \

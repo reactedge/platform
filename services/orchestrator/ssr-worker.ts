@@ -1,7 +1,7 @@
 // this file must remain at the root of the orchestrator project to ensure to be loading the config accordinglly
 
 import { Worker } from "bullmq";
-import { createRedisConnection } from "./ssr-worker/connection";
+import { redisConnectionOptions } from "./ssr-worker/connection";
 import { loadConfig } from "./deployment/config"
 import {
     GENERATE_SSR_JOB,
@@ -34,7 +34,7 @@ const worker = new Worker<SsrGenerationRequest>(
         return generateSsrArtifact(job.data);
     },
     {
-        connection: createRedisConnection(),
+        connection: redisConnectionOptions(),
         concurrency: 1,
     },
 );
@@ -53,7 +53,7 @@ worker.on("failed", (job, error) => {
     workerLogger.error(
         'Failed job',
         {
-            jobId: job.id,
+            jobId: job?.id,
             error: error instanceof Error
                 ? error.message
                 : String(error),

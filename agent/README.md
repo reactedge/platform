@@ -17,7 +17,7 @@ The agent is a separate client; MCP Inspector is not needed to run it.
 
 Use a working ReactEdge platform checkout with its dependencies installed, Node.js
 22 (as configured in `mise.toml`), and `mise` on your PATH. The existing
-`mise run widget-build -- <widget>` command must work in that checkout.
+`mise run widget-build -- <widget> <store-code>` command must work in that checkout.
 
 Reuse the environment you use with MCP Inspector. The MCP server loads
 `mcp/.env.<environment>`; the argument is the environment filename suffix, and
@@ -25,7 +25,7 @@ Reuse the environment you use with MCP Inspector. The MCP server loads
 The server configuration reads `STORE_CODE`, `SITEURL`, and `ALLOWED_HOSTS`.
 
 Widget discovery reads `workspace/<STORE_CODE>/manifests/*.json`. Verification
-also needs `workspace/registry.json`, the widget sources, and their dependencies.
+also needs `workspace/<store-code>/registry.json`, the widget sources, and their dependencies.
 A fresh clone alone does not contain a configured deployment workspace.
 
 ## Install and run
@@ -87,8 +87,8 @@ introduced for this first goal.
 ## What a build check does
 
 The existing `ActiveWidgetVerifier` resolves the active instance through the
-workspace registry and runs `mise run widget-build -- <widget>`. It then checks
-that `workspace/release/source/<widget>/widget-<widget>.manifest.json` was
+store registry and runs `mise run widget-build -- <widget> <store-code>`. It then checks
+that `workspace/<store-code>/release/source/<widget>/widget-<widget>.manifest.json` was
 regenerated and that its version matches the widget's `package.json`.
 
 This executes real builds and updates generated artifacts. The subsequent test check runs `mise run widget-test -- <widget>` and preserves

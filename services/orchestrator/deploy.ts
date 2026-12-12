@@ -1,3 +1,7 @@
+import {execFileSync} from "node:child_process";
+import {ReactEdgeRoot} from "@reactedge/filesystem/reactedgeRoot.ts";
+import {BuildPaths} from "./build/paths.ts";
+import {closeSsrQueue} from "./ssr-worker/queue.ts";
 import {RegistryRebuilder} from "./build/rebuild-registry.ts";
 import {Report} from "./deployment/report.ts";
 import {loadRegistry} from "./deployment/registry-loader.ts";
@@ -21,8 +25,13 @@ report.info(
 );
 
 const widgets = await new WidgetSelector(registry).select()
-new RegistryRebuilder(registry, report).rebuild(widgets)
-
-await new Promise(
-    resolve => setTimeout(resolve, 10000)
-);
+try {
+    execFileSync("bash", ["launcher/scripts/build-shared-react.sh", "--runtime-only"], {
+        cwd: ReactEdgeRoot.get(),
+        stdio: "inherit",
+        env: { ...process.env, REACTEDGE_RELEASE_SOURCE: new BuildPaths().getReleaseSource() },
+    });
+    await new RegistryRebuilder(registry, report).rebuild(widgets);
+} finally {
+    await closeSsrQueue();
+}

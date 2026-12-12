@@ -79,7 +79,7 @@ export class ActiveWidgetVerifier {
             };
         }
 
-        const registry = this.readRegistry();
+        const registry = this.readRegistry(store);
         const entry = registry[instance];
 
         if (!entry) {
@@ -116,7 +116,7 @@ export class ActiveWidgetVerifier {
         }
 
         const verification = check === 'build'
-            ? await this.verifyBuild(widget, packagePath)
+            ? await this.verifyBuild(store, widget, packagePath)
             : await this.verifyTest(widget);
 
         return {
@@ -128,10 +128,12 @@ export class ActiveWidgetVerifier {
         };
     }
 
-    private readRegistry(): Registry {
+    private readRegistry(store: string): Registry {
+        if (!/^[a-zA-Z0-9_-]+$/.test(store)) throw new Error('Invalid registry store code');
         const registryPath = resolve(
             this.repositoryRoot,
             'workspace',
+            store,
             'registry.json',
         );
 
@@ -185,12 +187,14 @@ export class ActiveWidgetVerifier {
     }
 
     private async verifyBuild(
+        store: string,
         widget: string,
         packagePath: string,
     ) {
         const manifestPath = resolve(
             this.repositoryRoot,
             'workspace',
+            store,
             'release',
             'source',
             widget,
@@ -200,7 +204,7 @@ export class ActiveWidgetVerifier {
 
         const command = await this.runCommand(
             'mise',
-            ['run', 'widget-build', '--', widget],
+            ['run', 'widget-build', '--', widget, store],
             COMMAND_TIMEOUT_MS,
         );
 

@@ -309,10 +309,8 @@ export function planConfiguration(root: string, input: unknown) {
     const workspaceRoot = join(root, 'workspace');
     const storePath = join(workspaceRoot, c.storeCode);
     const samplePath = join(root, 'workspace.sample');
-    if (!existsSync(join(samplePath, 'default')) && !existsSync(storePath)) throw new Error('Missing workspace.sample/default.');
-    if (!existsSync(join(samplePath, 'registry.json')) && !existsSync(join(workspaceRoot, 'registry.json'))) {
-        throw new Error('Missing workspace.sample/registry.json.');
-    }
+    const registry = join(existsSync(storePath) ? storePath : join(samplePath, 'default'), 'registry.json');
+    if (!existsSync(registry)) throw new Error(`Missing registry: ${registry}`);
     const siteUrl = c.siteUrl.replace(/\/+$/, '');
     const allowedHosts = allowedHostDetails(c).map(entry => entry.host).join(',');
     const files = environmentFiles(root, c, siteUrl, allowedHosts);
@@ -326,9 +324,6 @@ export function previewConfiguration(root: string, input: unknown) {
         .map(([path]) => path.slice(root.length + 1));
     const workspaceSetup = [
         ...(!existsSync(plan.storePath) ? [`workspace/${plan.config.storeCode}/ from workspace.sample/default/`] : []),
-        ...(!existsSync(join(plan.workspaceRoot, 'registry.json')) ? ['workspace/registry.json from workspace.sample/'] : []),
-        ...(!existsSync(join(plan.workspaceRoot, 'release')) && existsSync(join(plan.samplePath, 'release'))
-            ? ['workspace/release/ from workspace.sample/release/'] : []),
     ];
     return {
         changed,
@@ -353,12 +348,7 @@ export function applyConfiguration(root: string, input: unknown) {
     rmSync(probe);
     mkdirSync(plan.workspaceRoot, { recursive: true });
     if (!existsSync(plan.storePath)) cpSync(join(plan.samplePath, 'default'), plan.storePath, { recursive: true });
-    if (!existsSync(join(plan.workspaceRoot, 'registry.json'))) {
-        cpSync(join(plan.samplePath, 'registry.json'), join(plan.workspaceRoot, 'registry.json'));
-    }
-    if (!existsSync(join(plan.workspaceRoot, 'release')) && existsSync(join(plan.samplePath, 'release'))) {
-        cpSync(join(plan.samplePath, 'release'), join(plan.workspaceRoot, 'release'), { recursive: true });
-    }
+    mkdirSync(join(plan.storePath, 'release/source'), { recursive: true });
     for (const [path, content] of plan.files) {
         mkdirSync(dirname(path), { recursive: true });
         writeFileSync(path, content, { mode: path.endsWith('.json') ? 0o644 : 0o600 });

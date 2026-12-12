@@ -7,10 +7,10 @@ import { allowedHostDetails, applyConfiguration, listEnvironments, previewConfig
 
 function writeWorkspaceSample(root: string) {
     mkdirSync(join(root, 'workspace.sample/default/contracts'), { recursive: true });
-    mkdirSync(join(root, 'workspace.sample/release/source'), { recursive: true });
-    writeFileSync(join(root, 'workspace.sample/registry.json'), '{}');
+    mkdirSync(join(root, 'workspace.sample/default/release/source'), { recursive: true });
+    writeFileSync(join(root, 'workspace.sample/default/registry.json'), '{}');
     writeFileSync(join(root, 'workspace.sample/default/contracts/example.json'), '{}');
-    writeFileSync(join(root, 'workspace.sample/release/source/example.txt'), 'release');
+    writeFileSync(join(root, 'workspace.sample/default/release/source/example.txt'), 'release');
 }
 
 test('preview and save cover all configuration outputs without touching a real host', () => {
@@ -41,7 +41,7 @@ test('preview and save cover all configuration outputs without touching a real h
         assert.match(mcpEnv, /CLOUDFLARE_TURNSTILE_SITE_KEY='site-key'/);
         assert.match(mcpEnv, /GOOGLE_MAPS_API_KEY='a"b\\c'/);
         assert.match(mcpEnv, /GOOGLE_PLACE_ID='place-123'/);
-        assert.equal(readFileSync(join(root, 'workspace/registry.json'), 'utf8'), '{}');
+        assert.equal(readFileSync(join(root, 'workspace/fr/registry.json'), 'utf8'), '{}');
         assert.equal(readFileSync(join(root, 'workspace/fr/contracts/example.json'), 'utf8'), '{}');
         assert.equal(readConfiguration(root, 'fr').googleMapsApiKey, 'a"b\\c');
         assert.equal(previewConfiguration(root, config).changed.length, 0);
@@ -216,14 +216,12 @@ test('fresh clones have no environments and create a store from the sample layou
         assert.equal(preview.workspace, 'create from sample');
         assert.deepEqual(preview.workspaceSetup, [
             'workspace/new-store/ from workspace.sample/default/',
-            'workspace/registry.json from workspace.sample/',
-            'workspace/release/ from workspace.sample/release/',
         ]);
         applyConfiguration(root, config);
         assert.deepEqual(listEnvironments(root), [{ storeCode: 'new-store', siteUrl: 'https://sample.example' }]);
-        assert.equal(readFileSync(join(root, 'workspace/registry.json'), 'utf8'), '{}');
+        assert.equal(readFileSync(join(root, 'workspace/new-store/registry.json'), 'utf8'), '{}');
         assert.equal(readFileSync(join(root, 'workspace/new-store/contracts/example.json'), 'utf8'), '{}');
-        assert.equal(readFileSync(join(root, 'workspace/release/source/example.txt'), 'utf8'), 'release');
+        assert.equal(readFileSync(join(root, 'workspace/new-store/release/source/example.txt'), 'utf8'), 'release');
         assert.equal(previewConfiguration(root, config).workspace, 'existing');
         assert.deepEqual(previewConfiguration(root, config).workspaceSetup, []);
 
@@ -360,5 +358,28 @@ test('CMSBlock API URL is saved and emitted with the runtime api key', () => {
     } finally {
         rmSync(root, { recursive: true, force: true });
         rmSync(targetParent, { recursive: true, force: true });
+    }
+});
+
+test('existing stores require their own registry and new stores use the sample', () => {
+    const root = mkdtempSync(join(tmpdir(), 'reactedge-stores-'));
+    try {
+        writeWorkspaceSample(root);
+        mkdirSync(join(root, 'workspace/fr/contracts'), { recursive: true });
+        const contract = join(root, 'workspace/fr/contracts/example.json');
+        writeFileSync(contract, 'custom');
+        const configure = (store: string) => applyConfiguration(root, {
+            ...readConfiguration(root, store), targetRoot: join(root, 'host/site'),
+        });
+        assert.throws(() => configure('fr'), /Missing registry: .*fr.*registry.json/);
+        const registry = join(root, 'workspace/fr/registry.json');
+        writeFileSync(registry, '{"custom":{}}');
+        configure('fr');
+        configure('de');
+        assert.equal(readFileSync(contract, 'utf8'), 'custom');
+        assert.equal(readFileSync(registry, 'utf8'), '{"custom":{}}');
+        assert.equal(readFileSync(join(root, 'workspace/de/registry.json'), 'utf8'), '{}');
+    } finally {
+        rmSync(root, { recursive: true, force: true });
     }
 });

@@ -87,46 +87,29 @@ validated across the required widget types.
 
 ## Local Redis
 
-The worker requires Redis.
+The orchestrator and SSR worker use Redis to exchange rendering jobs.
+If Redis is already listening on `127.0.0.1:6380`, skip the container setup.
+Otherwise, start a local container with host port 6380 mapped to Redis port 6379.
 
-If Redis is already running as a system service, stop it before starting
-the development container:
-
-``` bash
-sudo service redis-server stop
-```
-
-Start Redis:
-
-``` bash
+```bash
 docker run --name reactedge-redis \
-    --publish 6379:6379 \
+    --publish 127.0.0.1:6380:6379 \
     --detach redis:7-alpine
 ```
 
-Verify the container:
+For later sessions, restart the stopped container with `docker start reactedge-redis`.
 
-``` bash
-docker ps --filter name=reactedge-redis
+Check that Redis returns `PONG` before building.
+
+```bash
+redis-cli -h 127.0.0.1 -p 6380 ping
 ```
 
-Verify Redis:
+From the repository root, run the manifest build. The launcher passes
+`REDIS_URL` to both the orchestrator and the worker.
 
-``` bash
-redis-cli ping
-```
-
-Expected response:
-
-``` text
-PONG
-```
-
-For subsequent development sessions, an existing stopped container can
-be restarted with:
-
-``` bash
-docker start reactedge-redis
+```bash
+REDIS_URL=redis://127.0.0.1:6380 mise run widgets-build-manifest
 ```
 
 ## Current scope

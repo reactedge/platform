@@ -99,15 +99,20 @@ run = "./launcher/scripts/widgets-clean.sh"
 
 [tasks."widget-build"]
 description = "Compiles a widget"
-run = "./launcher/scripts/widget-build.sh {{arg(name='widget', required=true)}}"
+usage = """
+arg "<widget>"
+arg "[store]"
+"""
+run = './launcher/scripts/widget-build.sh "${usage_widget}" "${usage_store:-}"'
 
 [tasks."widgets-build-manifest"]
 description = "Build the ReactEdge deployment orchestrator"
 run = "./launcher/scripts/widgets-build-manifest.sh"
 
 [tasks."widgets-deploy"]
-description = "Build the ReactEdge deployment orchestrator"
-run = "./launcher/scripts/widgets-deploy.sh"
+description = "Publish store manifests and their widget sources"
+usage = 'arg "[store]" default="default"'
+run = './launcher/scripts/widgets-deploy.sh "${usage_store}"'
 
 [tasks."widgets-test"]
 description = "Test the ReactEdge deployed widgets"

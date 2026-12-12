@@ -3,7 +3,7 @@ import {
     readdirSync,
     readFileSync,
 } from "node:fs";
-import { resolve } from "node:path";
+import { basename, resolve } from "node:path";
 import { getWidgetType } from "@reactedge/widget-preset/widgetType";
 
 /**
@@ -277,7 +277,18 @@ export class WidgetStructureValidator {
         actual: string,
         canonical: string,
     ): boolean {
-        return readFileSync(actual)
-            .equals(readFileSync(canonical));
+        const input = readFileSync(actual);
+        const template = readFileSync(canonical);
+        if (input.equals(template)) return true;
+        if (basename(actual) !== "vite.config.ts") return false;
+
+        // Only accept the exact previous template. Its outDir option is ignored by the preset.
+        const previous = template.toString().replace("    widgetRoot: widgetDir,", [
+            "    outDir: resolve(",
+            "        widgetDir,",
+            '        `../../workspace/release/source/${widgetName}`',
+            "    ),",
+        ].join("\n"));
+        return input.toString() === previous;
     }
 }

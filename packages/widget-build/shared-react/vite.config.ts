@@ -1,3 +1,4 @@
+import { releaseSource } from "../shared-resources/filesystem/releaseSource.ts";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
@@ -15,7 +16,7 @@ export default defineConfig({
         "process.env.NODE_ENV": JSON.stringify("production"),
     },
     build: {
-        outDir: "workspace/release/source",
+        outDir: releaseSource(process.cwd()),
         emptyOutDir: false,
         lib: {
             entry: fileURLToPath(new URL("./browser.ts", import.meta.url)),

@@ -1,3 +1,4 @@
+import { widgetOutput } from '../filesystem/releaseSource.ts';
 import { releaseManifest } from './manifestPlugin.ts';
 import { generateWidgetSignature } from './generateWidgetSignature.ts';
 
@@ -13,15 +14,17 @@ export function createWidgetBuildDefaults<TBuild>(
         widgetName: string;
         version: string;
         entry: string;
-        outDir: string;
+        widgetRoot?: string;
+        // Already installed widget packages may still supply this option.
+        outDir?: string;
         emitCss?: boolean;
         sourcemap?: boolean
     }
 ): TBuild {
-    const { widgetName, version, entry, outDir, emitCss, sourcemap } = options;
+    const { widgetName, version, entry, widgetRoot, emitCss, sourcemap } = options;
 
     return {
-        outDir,
+        outDir: widgetOutput(widgetName, widgetRoot),
         cssCodeSplit: false,
         emptyOutDir: true,
         lib: {
@@ -61,7 +64,7 @@ export function createNpmBuildDefaults<TBuild>({
     }
 
     return {
-        outDir: `../../workspace/release/source/${widgetName}/`,
+        outDir: widgetOutput(widgetName, widgetRoot),
         emptyOutDir: true,
         lib: {
             entry,

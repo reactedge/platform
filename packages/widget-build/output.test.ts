@@ -9,13 +9,25 @@ import { createNpmBuildDefaults, createWidgetBuildDefaults } from './shared-reso
 import { manifestPlugin } from './shared-resources/widget-preset/manifestPlugin.ts';
 
 test('switching widget formats keeps only the current bundle and its manifest hash', async (t) => {
-    const root = mkdtempSync(join(tmpdir(), 'widget-output-'));
-    t.after(() => rmSync(root, { recursive: true, force: true }));
-    const outDir = join(root, 'release', 'fixture');
-    const sibling = join(root, 'release', 'other');
+    const repo = mkdtempSync(join(tmpdir(), 'widget-output-'));
+    const root = join(repo, 'widgets', 'fixture');
+    const previous = process.env.STORE_CODE;
+    process.env.STORE_CODE = 'north';
+    t.after(() => {
+        if (previous === undefined) delete process.env.STORE_CODE;
+        else process.env.STORE_CODE = previous;
+        rmSync(repo, { recursive: true, force: true });
+    });
+    mkdirSync(root, { recursive: true });
+    const source = join(repo, 'workspace/north/release/source');
+    const outDir = join(source, 'fixture');
+    const sibling = join(source, 'other');
+    const otherStore = join(repo, 'workspace/south/release/source/fixture');
+    mkdirSync(otherStore, { recursive: true });
+    writeFileSync(join(otherStore, 'widget-fixture@0.9.0.iife.js'), 'previous version');
     mkdirSync(sibling, { recursive: true });
     writeFileSync(join(sibling, 'index.js'), 'other');
-    writeFileSync(join(root, 'release', 'react-shared.iife.js'), 'shared');
+    writeFileSync(join(source, 'react-shared.iife.js'), 'shared');
     const entry = join(root, 'main.js');
     const options = { widgetName: 'fixture', version: '1.0.0', entry };
     writeFileSync(join(root, 'widget.css'), '.fixture { display: flex; }');
@@ -26,12 +38,13 @@ test('switching widget formats keeps only the current bundle and its manifest ha
         writeFileSync(join(outDir, 'stale.css'), 'stale');
         writeFileSync(entry, (php ? 'import "./widget.css";' : '') + 'export const value = 42;');
         const defaults = php
-            ? createWidgetBuildDefaults<BuildOptions>({ ...options, outDir, emitCss: true })
+            ? createWidgetBuildDefaults<BuildOptions>({ ...options, widgetRoot: root, emitCss: true })
             : createNpmBuildDefaults<BuildOptions>({ ...options, widgetRoot: root });
+        assert.equal(defaults.outDir, outDir);
         await build({
             configFile: false, root, logLevel: 'silent',
             plugins: php ? [manifestPlugin(options)] : [],
-            build: { ...defaults, outDir }
+            build: defaults
         });
 
         const filename = php ? 'widget-fixture@1.0.0.iife.js' : 'index.js';
@@ -42,7 +55,8 @@ test('switching widget formats keeps only the current bundle and its manifest ha
         assert.deepEqual(readdirSync(outDir).sort(), expected.sort());
         assert.equal(manifest.cssFilename, php ? 'widget-fixture.css' : undefined);
         assert.equal(readFileSync(join(sibling, 'index.js'), 'utf8'), 'other');
-        assert.equal(readFileSync(join(root, 'release', 'react-shared.iife.js'), 'utf8'), 'shared');
+        assert.equal(readFileSync(join(source, 'react-shared.iife.js'), 'utf8'), 'shared');
+        assert.equal(readFileSync(join(otherStore, 'widget-fixture@0.9.0.iife.js'), 'utf8'), 'previous version');
         assert.equal(manifest.filename, filename);
         assert.equal(manifest.hash, 'sha256-' + createHash('sha256').update(bytes).digest('base64'));
         assert.match(bytes.toString(), /@reactedge-signature/);

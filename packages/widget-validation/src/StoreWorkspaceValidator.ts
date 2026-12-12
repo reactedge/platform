@@ -113,6 +113,8 @@ export class StoreWorkspaceValidator {
             errors: deploymentErrors,
         } = this.validateDeployments(storeRoot);
 
+        this.checkStoreArtifacts(storeRoot, deployments, deploymentErrors);
+
         const result: StoreWorkspaceValidationResult = {
             store,
             valid:
@@ -140,6 +142,50 @@ export class StoreWorkspaceValidator {
             expectedHost,
             suggestedFix: `find workspace/${store} -type f -exec sed -i 's|${invalidHost}|${expectedHost}|g' {} +`,
         };
+    }
+
+    private checkStoreArtifacts(
+        storeRoot: string,
+        deployments: DeploymentValidationResult[],
+        errors: string[],
+    ): void {
+        const path = join(storeRoot, "registry.json");
+        if (!existsSync(path)) {
+            errors.push("Store registry.json is missing.");
+            return;
+        }
+        const registry = this.readJsonObject(path, errors);
+        if (!registry) return;
+
+        for (const deployment of deployments) {
+            this.checkRegistryEntry(registry, deployment, errors);
+        }
+
+        const ssr = join(storeRoot, "ssr");
+        if (!existsSync(ssr)) return;
+        const expected = new Set(deployments.filter(d => d.ssr.required).map(d => d.instance));
+        for (const entry of readdirSync(ssr, {withFileTypes: true})) {
+            if (entry.name === ".gitkeep") continue;
+            if (!entry.isDirectory() || !expected.has(entry.name)) {
+                errors.push(`Unexpected SSR artifact: ssr/${entry.name}`);
+            }
+        }
+    }
+
+    private checkRegistryEntry(
+        registry: JsonObject,
+        { instance, widget }: DeploymentValidationResult,
+        errors: string[],
+    ): void {
+        const entry = registry[instance];
+        if (!Object.hasOwn(registry, instance) || !entry || typeof entry !== "object" || Array.isArray(entry)) {
+            errors.push(`Manifest "${instance}" has no store registry entry.`);
+            return;
+        }
+        const expected = (entry as JsonObject).widget ?? instance;
+        if (widget && widget !== expected) {
+            errors.push(`Manifest "${instance}" references "${widget}" instead of "${expected}".`);
+        }
     }
 
     private validateDeployments(
@@ -189,7 +235,7 @@ export class StoreWorkspaceValidator {
 
         const widget = manifest.widget as string;
         const src = manifest.src as string;
-        const release = this.validateRelease(manifest, widget, src);
+        const release = this.validateRelease(storeRoot, manifest, widget, src);
         const ssr = this.validateSsr(storeRoot, instance, manifest);
         return {
             instance,
@@ -230,8 +276,8 @@ export class StoreWorkspaceValidator {
         };
     }
 
-    private validateRelease(manifest: JsonObject, widget: string, src: string): DeploymentCheck {
-        const releaseRoot = resolve(this.repositoryRoot, "workspace", "release", "source", widget);
+    private validateRelease(storeRoot: string, manifest: JsonObject, widget: string, src: string): DeploymentCheck {
+        const releaseRoot = resolve(storeRoot, "release", "source", widget);
         const errors: string[] = [];
         const files: string[] = [];
         if (!existsSync(releaseRoot)) {
@@ -405,13 +451,16 @@ export class StoreWorkspaceValidator {
         };
         const walkDirectory = (directory: string): void => {
             for (const entry of readdirSync(directory, {withFileTypes: true})) {
+                if (directory === storeRoot && entry.name === "release") continue;
                 const entryPath = join(directory, entry.name);
                 if (entry.isDirectory()) {
                     walkDirectory(entryPath);
                     continue;
                 }
                 if (!entry.isFile() || !entry.name.endsWith(".json")) continue;
-                const content = JSON.parse(readFileSync(entryPath, "utf8"));
+                const content = entryPath === join(storeRoot, "registry.json")
+                    ? this.readJsonObject(entryPath, []) // Parse errors are reported by checkStoreArtifacts.
+                    : JSON.parse(readFileSync(entryPath, "utf8"));
                 walkValue(content, entryPath, "", context);
             }
         };
