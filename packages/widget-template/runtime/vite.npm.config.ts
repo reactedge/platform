@@ -26,6 +26,8 @@ export default defineConfig({
     ),
   },
   build: createNpmBuildDefaults<BuildOptions>({
-    widgetName
+    widgetName,
+    version: pkg.version,
+    widgetRoot: widgetDir,
   }),
 });

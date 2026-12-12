@@ -1,3 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { generateWidgetSignature } from './generateWidgetSignature.ts';
+
 const reactGlobals = {
     "react": "ReactEdgeSharedReact.React",
     "react-dom": "ReactEdgeSharedReact.ReactDOM",
@@ -15,7 +19,7 @@ export function createWidgetBuildDefaults<TBuild>(
         sourcemap?: boolean
     }
 ): TBuild {
-    const {widgetName, version, entry, outDir, emitCss, sourcemap } = options;
+    const { widgetName, version, entry, outDir, emitCss, sourcemap } = options;
 
     return {
         outDir,
@@ -38,15 +42,29 @@ export function createWidgetBuildDefaults<TBuild>(
             },
         },
         minify: true,
-        sourcemap: sourcemap?? false
+        sourcemap: sourcemap ?? false
     } as TBuild
 }
 
+// Older widget configs only supply the widget name.
+function readWidgetVersion(widgetRoot: string): string {
+    const packagePath = join(widgetRoot, 'package.json');
+    const { version } = JSON.parse(readFileSync(packagePath, 'utf8'));
+    if (typeof version !== 'string' || !version) {
+        throw new Error(`Missing widget version in ${packagePath}`);
+    }
+    return version;
+}
+
 export function createNpmBuildDefaults<TBuild>({
-   widgetName,
-   entry = "api/package.ts",
+    widgetName,
+    version,
+    widgetRoot = process.cwd(),
+    entry = "api/package.ts",
 }: {
     widgetName: string;
+    version?: string;
+    widgetRoot?: string;
     entry?: string;
 }): TBuild {
     return {
@@ -65,6 +83,13 @@ export function createNpmBuildDefaults<TBuild>({
                 "react-dom/server",
                 "react/jsx-runtime",
             ],
+            output: {
+                banner: () => generateWidgetSignature({
+                    widgetName,
+                    version: version ?? readWidgetVersion(widgetRoot),
+                    widgetRoot,
+                }),
+            },
         },
     } as TBuild
 }
