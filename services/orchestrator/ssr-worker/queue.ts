@@ -1,5 +1,5 @@
 import { Queue, QueueEvents } from "bullmq";
-import { createRedisConnection } from "./connection";
+import { redisConnectionOptions } from "./connection";
 import {
     GENERATE_SSR_JOB,
     SSR_GENERATION_QUEUE,
@@ -8,25 +8,20 @@ import {
 } from "./job-types";
 
 function createQueue() {
-    const connection = createRedisConnection();
-    const eventsConnection = createRedisConnection();
-    const queue = new Queue<SsrGenerationRequest>(SSR_GENERATION_QUEUE, { connection });
-    const queueEvents = new QueueEvents(SSR_GENERATION_QUEUE, { connection: eventsConnection });
-    return { queue, queueEvents, connection, eventsConnection };
+    const options = { connection: redisConnectionOptions() };
+    return {
+        queue: new Queue<SsrGenerationRequest>(SSR_GENERATION_QUEUE, options),
+        queueEvents: new QueueEvents(SSR_GENERATION_QUEUE, options),
+    };
 }
 
 let resources: ReturnType<typeof createQueue> | undefined;
 
 export async function closeSsrQueue(): Promise<void> {
     if (!resources) return;
-    const { queue, queueEvents, connection, eventsConnection } = resources;
+    const { queue, queueEvents } = resources;
     resources = undefined;
-    try {
-        await Promise.all([queue.close(), queueEvents.close()]);
-    } finally {
-        connection.disconnect();
-        eventsConnection.disconnect();
-    }
+    await Promise.all([queue.close(), queueEvents.close()]);
 }
 
 export async function enqueueSsrGeneration(
