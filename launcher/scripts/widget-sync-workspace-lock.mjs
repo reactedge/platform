@@ -3,10 +3,12 @@ import { join } from "node:path";
 import { argv } from "node:process";
 
 /**
- * Once widget-update.sh pushes main and v<version> together to the widget repo,
- * it copies the tagged lockfile to widgets/<widget>/ and calls this helper.
- * We set only the existing packages["widgets/<widget>"].version in the platform
- * root package-lock.json from the release argument. No dependencies are copied.
+ * `mise run widget-update -- sellerfinder 0.0.2` builds the widget lock outside
+ * the npm workspace. Copying it to widgets/sellerfinder/package-lock.json leaves
+ * the platform root package-lock.json recording the old version (e.g. 0.0.1).
+ * After pushing main and the tag, launcher/scripts/widget-update.sh calls this
+ * helper to set only the root lock's existing packages["widgets/<widget>"].version
+ * to the release version. Each lock keeps its own dependency tree.
  *
  * Run offline from the platform root using the test's temporary Git remote
  *   node --import tsx --test launcher/scripts/widget-update.test.ts
