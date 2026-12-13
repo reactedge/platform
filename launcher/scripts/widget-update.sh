@@ -35,6 +35,8 @@ widget_dir="$root/widgets/$widget"
 
 repo_url="git@github.com:reactedge/widget-$widget.git"
 tag="v$version"
+# An annotated tag has its own ID. Omitting --refs also returns v<version>^{}
+# so a retry can compare the tagged commit with the widget's main commit.
 remote_refs="$(git ls-remote --heads --tags "$repo_url")"
 temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/reactedge-widget-update.XXXXXX")"
 cleanup() {
@@ -42,11 +44,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Start from GitHub main so staged files and unrelated local lock changes stay local.
+# sync_platform updates the local platform lock separately. This function never
+# copies that file or stages anything in the developer's checkout.
 publish_platform_lock() {
     local platform="$temp_dir/platform" branch="chore/widget-lock/$widget/$tag"
     local origin
     origin="$(git -C "$root" remote get-url origin)"
+    # 1. Start with the platform's remote main and apply the release version to
+    #    packages["widgets/<widget>"].version. Skip missing or current entries.
     git clone --quiet --depth 1 --no-local --branch main --single-branch "$origin" "$platform"
     node "$script_dir/widget-sync-workspace-lock.mjs" "$platform" "$widget" "$version"
     if git -C "$platform" diff --quiet -- package-lock.json; then
@@ -54,6 +59,7 @@ publish_platform_lock() {
         return
     fi
 
+    # 2. On retry, verify the existing review branch and stop on a conflicting version.
     local existing
     existing="$(git -C "$platform" ls-remote --heads origin "refs/heads/$branch")"
     if [[ -n "$existing" ]]; then
@@ -64,6 +70,8 @@ publish_platform_lock() {
         return
     fi
 
+    # 3. Commit the clone's lockfile and push a review branch. Opening the PR,
+    #    reviewing the diff and merging into platform main are manual steps.
     git -C "$platform" checkout --quiet -b "$branch"
     git -C "$platform" add -- package-lock.json
     git -C "$platform" commit -m "chore($widget): sync platform lock to $tag"
