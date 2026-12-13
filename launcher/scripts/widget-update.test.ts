@@ -42,7 +42,8 @@ function fixture(t: TestContext) {
     const tagged = (file: string) => run('git', '-C', remote, 'show', 'v1.0.1:' + file);
     const snapshot = () => [workspace, join(widget, 'package.json'), join(widget, 'package-lock.json')]
         .map(path => readFileSync(path, 'utf8'));
-    return { release, tagged, snapshot, remote };
+    const sync = () => run(process.execPath, join(scripts, 'widget-sync-workspace-lock.mjs'), root, 'demo', '1.0.1');
+    return { release, tagged, snapshot, remote, workspace, sync };
 }
 
 test('publishes a reconciled lock and syncs only the released workspace version', t => {
@@ -66,4 +67,17 @@ test('a rejected push leaves local metadata untouched', t => {
     const before = snapshot();
     assert.throws(release, /pre-receive hook declined/);
     assert.deepEqual(snapshot(), before);
+});
+
+test('workspace sync skips absent locks, missing widgets and matching versions', t => {
+    const { workspace, sync } = fixture(t);
+    rmSync(workspace);
+    sync();
+    assert.throws(() => readFileSync(workspace), { code: 'ENOENT' });
+    for (const packages of [{}, { 'widgets/demo': { version: '1.0.1' } }]) {
+        const original = JSON.stringify({ packages });
+        writeFileSync(workspace, original);
+        sync();
+        assert.equal(readFileSync(workspace, 'utf8'), original);
+    }
 });
