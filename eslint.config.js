@@ -21,7 +21,7 @@ export default [
     ...tseslint.configs.recommended,
 
     {
-        files: ["**/*.{js,jsx,ts,tsx}"],
+        files: ["**/*.{js,mjs,jsx,ts,tsx}"],
         rules: {
             "max-lines-per-function": ["warn", {
                 max: 250,
