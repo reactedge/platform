@@ -57,19 +57,30 @@ else
     git -C "$repo_dir" remote add origin "$repo_url"
 fi
 
-node "$script_dir/widget-set-version.mjs" "$widget_dir" "$version"
-
-rsync -a --delete \
+rsync -ac --delete \
     --exclude='.git/' \
     --exclude='node_modules/' \
     --exclude='dist/' \
     "$widget_dir/" "$repo_dir/"
 
+# Resolve standalone dependencies outside the platform npm workspace.
+node "$script_dir/widget-set-version.mjs" "$repo_dir" "$version"
+npm --prefix "$repo_dir" install --package-lock-only --ignore-scripts --include=dev --workspaces=false --no-audit --no-fund
+npm --prefix "$repo_dir" ci --dry-run --ignore-scripts --include=dev --workspaces=false --no-audit --no-fund --silent
+
+lock=package-lock.json
+if [[ -f "$repo_dir/npm-shrinkwrap.json" ]]; then
+    lock=npm-shrinkwrap.json
+fi
 git -C "$repo_dir" add -A
+git -C "$repo_dir" add -f -- package.json "$lock"
 if ! git -C "$repo_dir" diff --cached --quiet; then
     git -C "$repo_dir" commit -m "chore($widget): update for $tag"
 fi
 
 git -C "$repo_dir" tag -a "$tag" -m "Release $tag"
 git -C "$repo_dir" push --atomic origin main "refs/tags/$tag"
+# Only reflect a successful release in the working tree.
+cp -- "$repo_dir/package.json" "$repo_dir/$lock" "$widget_dir/"
+node "$script_dir/widget-sync-workspace-lock.mjs" "$root" "$widget" "$version"
 echo "Pushed widget $widget and created tag $tag"
