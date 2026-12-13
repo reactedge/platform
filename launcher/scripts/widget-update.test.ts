@@ -1,3 +1,14 @@
+/**
+ * Manual check after `mise run widget-update -- sellerfinder 0.0.2` creates v0.0.2
+ * 1. In widgets/sellerfinder/package-lock.json, both the top-level version and
+ *    packages[""].version should be "0.0.2".
+ * 2. In the platform root package-lock.json, check the existing entry
+ *    packages["widgets/sellerfinder"].version is "0.0.2". The top-level version
+ *    belongs to the platform. The helper skips missing workspace entries.
+ * 3. On GitHub, open reactedge/widget-sellerfinder at tag v0.0.2 and compare its
+ *    package-lock.json with the local widget lockfile. They should be identical.
+ * An existing tag skips the update, so rerunning it won't repair stale files.
+ */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
