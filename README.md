@@ -188,6 +188,21 @@ mise run api-update -- <api-name> <version>
 mise run api-remove -- <api-name>
 ```
 
+### Publish a widget and review the platform lockfile
+
+Run `mise run widget-update -- <widget-name> <version>` with a version such as `0.0.2`.
+The command publishes the local widget files to the widget repository's `main` and creates `v<version>`.
+It then updates the existing `packages["widgets/<widget-name>"].version` in the local platform
+`package-lock.json` and in a clean checkout of platform `origin/main`.
+
+If the remote entry needs updating, the command pushes `chore/widget-lock/<widget-name>/v<version>`.
+Open a platform PR from that branch and verify only the widget version changed before merging.
+Platform `main` keeps the previous version until the PR merges. Missing entries are skipped.
+
+If the platform push fails, rerun the same command while the tag still points to the widget's
+`main` tip and the local widget version matches. The retry leaves the widget tag untouched.
+It checks an existing review branch and stops if the version conflicts.
+
 ## 6. Launch a widget locally
 
 For example:
