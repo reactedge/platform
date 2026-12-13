@@ -57,8 +57,8 @@ else
     git -C "$repo_dir" remote add origin "$repo_url"
 fi
 
-# A version bump alone can publish stale dependencies, and a rejected push can leave local versions ahead of GitHub.
-# Copy by checksum, rebuild and verify the standalone lock in staging, then sync local files only after the push succeeds.
+# Adding a dependency by hand can leave it out of the widget lockfile, so regenerate and verify the lock in staging.
+# If another release advances main during staging, Git can reject our push. Defer local version changes until it succeeds.
 rsync -ac --delete \
     --exclude='.git/' \
     --exclude='node_modules/' \

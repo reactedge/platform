@@ -3,14 +3,14 @@ import { join } from "node:path";
 import { argv } from "node:process";
 
 /**
- * After a successful widget push, update only packages["widgets/<widget>"].version
- * in the platform's package-lock.json. Leave missing files, missing entries and
- * matching versions untouched. widget-update.sh handles the standalone lock.
+ * Once widget-update.sh pushes main and v<version> together to the widget repo,
+ * it copies the tagged lockfile to widgets/<widget>/ and calls this helper.
+ * We set only the existing packages["widgets/<widget>"].version in the platform
+ * root package-lock.json from the release argument. No dependencies are copied.
  *
- * Run from the platform root with a temporary local Git remote and no GitHub writes
+ * Run offline from the platform root using the test's temporary Git remote
  *   node --import tsx --test launcher/scripts/widget-update.test.ts
- * Check that a release matches its tag and preserves other workspace versions,
- * a rejected push preserves local files, and missing or current entries cause no write.
+ * Checks local files against the tag, rejected pushes and missing or current entries.
  */
 const [, , root, widget, version] = argv;
 const path = join(root, "package-lock.json");
