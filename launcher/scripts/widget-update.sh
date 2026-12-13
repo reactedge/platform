@@ -35,17 +35,58 @@ widget_dir="$root/widgets/$widget"
 
 repo_url="git@github.com:reactedge/widget-$widget.git"
 tag="v$version"
-remote_refs="$(git ls-remote --heads --tags --refs "$repo_url")"
-if ref_exists "$remote_refs" "refs/tags/$tag"; then
-    echo "Tag $tag already exists in $repo_url; skipping update"
-    exit 0
-fi
-
+remote_refs="$(git ls-remote --heads --tags "$repo_url")"
 temp_dir="$(mktemp -d "${TMPDIR:-/tmp}/reactedge-widget-update.XXXXXX")"
 cleanup() {
     rm -rf -- "$temp_dir"
 }
 trap cleanup EXIT
+
+# Start from GitHub main so staged files and unrelated local lock changes stay local.
+publish_platform_lock() {
+    local platform="$temp_dir/platform" branch="chore/widget-lock/$widget/$tag"
+    local origin
+    origin="$(git -C "$root" remote get-url origin)"
+    git clone --quiet --depth 1 --no-local --branch main --single-branch "$origin" "$platform"
+    node "$script_dir/widget-sync-workspace-lock.mjs" "$platform" "$widget" "$version"
+    if git -C "$platform" diff --quiet -- package-lock.json; then
+        echo "No platform change required for $widget (entry absent or already current on main)."
+        return
+    fi
+
+    local existing
+    existing="$(git -C "$platform" ls-remote --heads origin "refs/heads/$branch")"
+    if [[ -n "$existing" ]]; then
+        git -C "$platform" fetch --quiet --depth 1 origin "refs/heads/$branch"
+        git -C "$platform" show FETCH_HEAD:package-lock.json |
+            node "$script_dir/widget-sync-workspace-lock.mjs" --check "$widget" "$version"
+        echo "Platform branch $branch already contains $widget $tag."
+        return
+    fi
+
+    git -C "$platform" checkout --quiet -b "$branch"
+    git -C "$platform" add -- package-lock.json
+    git -C "$platform" commit -m "chore($widget): sync platform lock to $tag"
+    git -C "$platform" push origin "HEAD:refs/heads/$branch"
+    echo "Review $branch in the platform repository and merge it into main."
+}
+
+sync_platform() {
+    echo "Syncing platform for published $widget $tag. If this fails, rerun widget-update with the same version."
+    node "$script_dir/widget-sync-workspace-lock.mjs" "$root" "$widget" "$version"
+    publish_platform_lock
+}
+
+# Retry a failed platform push without republishing the widget or rolling back to an old tag.
+if ref_exists "$remote_refs" "refs/tags/$tag"; then
+    echo "Tag $tag already exists in $repo_url; skipping widget push"
+    tag_commit="$(awk -v tag="refs/tags/$tag" '$2 == tag || $2 == tag "^{}" { sha=$1 } END { print sha }' <<< "$remote_refs")"
+    main_commit="$(awk '$2 == "refs/heads/main" { print $1 }' <<< "$remote_refs")"
+    [[ "$tag_commit" == "$main_commit" ]] || die "Tag $tag is no longer the widget main tip; refusing to sync an older release."
+    node "$script_dir/widget-sync-workspace-lock.mjs" --check-widget "$widget" "$version" < "$widget_dir/package.json"
+    sync_platform
+    exit 0
+fi
 
 repo_dir="$temp_dir/widget-$widget"
 if ref_exists "$remote_refs" "refs/heads/main"; then
@@ -84,5 +125,5 @@ git -C "$repo_dir" tag -a "$tag" -m "Release $tag"
 git -C "$repo_dir" push --atomic origin main "refs/tags/$tag"
 # Only reflect a successful release in the working tree.
 cp -- "$repo_dir/package.json" "$repo_dir/$lock" "$widget_dir/"
-node "$script_dir/widget-sync-workspace-lock.mjs" "$root" "$widget" "$version"
 echo "Pushed widget $widget and created tag $tag"
+sync_platform
