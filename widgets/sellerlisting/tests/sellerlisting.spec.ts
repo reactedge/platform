@@ -26,6 +26,17 @@ test("distinguishes waiting, empty, single and cleared results", async ({page}) 
     await expect(page.getByRole("button")).toHaveCount(0);
 });
 
+test("shows the main trade above the name and only additional specialities as chips", async ({page}) => {
+    await page.goto("/");
+    await expect(page.getByRole("status")).toBeVisible();
+    await publish(page, [plumbing, {...electric, categories: [electric.category]}]);
+    const cards = page.locator(".sellerCard");
+    await expect(cards.locator("header p")).toHaveText([plumbing.category, electric.category]);
+    await expect(cards.locator("header p + h3")).toHaveText([plumbing.name, electric.name]);
+    await expect(cards.first().getByRole("listitem")).toHaveText(plumbing.categories);
+    await expect(cards.last().getByRole("list")).toHaveCount(0);
+});
+
 test("filters primary and additional specialities and resets on replacement", async ({page}) => {
     await page.goto("/");
     await expect(page.getByRole("status")).toBeVisible();
