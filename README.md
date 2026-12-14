@@ -165,20 +165,19 @@ The supplied files are starter integrations and can be adjusted to change widget
 
 ## 5. Add a widget locally
 
-The platform starts without any widgets. Add at least one widget before launching it locally:
+Install USP from its standalone repository to try the platform with a widget:
 
 ```bash
-mise run widget-install -- <widget-name> <version>
+mise run widgets-setup -- usp
 ```
 
-For example, to add four widgets, install each widget at its desired release tag:
+This installs the latest stable USP tag into `widgets/usp`. For a reproducible
+installation, use `mise run widget-install -- usp <version>`. Use the same
+command with a different widget name to install other widgets.
 
-```bash
-mise run widget-install -- usp <version>
-mise run widget-install -- productgallery <version>
-mise run widget-install -- sizeguide <version>
-mise run widget-install -- megamenu <version>
-```
+If you have local changes in `widgets/usp` from an earlier platform checkout,
+back them up before switching to this workflow. The installer replaces the
+destination directory after it has prepared the requested checkout.
 
 API repositories are managed separately under `widgets-api/`:
 

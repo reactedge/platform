@@ -87,3 +87,5 @@ packages/docs/whitepaper/**/*.png
 services/intent-engine/.cache/*
 
 
+
+/widgets/usp/
