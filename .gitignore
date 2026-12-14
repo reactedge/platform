@@ -62,9 +62,9 @@ services/**/self-healing/*
 README-DEPLOY-DEMO.md
 
 
-widgets/**/.github
-widgets/*.zip
-/widgets/vocabularytrainer/
+# Installed widget checkouts and archives
+/widgets/*
+!/widgets/.gitkeep
 public/*
 
 # Python bytecode
@@ -85,7 +85,3 @@ workspace/*
 packages/docs/whitepaper/**/*.png
 
 services/intent-engine/.cache/*
-
-
-
-/widgets/usp/
