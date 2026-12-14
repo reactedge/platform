@@ -30,9 +30,11 @@ function showSellers(sellers) {
     detail: { sellers }
   }));
 }
+
+showSellers(traders);
 ```
 
-Run each example separately on the same page.
+You should see all three traders and a speciality filter. Run each example separately on the same page.
 
 | Scenario | Console command | Expected result |
 | --- | --- | --- |
