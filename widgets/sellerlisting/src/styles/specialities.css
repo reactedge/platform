@@ -1,0 +1,15 @@
+.specialities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.specialities li {
+    padding: .2rem .65rem;
+    background: #e3f5ef;
+    color: #09594f;
+    border-radius: 1rem;
+    font-size: .875rem;
+}

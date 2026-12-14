@@ -1,0 +1,22 @@
+.listing {
+    font: 1rem/1.5 system-ui, sans-serif;
+    color: #17364a;
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+.listingHeader {
+    display: flex;
+    align-items: baseline;
+    gap: .5rem 1rem;
+    flex-wrap: wrap;
+}
+.listingHeader h2, .listingHeader p { margin: 0; }
+.listingHeader p { color: #496476; }
+.sellerGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+}

@@ -1,0 +1,15 @@
+{
+  "id": "sellerlisting",
+  "widget": "sellerlisting",
+  "description": "Display seller search results and filter by speciality.",
+  "signals": {
+    "consumes": ["reactedge:seller-results"],
+    "emits": ["reactedge:request-seller-results"]
+  },
+  "runtime": {
+    "rendering": [
+      "client",
+      "ssr"
+    ]
+  }
+}
