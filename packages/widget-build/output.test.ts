@@ -62,3 +62,29 @@ test('switching widget formats keeps only the current bundle and its manifest ha
         assert.match(bytes.toString(), /@reactedge-signature/);
     }
 });
+
+test('SSR packages include the browser stylesheet and component styles in one manifest asset', async (t) => {
+    const repo = mkdtempSync(join(tmpdir(), 'widget-ssr-css-'));
+    t.after(() => rmSync(repo, { recursive: true, force: true }));
+    const root = join(repo, 'widgets', 'fixture');
+    const styles = join(root, 'src', 'styles');
+    mkdirSync(styles, { recursive: true });
+    mkdirSync(join(root, 'api'));
+    writeFileSync(join(root, 'api/package.ts'), 'import "../src/styles/component.css"; export const value = 42;');
+    writeFileSync(join(styles, 'component.css'), '.component { display: grid; }');
+    writeFileSync(join(styles, 'widget.css'), '@import "./panel.css";');
+    writeFileSync(join(styles, 'panel.css'), '.panel { display: flex; }');
+
+    const defaults = createNpmBuildDefaults<BuildOptions>({
+        widgetName: 'fixture', version: '1.0.0', widgetRoot: root
+    });
+    await build({ configFile: false, root, logLevel: 'silent', build: defaults });
+
+    const outDir = defaults.outDir!;
+    const manifest = JSON.parse(readFileSync(join(outDir, 'widget-fixture.manifest.json'), 'utf8'));
+    assert.equal(manifest.cssFilename, 'widget-fixture.css');
+    const css = readFileSync(join(outDir, manifest.cssFilename), 'utf8');
+    assert.match(css, /\.panel\b/);
+    assert.match(css, /\.component\b/);
+    assert.doesNotMatch(readFileSync(join(outDir, 'index.js'), 'utf8'), /\.css["']/);
+});
