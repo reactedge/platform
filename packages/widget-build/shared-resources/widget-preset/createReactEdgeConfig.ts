@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { widgetOutput } from '../filesystem/releaseSource.ts';
 import { releaseManifest } from './manifestPlugin.ts';
 import { generateWidgetSignature } from './generateWidgetSignature.ts';
@@ -63,17 +65,26 @@ export function createNpmBuildDefaults<TBuild>({
         throw new Error(`createNpmBuildDefaults requires a version for ${widgetName}`);
     }
 
+    // The package entry omits the browser bootstrap that normally imports this stylesheet.
+    const packageEntry = resolve(widgetRoot, entry);
+    const stylesheet = resolve(widgetRoot, 'src/styles/widget.css');
     return {
         outDir: widgetOutput(widgetName, widgetRoot),
         emptyOutDir: true,
+        cssCodeSplit: false,
         lib: {
             entry,
+            cssFileName: `widget-${widgetName}`,
             formats: ["es"],
             fileName: () => "index.js",
         },
         rollupOptions: {
             plugins: [{
                 name: 'reactedge-npm-manifest',
+                transform(code: string, id: string) {
+                    if (id !== packageEntry || !existsSync(stylesheet)) return null;
+                    return `${code}\nimport ${JSON.stringify(stylesheet)};`;
+                },
                 ...releaseManifest({ widgetName, version }, 'es'),
             }],
             external: [
