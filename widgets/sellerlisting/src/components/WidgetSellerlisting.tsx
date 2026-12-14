@@ -1,3 +1,4 @@
+import {useId} from "react";
 import type {WidgetConfig} from "../bootstrap/config/Config.ts";
 import {useSellerResults} from "../hooks/useSellerResults.ts";
 import {SellerCard} from "./WidgetSellerlisting/SellerCard.tsx";
@@ -10,16 +11,17 @@ function resultMessage(waiting: boolean, count: number) {
 }
 
 export function WidgetSellerlisting({config}: {config: WidgetConfig}) {
+    const titleId = useId();
     const {waiting, visible, choices, selected, select} = useSellerResults();
 
     return (
-        <section className="listing" aria-label={config.data.title}>
+        <section className="listing" aria-labelledby={titleId}>
             <header className="listingHeader">
-                <h2>{config.data.title}</h2>
+                <h2 id={titleId}>{config.data.title}</h2>
                 <p role="status">{resultMessage(waiting, visible.length)}</p>
             </header>
             {choices.length > 0 && (
-                <SpecialityFilter choices={choices} selected={selected} select={select} />
+                <SpecialityFilter titleId={titleId} choices={choices} selected={selected} select={select} />
             )}
             {visible.length > 0 && (
                 <ul className="sellerGrid">

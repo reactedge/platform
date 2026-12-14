@@ -23,7 +23,7 @@ test("distinguishes waiting, empty, single and cleared results", async ({page}) 
     await expect(page.getByRole("link")).toHaveAttribute("href", "https://example.com/");
     await publish(page, []);
     await expect(page.getByRole("heading", {level: 3})).toHaveCount(0);
-    await expect(page.getByRole("combobox")).toHaveCount(0);
+    await expect(page.getByRole("button")).toHaveCount(0);
 });
 
 test("filters primary and additional specialities and resets on replacement", async ({page}) => {
@@ -31,20 +31,26 @@ test("filters primary and additional specialities and resets on replacement", as
     await expect(page.getByRole("status")).toBeVisible();
     await publish(page, [electric, plumbing]);
     const names = page.getByRole("heading", {level: 3});
-    const filter = page.getByRole("combobox", {name: "Filter by speciality"});
+    await expect(page.getByRole("heading", {name: "Browse by trade"})).toBeVisible();
+    const group = page.getByRole("group", {name: "Browse by trade"});
+    const trade = (name: string) => group.getByRole("button", {name, exact: true});
+    await expect(group.locator("button svg")).toHaveCount(6);
+    await expect(trade("All trades")).toHaveAttribute("aria-pressed", "true");
     await expect(names).toHaveText([electric.name, plumbing.name]);
-    await filter.selectOption("Boilers");
+    await trade("Boilers").press("Space");
+    await expect(trade("Boilers")).toHaveAttribute("aria-pressed", "true");
+    await expect(trade("All trades")).toHaveAttribute("aria-pressed", "false");
     await expect(names).toHaveText([plumbing.name]);
-    await filter.selectOption("Electricians");
+    await trade("Electricians").click();
     await expect(names).toHaveText([electric.name]);
-    await filter.selectOption("Bathrooms");
+    await trade("Bathrooms").click();
     await expect(names).toHaveCount(2);
-    await filter.selectOption("Lighting");
-    await filter.selectOption("");
+    await trade("Lighting").click();
+    await trade("All trades").click();
     await expect(names).toHaveCount(2);
-    await filter.selectOption("Lighting");
+    await trade("Lighting").click();
     await publish(page, [plumbing]);
-    await expect(filter).toHaveValue("");
+    await expect(trade("All trades")).toHaveAttribute("aria-pressed", "true");
     await expect(names).toHaveText([plumbing.name]);
 });
 
@@ -60,4 +66,17 @@ test("requests cached results after subscribing and ignores invalid updates", as
     await publish(page, [null]);
     await publish(page, [plumbing, plumbing]);
     await expect(page.getByRole("heading", {level: 3})).toHaveText([electric.name]);
+});
+
+test("trade buttons wrap on small screens without horizontal scrolling", async ({page}) => {
+    await page.setViewportSize({width: 320, height: 640});
+    await page.goto("/");
+    await expect(page.getByRole("status")).toBeVisible();
+    await publish(page, [plumbing, {...electric, categories: ["Electrical fault finding"]}]);
+    const button = page.getByRole("button", {name: "Electrical fault finding"});
+    await expect(button).toBeVisible();
+    expect(await button.evaluate(el => el.clientHeight)).toBeGreaterThanOrEqual(96);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await button.click();
+    await expect(page.getByRole("status")).toHaveText("1 seller");
 });

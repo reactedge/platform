@@ -1,18 +1,56 @@
 .specialityFilter {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    grid-auto-rows: 1fr;
     gap: .75rem;
-    margin-top: 1rem;
-    font-weight: 600;
+    margin: 1rem 0 1.5rem;
 }
-.specialityFilter select {
-    max-width: 100%;
-    padding: .5rem;
-    border: 1px solid #718894;
-    border-radius: .4rem;
+
+.specialityFilter button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .625rem;
+    min-height: 7rem;
+    padding: 1rem .5rem;
+    border: 1px solid #b9d5d2;
+    border-radius: .875rem;
     background: white;
+    box-shadow: 0 2px 4px #17364a0d;
     color: inherit;
     font: inherit;
-    font-weight: 400;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.specialityFilter svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.65;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    color: #00756a;
+}
+
+.specialityFilter button:hover {
+    background: #e3f5ef;
+    border-color: #00756a;
+}
+
+.specialityFilter button[aria-pressed="true"] {
+    background: #00675f;
+    border-color: #00675f;
+    color: white;
+}
+
+.specialityFilter button[aria-pressed="true"] svg {
+    color: inherit;
+}
+
+.specialityFilter button:focus-visible {
+    outline: 3px solid #17364a;
+    outline-offset: 3px;
 }

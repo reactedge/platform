@@ -1,17 +1,24 @@
+import {specialityIcon} from "./specialityIcon.ts";
+
 interface Props {
+    titleId: string;
     choices: string[];
     selected: string;
     select: (value: string) => void;
 }
 
-export function SpecialityFilter({choices, selected, select}: Props) {
+export function SpecialityFilter({titleId, choices, selected, select}: Props) {
     return (
-        <label className="specialityFilter">
-            Filter by speciality
-            <select value={selected} onChange={event => select(event.target.value)}>
-                <option value="">All specialities</option>
-                {choices.map(choice => <option key={choice}>{choice}</option>)}
-            </select>
-        </label>
+        <section className="specialityFilter" role="group" aria-labelledby={titleId}>
+            {["", ...choices].map(choice => (
+                <button key={choice} type="button" aria-pressed={selected === choice}
+                        onClick={() => select(choice)}>
+                    <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
+                        <path d={specialityIcon(choice)} />
+                    </svg>
+                    {choice || "All trades"}
+                </button>
+            ))}
+        </section>
     );
 }

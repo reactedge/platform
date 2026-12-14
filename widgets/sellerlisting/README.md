@@ -39,7 +39,7 @@ Run each example separately on the same page.
 | No results | `showSellers([])` | “No sellers found.” Previous cards and filters disappear. |
 | One result | `showSellers([traders[0]])` | Oak Plumbing, its specialities, distance and website. |
 | Several results | `showSellers(traders)` | All three sellers in the supplied order. |
-| Filter by speciality | `showSellers(traders)` | Choose **Bathrooms** for Oak Plumbing and Bright Electric. Choose **Electricians** for Bright Electric and Harbour Solar. Choose **All specialities** to restore all three. |
+| Browse by trade | `showSellers(traders)` | Choose **Bathrooms** for Oak Plumbing and Bright Electric. Choose **Electricians** for Bright Electric and Harbour Solar. Choose **All trades** to restore all three. |
 
 Each valid event replaces the list and resets the selection. Filtering never triggers a search.
 
