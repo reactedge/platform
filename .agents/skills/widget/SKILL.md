@@ -103,6 +103,14 @@ This document contains widget-specific standards.
 
 -APIs: Third-party API must use a dedicated service: provider requests, credentials, and provider-specific response mapping must be part of a dedicated ReactEdge Express service. The widget responsability is rendering and the API logic/security/resilience concerns must not be mixed into the widget code.
 
+## SSR and npm entry points
+
+- Keep API modules thin. For example, `api/ssr.tsx` re-exports `WidgetComponent` from bootstrap. Keep contract parsing, runtime decisions, JSX and wrappers in bootstrap and shared views. The npm component and platform string renderer have distinct signatures. Keep browser-only imports out of the server entry.
+- Derive the root class from the canonical config constant with `className={\`reactedge-${WIDGET_ID}\`}`. Do not repeat the widget ID in JSX. Reuse shared presentation components and pass through any page bootstrap the view requires.
+- Ship TypeScript declarations for **every public JavaScript entry**, including the package root and each supported subpath such as `./ssr`. These describe different APIs. Do not invent a server export for a client-only widget. CSS assets are separate.
+- Roll out per widget. Inventory named exports and actual mount options, generate declarations from source where possible, or maintain a small public declaration checked against the implementation. Keep private workspace aliases out of published types. Include declarations in the tarball and put `types` before `default` for each corresponding package export.
+- Verify a strict TypeScript consumer can import each entry from the packed package without ambient shims. Exercise server rendering with representative props, namespace and content assertions. Remove host declarations only after the installed version supplies equivalent types. Preserve existing JS imports and publish changes under a fresh version.
+
 ## Required verification
 
 - Run the widget's applicable build and test commands. Both must pass; a scaffold validation alone is not enough.
