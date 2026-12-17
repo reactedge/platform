@@ -15,7 +15,7 @@ source "$ROOT/.env.$STORE_CODE"
 REACTEDGE_WORKSPACE="$(dirname "$TARGET_ROOT")/reactedge"
 
 STORE="$ROOT/workspace/$STORE_CODE"
-excludes=(--exclude='.git/' --exclude='/release/')
+excludes=(--exclude='.git/' --exclude='/release/' --exclude='/registry.unselected.json')
 
 # Older store configurations predate PHP_ENV and deployed PHP artifacts.
 if [[ "${PHP_ENV:-1}" == 1 ]]; then

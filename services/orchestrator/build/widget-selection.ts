@@ -14,7 +14,8 @@ export class WidgetSelector {
                 );
 
         return await checkbox({
-            message: 'Select widgets to deploy',
+            message: 'Select all widgets to deploy (unselected widgets will be removed from deployment)',
+            required: true,
             choices: deployableWidgets.map(
                 widget => ({
                     name: widget,

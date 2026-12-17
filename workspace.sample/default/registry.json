@@ -1,116 +1,52 @@
 {
   "productgallery": {
-    "active": true,
-    "contract": "default.json",
-    "ssr": {
-      "strategy": "static"
-    }
+    "contract": "default.json"
   },
   "productgallery-gallery": {
     "widget": "productgallery",
-    "active": true,
-    "contract": "gallery.json",
-    "ssr": {
-      "strategy": "static"
-    }
+    "contract": "gallery.json"
   },
   "megamenu": {
-    "active": true,
-    "contract": "default.json",
-    "ssr": {
-      "strategy": "static"
-    }
+    "contract": "default.json"
   },
   "usp": {
-    "active": true,
-    "contract": "default.json",
-    "ssr": {
-      "strategy": "static"
-    }
+    "contract": "default.json"
   },
   "intentdiscovery": {
-    "active": true,
-    "contract": "default.json",
-    "ssr": {
-      "strategy": "dynamic"
-    }
+    "contract": "default.json"
   },
   "editorword": {
-    "active": true,
-    "contract": "default.json",
-    "ssr": {
-      "strategy": "disabled"
-    }
+    "contract": "default.json"
   },
   "cmsblock": {
-    "active": true,
-    "contract": "default.json",
-    "ssr": {
-      "strategy": "disabled"
-    }
+    "contract": "default.json"
   },
   "banner": {
-    "active": true,
-    "contract": "default.json",
-    "ssr": {
-      "strategy": "static"
-    }
+    "contract": "default.json"
   },
   "contactus": {
-    "active": true,
-    "contract": "default.json",
-    "ssr": {
-      "strategy": "static"
-    }
+    "contract": "default.json"
   },
   "quote_form": {
     "widget": "contactus",
-    "active": true,
-    "contract": "quote_form.json",
-    "ssr": {
-      "strategy": "static"
-    }
+    "contract": "quote_form.json"
   },
   "googlereviews": {
-    "active": true,
-    "contract": "default.json",
-    "ssr": {
-      "strategy": "static"
-    }
+    "contract": "default.json"
   },
   "regionmap": {
-    "active": true,
-    "contract": "default.json",
-    "ssr": {
-      "strategy": "static"
-    }
+    "contract": "default.json"
   },
   "sizeguide": {
-    "active": true,
-    "contract": "default.json",
-    "ssr": {
-      "strategy": "static"
-    }
+    "contract": "default.json"
   },
   "categoryfaq": {
-    "active": true,
-    "contract": "default.json",
-    "ssr": {
-      "strategy": "static"
-    }
+    "contract": "default.json"
   },
   "categoryfeatured": {
-    "active": true,
-    "contract": "default.json",
-    "ssr": {
-      "strategy": "static"
-    }
+    "contract": "default.json"
   },
   "quote": {
-    "active": true,
-    "contract": "default.json",
-    "ssr": {
-      "strategy": "static"
-    }
+    "contract": "default.json"
   }
 }

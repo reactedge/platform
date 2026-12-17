@@ -16,7 +16,7 @@ export interface AssetRegistryResult {
     src: string;
     contract?: string;
     cssFilename?: string;
-    integrity: string
+    integrity?: string;
 }
 
 export interface ContractResult {

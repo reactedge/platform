@@ -21,7 +21,7 @@ function fixture(t: TestContext, phpEnv = 1) {
         write(`.env.${store}`, `STORE_CODE=${store}\nPHP_ENV=${phpEnv}\nTARGET_ROOT='${root}/host/site'\n`);
     }
     write('workspace/trader/registry.json', JSON.stringify({
-        usp: {}, menu: {}, promo: { widget: 'usp' }, contactus: { active: true },
+        usp: {}, menu: {}, promo: { widget: 'usp' }, contactus: { contract: 'default.json' },
     }));
     const manifest = (id: string, widget = id) => write(
         `workspace/trader/manifests/${id}.json`, JSON.stringify({ id, widget, src: 'index.js' }),
@@ -39,7 +39,9 @@ test('syncs all manifested widgets once and preserves unrelated target sources',
     write('workspace/second/manifests/usp.json', '{"id":"usp","widget":"usp","src":"index.js"}');
     write('workspace/second/release/source/usp/index.js', 'second store');
     write('workspace/second/release/source/react-shared@19.iife.js', 'second runtime');
+    write('workspace/second/registry.unselected.json', '{}');
     deploy('second');
+    assert.equal(existsSync(join(target, 'second/registry.unselected.json')), false);
     assert.equal(readFileSync(join(target, 'second/registry.json'), 'utf8'), '{"usp":{}}');
     write('workspace/trader/ssr/menu.js', 'renderer');
     manifest('menu');

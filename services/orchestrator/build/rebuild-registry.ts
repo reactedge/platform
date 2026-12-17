@@ -2,6 +2,7 @@
  * Entry point. Orchestrates the rebuild process. Knows the overall workflow but performs no business logic itself.
  */
 
+import { saveSelection } from "../deployment/build-registry.ts";
 import type { Report } from "../deployment/report.ts";
 import { RegistryResolver } from "../deployment/RegistryResolver.ts";
 import { WidgetProcessor } from "./widget-processor.ts";
@@ -22,6 +23,7 @@ export class RegistryRebuilder {
     }
 
     async rebuild(selectedWidgets: string[]): Promise<void> {
+        if (!selectedWidgets.length) throw new Error('Select at least one widget');
         const widgets =
             this.registryResolver.resolveWidgets(
                 selectedWidgets,
@@ -55,6 +57,7 @@ export class RegistryRebuilder {
             }
         );
 
+        await saveSelection(this.registry, widgets);
         this.report.success(
             'Registry rebuild completed'
         );
