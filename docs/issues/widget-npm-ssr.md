@@ -12,7 +12,13 @@ Café’s WidgetHost disconnects its observer on cleanup. The imperative widget 
 
 ## Runtime types
 
-SellerFinder and VocabularyTrainer expose integration-specific runtime requirements. Check assignability against the generic host interface across widgets before standardising types. Keep required configuration visible and test existing consumers before changing the public surface.
+[SellerFinder PR #12](https://github.com/reactedge/widget-sellerfinder/pull/12#pullrequestreview-6394730844) keeps the required runtime generic (`runtime: unknown`). Google Maps configuration is still validated at runtime. Review typed integration requirements across the widget family, including VocabularyTrainer, before exposing widget-specific runtime types. Test generic host assignability, missing configuration and existing consumers.
+
+## Widget identifier and SSR dependencies
+
+SellerFinder retains the standard `WIDGET_ID` export in `src/bootstrap/config/Config.ts`. Importing that identifier also includes schema initialisation and Zod in the 0.0.11 candidate SSR output. In the same local build, `dist/npm/ssr.js` measured 1,213 bytes with a separate identifier module and 117,768 bytes with the standard import (28.51 kB gzip). These are package measurements. Measure the final Next.js route chunks separately.
+
+Evaluate a shared convention for exposing widget identifiers without importing validation code. Preserve the existing Config export and CSS namespace, test SSR and client builds, and update the template and widget guidance together if a change is justified.
 
 ## Bundle size
 
