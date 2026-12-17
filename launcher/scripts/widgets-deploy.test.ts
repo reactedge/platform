@@ -21,7 +21,10 @@ function fixture(t: TestContext, phpEnv = 1) {
         write(`.env.${store}`, `STORE_CODE=${store}\nPHP_ENV=${phpEnv}\nTARGET_ROOT='${root}/host/site'\n`);
     }
     write('workspace/trader/registry.json', JSON.stringify({
-        usp: {}, menu: {}, promo: { widget: 'usp' }, contactus: { contract: 'default.json' },
+        usp: { contract: 'default.json' },
+        menu: {},
+        promo: { widget: 'usp', contract: 'offers/promo.json' },
+        contactus: { contract: 'default.json' },
     }));
     const manifest = (id: string, widget = id) => write(
         `workspace/trader/manifests/${id}.json`, JSON.stringify({ id, widget, src: 'index.js' }),
@@ -44,6 +47,8 @@ test('syncs all manifested widgets once and preserves unrelated target sources',
     assert.equal(existsSync(join(target, 'second/registry.unselected.json')), false);
     assert.equal(readFileSync(join(target, 'second/registry.json'), 'utf8'), '{"usp":{}}');
     write('workspace/trader/ssr/menu.js', 'renderer');
+    write('workspace/trader/manifests/unused.json', 'invalid');
+    write('host/reactedge/trader/manifests/removed.json', '{}');
     manifest('menu');
     manifest('usp');
     manifest('promo', 'usp');
@@ -89,8 +94,10 @@ test('non-PHP deployment skips PHP artifacts and preserves existing target copie
     const { write, deploy, target } = fixture(t, 0);
     const store = join(target, 'trader');
     const artifacts = ['registry.json', 'manifests/usp.json', 'ssr/usp.js', 'release/source/usp/index.js'];
-    for (const file of artifacts) write(`workspace/trader/${file}`, 'invalid for PHP');
-    write('workspace/trader/contracts/usp.json', '{}');
+    for (const file of artifacts) {
+        if (file !== 'registry.json') write(`workspace/trader/${file}`, 'invalid for PHP');
+    }
+    write('workspace/trader/contracts/usp/default.json', '{}');
     write('workspace/trader/assets/logo.svg', '<svg/>');
     deploy();
     assert.deepEqual(readdirSync(store).sort(), ['assets', 'contracts']);
@@ -100,4 +107,29 @@ test('non-PHP deployment skips PHP artifacts and preserves existing target copie
     deploy();
     for (const file of artifacts) assert.equal(readFileSync(join(store, file), 'utf8'), 'existing');
     assert.deepEqual(readdirSync(join(store, 'assets')), ['logo.svg']);
+});
+
+for (const php of [0, 1]) {
+    test(`syncs only registered contracts including aliases with PHP_ENV=${php}`, t => {
+        const { write, manifest, deploy, target } = fixture(t, php);
+        manifest('usp');
+        write('workspace/trader/release/source/usp/index.js', 'widget');
+        for (const file of ['usp/default.json', 'usp/offers/promo.json', 'usp/unused.json',
+            'usp/offers/other.json', 'promo/default.json', 'unused/default.json']) {
+            write(`workspace/trader/contracts/${file}`, file);
+        }
+        write('host/reactedge/trader/contracts/old/default.json', '{}');
+        deploy();
+        const contracts = join(target, 'trader/contracts');
+        assert.deepEqual(readdirSync(contracts), ['usp']);
+        assert.deepEqual(readdirSync(join(contracts, 'usp')).sort(), ['default.json', 'offers']);
+        assert.deepEqual(readdirSync(join(contracts, 'usp/offers')), ['promo.json']);
+    });
+}
+
+test('rejects unsafe contract filters before changing the target', t => {
+    const { write, deploy, target } = fixture(t, 0);
+    write('workspace/trader/registry.json', '{"usp":{"contract":"*.json"}}');
+    assert.throws(() => deploy(), /Invalid contract/);
+    assert.equal(existsSync(target), false);
 });

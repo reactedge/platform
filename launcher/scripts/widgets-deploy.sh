@@ -18,12 +18,17 @@ STORE="$ROOT/workspace/$STORE_CODE"
 excludes=(--exclude='.git/' --exclude='/release/' --exclude='/registry.unselected.json')
 
 # Older store configurations predate PHP_ENV and deployed PHP artifacts.
+SOURCE=''
 if [[ "${PHP_ENV:-1}" == 1 ]]; then
     SOURCE="$STORE/release/source"
-    DESTINATION="$REACTEDGE_WORKSPACE/$STORE_CODE/release/source"
+fi
 
-    # Validate the complete manifest set before changing the target.
-    widgets=$(node --experimental-strip-types "$ROOT/launcher/scripts/manifest-sources.ts" "$STORE" "$SOURCE")
+filters=$(mktemp)
+trap 'rm -f "$filters"' EXIT
+widgets=$(node --experimental-strip-types "$ROOT/launcher/scripts/manifest-sources.ts" "$STORE" "$filters" "$SOURCE")
+
+if [[ -n "$SOURCE" ]]; then
+    DESTINATION="$REACTEDGE_WORKSPACE/$STORE_CODE/release/source"
 
     mkdir -p "$DESTINATION"
     shopt -s nullglob
@@ -41,6 +46,6 @@ else
     mkdir -p "$REACTEDGE_WORKSPACE/$STORE_CODE"
 fi
 
-rsync -av --delete "${excludes[@]}" "$STORE/" "$REACTEDGE_WORKSPACE/$STORE_CODE/"
+rsync -av --delete "${excludes[@]}" --filter="merge $filters" "$STORE/" "$REACTEDGE_WORKSPACE/$STORE_CODE/"
 
 echo "Deployed $STORE_CODE to $REACTEDGE_WORKSPACE"
