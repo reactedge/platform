@@ -16,6 +16,20 @@ This document contains widget-specific standards.
 - Both files must parse as valid JSON and conform to the applicable widget/runtime contract schemas. Confirm consistency with the widget implementation
 - Validate the widget structure using the MCP widget validator.
 
+## Optimising widget contract validation
+
+- When reducing bundle size, prefer the tree-shakable functions in `zod/mini`.
+  Keep the schema’s `.parse()` and `.safeParse()` interfaces. Compare production
+  bundle sizes before and after minification and gzip compression.
+- Set `z.config({ jitless: true })` before defining schemas to avoid Zod’s
+  dynamic code generation probe under a strict Content Security Policy.
+  This affects every schema sharing that Zod instance, including SSR consumers.
+  Check for `script-src` violations without allowing `unsafe-eval`.
+- Test the same valid and invalid contracts against both schemas. Cover
+  defaults, boundary values, wrong types and unknown keys. Compare parsed
+  output, issue codes and paths. Consumers handling both variants should
+  check `$ZodError` from `zod/v4/core` so Mini errors retain individual issues.
+
 ## Source layout
 
 - API entry points: `api/package.ts` is the package export entry point. Each widget must also

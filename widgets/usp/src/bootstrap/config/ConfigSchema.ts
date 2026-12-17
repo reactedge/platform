@@ -30,16 +30,7 @@ const WidgetDataSchema = z.strictObject({
  */
 const UspTimerSchema = z.int().check(z.gte(1000), z.lte(60000));
 
-const LegacyLayoutSchema = z.enum(['static', 'slider']);
-const LegacyModeSchema = z.strictObject({
-    desktop: LegacyLayoutSchema,
-    tablet: LegacyLayoutSchema,
-    mobile: LegacyLayoutSchema,
-});
-
 const WidgetSettingsSchema = z.strictObject({
-    // Existing USP contracts can keep their per-device layout settings.
-    mode: z.optional(LegacyModeSchema),
     timer: z._default(UspTimerSchema, 5000),
     theme: z._default(
         z.enum([

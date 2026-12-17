@@ -1,6 +1,19 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
+import { WidgetConfigSchema } from '../src/bootstrap/config/ConfigSchema';
+
+test('USP rejects per-device layout settings', () => {
+    const result = WidgetConfigSchema.safeParse({
+        data: { slides: [{ text: 'Free delivery' }] },
+        settings: { mode: { desktop: 'static', tablet: 'slider', mobile: 'slider' } },
+    });
+
+    expect(result.error?.issues).toMatchObject([
+        { code: 'unrecognized_keys', path: ['settings'], keys: ['mode'] },
+    ]);
+});
+
 // Matches settings.timer in public/default.json.
 const TIMER_MS = 5000;
 
@@ -211,10 +224,10 @@ test.describe('USP contracts', () => {
         await expect(usp.getByRole('listitem', { name: '1 of 3' })).toBeAttached();
     });
 
-    test('USP uses the carousel with an existing per-device layout contract', async ({ page }) => {
-        const usp = await mountContract(page, 'usp-legacy', {
+    test('USP uses the light carousel by default', async ({ page }) => {
+        const usp = await mountContract(page, 'usp-defaults', {
             data: { slides: [{ text: 'Free delivery' }, { text: 'Easy returns' }] },
-            settings: { mode: { desktop: 'static', tablet: 'slider', mobile: 'slider' } },
+            settings: {},
         });
 
         await expect(usp.locator('[data-usp-widget]')).toHaveAttribute('data-usp-theme', 'light');
