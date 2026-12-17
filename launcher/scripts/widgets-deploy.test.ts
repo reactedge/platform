@@ -110,20 +110,30 @@ test('non-PHP deployment skips PHP artifacts and preserves existing target copie
 });
 
 for (const php of [0, 1]) {
-    test(`syncs only registered contracts including aliases with PHP_ENV=${php}`, t => {
+    test(`syncs complete contract folders for registered widgets and aliases with PHP_ENV=${php}`, t => {
         const { write, manifest, deploy, target } = fixture(t, php);
         manifest('usp');
         write('workspace/trader/release/source/usp/index.js', 'widget');
-        for (const file of ['usp/default.json', 'usp/offers/promo.json', 'usp/unused.json',
-            'usp/offers/other.json', 'promo/default.json', 'unused/default.json']) {
+        write('workspace/trader/registry.json', JSON.stringify({
+            usp: { contract: 'default.json' },
+            promo: { widget: 'offers', contract: 'summer/promo.json' },
+        }));
+        const files = [
+            'usp/default.json', 'usp/related.json', 'usp/data/locales/en.json',
+            'offers/summer/promo.json', 'offers/summer/other.json', 'offers/images/logo.svg',
+        ];
+        for (const file of [...files, 'promo/default.json', 'unused/default.json']) {
             write(`workspace/trader/contracts/${file}`, file);
         }
         write('host/reactedge/trader/contracts/old/default.json', '{}');
+        write('host/reactedge/trader/contracts/usp/obsolete.json', '{}');
         deploy();
         const contracts = join(target, 'trader/contracts');
-        assert.deepEqual(readdirSync(contracts), ['usp']);
-        assert.deepEqual(readdirSync(join(contracts, 'usp')).sort(), ['default.json', 'offers']);
-        assert.deepEqual(readdirSync(join(contracts, 'usp/offers')), ['promo.json']);
+        assert.deepEqual(readdirSync(contracts).sort(), ['offers', 'usp']);
+        for (const file of files) {
+            assert.equal(readFileSync(join(contracts, file), 'utf8'), file);
+        }
+        assert.equal(existsSync(join(contracts, 'usp/obsolete.json')), false);
     });
 }
 
