@@ -105,6 +105,17 @@ arg "[store]"
 """
 run = './launcher/scripts/widget-build.sh "${usage_widget}" "${usage_store:-}"'
 
+[tasks."widget-package"]
+description = "Build and test a widget npm package without publishing"
+usage = 'arg "<widget>"'
+run = '''
+case "$usage_widget" in
+  ""|*[!a-z0-9-]*) echo "Invalid widget name" >&2; exit 1 ;;
+esac
+cd "widgets/$usage_widget" || exit 1
+npm run test:package
+'''
+
 [tasks."widgets-build-manifest"]
 description = "Build the ReactEdge deployment orchestrator"
 run = "./launcher/scripts/widgets-build-manifest.sh"
