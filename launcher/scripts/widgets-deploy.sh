@@ -15,24 +15,32 @@ source "$ROOT/.env.$STORE_CODE"
 REACTEDGE_WORKSPACE="$(dirname "$TARGET_ROOT")/reactedge"
 
 STORE="$ROOT/workspace/$STORE_CODE"
-SOURCE="$STORE/release/source"
-DESTINATION="$REACTEDGE_WORKSPACE/$STORE_CODE/release/source"
+excludes=(--exclude='.git/' --exclude='/release/')
 
-# Validate the complete manifest set before changing the target.
-widgets=$(node --experimental-strip-types "$ROOT/launcher/scripts/manifest-sources.ts" "$STORE" "$SOURCE")
+# Older store configurations predate PHP_ENV and deployed PHP artifacts.
+if [[ "${PHP_ENV:-1}" == 1 ]]; then
+    SOURCE="$STORE/release/source"
+    DESTINATION="$REACTEDGE_WORKSPACE/$STORE_CODE/release/source"
 
-mkdir -p "$DESTINATION"
-shopt -s nullglob
-runtime=("$SOURCE"/react-shared@*.iife.js)
-if (( ${#runtime[@]} )); then
-    rsync -av "${runtime[@]}" "$DESTINATION/"
+    # Validate the complete manifest set before changing the target.
+    widgets=$(node --experimental-strip-types "$ROOT/launcher/scripts/manifest-sources.ts" "$STORE" "$SOURCE")
+
+    mkdir -p "$DESTINATION"
+    shopt -s nullglob
+    runtime=("$SOURCE"/react-shared@*.iife.js)
+    if (( ${#runtime[@]} )); then
+        rsync -av "${runtime[@]}" "$DESTINATION/"
+    fi
+
+    # Mirror only manifested widgets. The store sync below must leave release/ untouched.
+    while IFS= read -r widget; do
+        rsync -av --delete --exclude='.git/' "$SOURCE/$widget/" "$DESTINATION/$widget/"
+    done <<< "$widgets"
+else
+    excludes+=(--exclude='/manifests/' --exclude='/ssr/')
+    mkdir -p "$REACTEDGE_WORKSPACE/$STORE_CODE"
 fi
 
-# Mirror only manifested widgets. The store sync below must leave release/ untouched.
-while IFS= read -r widget; do
-    rsync -av --delete --exclude='.git/' "$SOURCE/$widget/" "$DESTINATION/$widget/"
-done <<< "$widgets"
-
-rsync -av --delete --exclude='.git/' --exclude='/release/' "$STORE/" "$REACTEDGE_WORKSPACE/$STORE_CODE/"
+rsync -av --delete "${excludes[@]}" "$STORE/" "$REACTEDGE_WORKSPACE/$STORE_CODE/"
 
 echo "Deployed $STORE_CODE to $REACTEDGE_WORKSPACE"
