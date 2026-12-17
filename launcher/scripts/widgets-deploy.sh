@@ -37,7 +37,7 @@ if [[ "${PHP_ENV:-1}" == 1 ]]; then
         rsync -av --delete --exclude='.git/' "$SOURCE/$widget/" "$DESTINATION/$widget/"
     done <<< "$widgets"
 else
-    excludes+=(--exclude='/manifests/' --exclude='/ssr/')
+    excludes+=(--exclude='/registry.json' --exclude='/manifests/' --exclude='/ssr/')
     mkdir -p "$REACTEDGE_WORKSPACE/$STORE_CODE"
 fi
 

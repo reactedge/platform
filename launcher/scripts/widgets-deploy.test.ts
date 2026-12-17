@@ -40,6 +40,7 @@ test('syncs all manifested widgets once and preserves unrelated target sources',
     write('workspace/second/release/source/usp/index.js', 'second store');
     write('workspace/second/release/source/react-shared@19.iife.js', 'second runtime');
     deploy('second');
+    assert.equal(readFileSync(join(target, 'second/registry.json'), 'utf8'), '{"usp":{}}');
     write('workspace/trader/ssr/menu.js', 'renderer');
     manifest('menu');
     manifest('usp');
@@ -85,12 +86,12 @@ test('rejects empty, missing and mismatched sources before changing the target',
 test('non-PHP deployment skips PHP artifacts and preserves existing target copies', t => {
     const { write, deploy, target } = fixture(t, 0);
     const store = join(target, 'trader');
-    const artifacts = ['manifests/usp.json', 'ssr/usp.js', 'release/source/usp/index.js'];
+    const artifacts = ['registry.json', 'manifests/usp.json', 'ssr/usp.js', 'release/source/usp/index.js'];
     for (const file of artifacts) write(`workspace/trader/${file}`, 'invalid for PHP');
     write('workspace/trader/contracts/usp.json', '{}');
     write('workspace/trader/assets/logo.svg', '<svg/>');
     deploy();
-    assert.deepEqual(readdirSync(store).sort(), ['assets', 'contracts', 'registry.json']);
+    assert.deepEqual(readdirSync(store).sort(), ['assets', 'contracts']);
 
     for (const file of artifacts) write(`host/reactedge/trader/${file}`, 'existing');
     write('host/reactedge/trader/assets/obsolete.svg', '');
