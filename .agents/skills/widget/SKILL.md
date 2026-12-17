@@ -111,6 +111,13 @@ This document contains widget-specific standards.
 - Roll out per widget. Inventory named exports and actual mount options, generate declarations from source where possible, or maintain a small public declaration checked against the implementation. Keep private workspace aliases out of published types. Include declarations in the tarball and put `types` before `default` for each corresponding package export.
 - Verify a strict TypeScript consumer can import each entry from the packed package without ambient shims. Exercise server rendering with representative props, namespace and content assertions. Remove host declarations only after the installed version supplies equivalent types. Preserve existing JS imports and publish changes under a fresh version.
 
+## Shared npm packaging
+
+- Use `packages/widget-build/shared-resources/widget-preset/buildNpmPackage.mjs` from the widget root. Pass the widget's Vite `build` function. Keep package identity, version, description and peer dependencies in the private widget package.json. The preset derives the npm scope, repository, public publish configuration and allowlist. It must leave the store release untouched.
+- Keep declaration sources in `api/types/index.d.ts` and, for previews, `api/types/ssr.d.ts`. Using a separate directory prevents TypeScript from resolving a declaration import to the same-named implementation. Preview widgets provide a thin `api/ssr.tsx` entry. Preserve existing root exports when adding `./ssr`.
+- Standard styles come from `src/styles/widget.css` and are available through `./styles.css`. Shadow widgets with inline styles must not publish an empty stylesheet.
+- Reuse `testNpmPackage.mjs` for dual-entry package metadata and tarball checks. Keep representative contracts, bootstrap examples and markup assertions in each widget. Run `npm run test:package` and pack `./dist/npm` before publishing. Check package consumers against the new versions before removing host declarations.
+
 ## Required verification
 
 - Run the widget's applicable build and test commands. Both must pass; a scaffold validation alone is not enough.
