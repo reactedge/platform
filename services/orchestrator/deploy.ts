@@ -4,7 +4,7 @@ import {BuildPaths} from "./build/paths.ts";
 import {closeSsrQueue} from "./ssr-worker/queue.ts";
 import {RegistryRebuilder} from "./build/rebuild-registry.ts";
 import {Report} from "./deployment/report.ts";
-import {loadRegistry} from "./deployment/registry-loader.ts";
+import {loadBuildRegistry} from "./deployment/build-registry.ts";
 import {TargetSelector} from "./build/target-selection.ts";
 import {WidgetSelector} from "./build/widget-selection.ts";
 import {loadConfig} from "./deployment/config.ts";
@@ -15,7 +15,7 @@ loadConfig(target);
 const report = new Report();
 
 const registry =
-    loadRegistry();
+    loadBuildRegistry();
 
 report.info(
     'Registry loaded',

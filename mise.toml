@@ -121,7 +121,7 @@ description = "Build the ReactEdge deployment orchestrator"
 run = "./launcher/scripts/widgets-build-manifest.sh"
 
 [tasks."widgets-deploy"]
-description = "Publish store manifests and their widget sources"
+description = "Sync the store workspace and include registry.json, manifests, SSR and release sources for PHP hosts"
 usage = 'arg "[store]" default="default"'
 run = './launcher/scripts/widgets-deploy.sh "${usage_store}"'
 

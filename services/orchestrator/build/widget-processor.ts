@@ -1,6 +1,7 @@
 /**
  * Coordinates all processing required for a single widget. Owns the "process one widget" workflow.
  */
+import { getConfig } from "../deployment/config.ts";
 import type { ProcessedWidget } from "./types.ts";
 import { RegistryResolver } from "../deployment/RegistryResolver.ts";
 import { WidgetBuilder } from "./widget-processor/build-widget.ts";
@@ -78,7 +79,8 @@ export class WidgetProcessor {
 
             const registryResult = this.assetRegistry.update(
                 widgetName,
-                instanceName
+                instanceName,
+                resolved.contract
             );
 
             if (!registryResult.contract) {
@@ -118,15 +120,14 @@ export class WidgetProcessor {
                 registryResult.cssFilename
             );
             const ssrStrategy =
-                resolved?.ssr?.strategy ?? 'disabled';
+                getConfig().ssrEnabled ? 'static' : 'disabled';
 
             await this.ssrGeneration.generate({
                 instanceName,
                 widgetName,
                 contractFile,
                 contract: contractResult,
-                strategy: ssrStrategy,
-                variants: resolved?.ssr?.variants
+                strategy: ssrStrategy
             });
 
             const manifest = {

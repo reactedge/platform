@@ -12,6 +12,7 @@ export const SsrVariantSchema = z.enum([
     'tablet'
 ]);
 
+/** @deprecated Registry entries no longer configure SSR. */
 export const WidgetSsrSchema = z.object({
     strategy: SsrStrategySchema,
     variants: z.array(
@@ -31,11 +32,9 @@ export const WidgetImageOptimisationSchema = z.object({
 });
 
 export const WidgetRegistryEntrySchema = z.object({
-    active: z.boolean(),
     widget: z.string().optional(),
     contract: z.string(),
     css: z.string().optional(),
-    ssr: WidgetSsrSchema.optional(),
     imageOptimisation: WidgetImageOptimisationSchema.optional()
 });
 

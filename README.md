@@ -338,12 +338,23 @@ bin/magento cache:flush
 
 The selected target’s `STORE_CODE` determines which registry to load from
 `workspace/<store-code>/registry.json`. Stores can use different instance names,
-contracts, SSR settings and bundle versions. Widget source code remains shared.
+contracts and bundle versions. Widget source code remains shared.
 
 New stores start with `workspace.sample/default/registry.json`. Configuration
 preserves each existing store’s registry and stops if that file is missing.
 
-Open the store registry and identify the contract configured for the widget you want to modify.
+Each entry requires a `contract` filename. Set `widget` only for an additional
+instance of a base widget. Optional `css` and `imageOptimisation` settings are
+preserved. The build ignores legacy `active` and `ssr` fields. With `SSR_ENABLED=1`,
+all widgets use static SSR. Per-widget strategies are deprecated.
+
+Select the full set you want to deploy each time you run `widgets-build-manifest`.
+A successful build replaces `registry.json` with that selection, including all
+instances of each selected widget. It removes obsolete manifests and SSR outputs.
+Unselected definitions move to `registry.unselected.json` in the same store so
+they remain available next time. This file stays local during deployment.
+
+Find the widget's contract in the selected or unselected registry.
 
 Either update that contract or create a new contract and update the registry to reference it.
 
@@ -374,7 +385,7 @@ inspected before running them.
 | `mise run widget-dev -- <widget>` | Starts a widget locally with Vite |
 | `mise run widget-build -- <widget> [store]` | Builds one widget for the given store (defaults to `STORE_CODE` or `default`) |
 | `REDIS_URL=redis://127.0.0.1:6380 mise run widgets-build-manifest` | Builds manifests and queues SSR jobs for widgets with SSR enabled |
-| `mise run widgets-deploy -- <store>` | Publishes widget sources referenced by the store manifests |
+| `mise run widgets-deploy -- <store>` | Syncs the store workspace. With `PHP_ENV=0`, skips `registry.json`, `manifests/`, `ssr/` and `release/` and preserves existing target copies |
 | `mise run widget-test -- <widget>` | Runs tests for a selected widget |
 
 

@@ -22,7 +22,7 @@ test('deployment and verification resolve the same instance independently per st
         mkdirSync(join(dir, 'manifests'), { recursive: true });
         writeFileSync(join(dir, 'manifests/example.json'), '{}');
         writeFileSync(join(dir, 'registry.json'), JSON.stringify({
-            example: { widget: store, active: true, contract: store + '.json' },
+            example: { widget: store, contract: store + '.json' },
         }));
         const target = join(root, '.env.' + store);
         writeFileSync(target, 'STORE_CODE=' + store);

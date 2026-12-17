@@ -14,7 +14,8 @@ export class AssetRegistryUpdater {
 
     update(
         buildTarget: string,
-        instanceName: string
+        instanceName: string,
+        contractFile: string
     ): AssetRegistryResult {
         this.report.info(
             'Updating asset registry',
@@ -24,7 +25,6 @@ export class AssetRegistryUpdater {
             }
         );
 
-        const registryPath = this.paths.getRegistryPath();
         const widgetAssetsDir = this.paths.getWidgetAssetsPath(buildTarget);
         const config = this.configProvider();
 
@@ -42,30 +42,7 @@ export class AssetRegistryUpdater {
             throw new Error('Missing filename in manifest');
         }
 
-        const registry = JSON.parse(
-            readFileSync(registryPath, 'utf-8')
-        );
-
-        if (!registry[instanceName]) {
-            throw new Error(
-                `Widget "${instanceName}" not found in registry`
-            );
-        }
-
-        const entry = registry[instanceName];
-        const newSrc = filename;
-
-        if (config.ssrEnabled) {
-            entry.src = 'index.ts';
-        } else {
-            entry.src = newSrc;
-        }
-
-        if (config.updateIntegrity && hash) {
-            entry.integrity = hash;
-        }
-
-        const contract = `/${buildTarget}/contracts/${entry.contract}`;
+        const contract = `/${buildTarget}/contracts/${contractFile}`;
 
         this.report.success(
             'Asset registry updated',
@@ -76,11 +53,10 @@ export class AssetRegistryUpdater {
         );
 
         return {
-            src: newSrc,
-            hash,
+            src: filename,
             contract,
             cssFilename,
-            integrity: entry.integrity
+            integrity: config.updateIntegrity ? hash : undefined
         };
     }
 }
