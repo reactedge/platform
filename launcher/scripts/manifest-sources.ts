@@ -13,22 +13,15 @@ function readRegistry(): Record<string, { widget?: string; contract?: string }> 
     return data;
 }
 
-// Sender-only filters let rsync --delete remove files dropped from the registry.
+// Sender-only filters let rsync --delete remove stale files and unregistered folders.
 const rules = new Set<string>();
 
-function includeContract(widget: string, contract: string): void {
+function includeContractFolder(widget: string, contract: string): void {
     if (typeof contract !== 'string' || !/^(?:[\w-]+\/)*[\w-][\w.-]*\.json$/.test(contract)) {
         throw new Error(`Invalid contract for ${widget}`);
     }
-    const parts = contract.split('/');
-    const file = parts.pop();
-    let directory = `/contracts/${widget}`;
-    rules.add(`S ${directory}/`);
-    for (const part of parts) {
-        directory += `/${part}`;
-        rules.add(`S ${directory}/`);
-    }
-    rules.add(`S ${directory}/${file}`);
+    // A contract can reference siblings and nested resources anywhere in its widget folder.
+    rules.add(`S /contracts/${widget}/***`);
 }
 
 function selectContracts(): void {
@@ -37,7 +30,7 @@ function selectContracts(): void {
         if (!/^[\w-]+$/.test(instance) || typeof widget !== 'string' || !/^[\w-]+$/.test(widget)) {
             throw new Error(`Invalid registry entry for ${instance}`);
         }
-        if (contract !== undefined) includeContract(widget, contract);
+        if (contract !== undefined) includeContractFolder(widget, contract);
     }
     rules.add('H /contracts/**');
 }
