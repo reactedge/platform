@@ -1,0 +1,11 @@
+.reactedge-banner .florist-offer .controls { display: flex; align-items: center; gap: 12px; margin-top: clamp(36px, 3.8vw, 64px); font-size: 14px; font-weight: 600; }
+.reactedge-banner .florist-offer .controls button { color: inherit; font: inherit; padding: 0; cursor: pointer; background: transparent; border-radius: 50%; border: 1px solid; width: 43px; height: 43px; display: grid; place-items: center; }
+.reactedge-banner .florist-offer .controls button:hover { color: var(--cream); background: var(--ink); }
+.reactedge-banner .florist-offer .controls button + span { margin-left: 12px; }
+.reactedge-banner .florist-offer .controls progress { appearance: none; background: var(--line); width: 76px; height: 2px; border: 0; }
+.reactedge-banner .florist-offer .controls progress::-webkit-progress-bar { background: transparent; }
+.reactedge-banner .florist-offer .controls progress::-webkit-progress-value { background: var(--ink); }
+.reactedge-banner .florist-offer .controls progress::-moz-progress-bar { background: var(--ink); }
+@container (max-width: 700px) {
+    .reactedge-banner .florist-offer .controls { margin-top: 24px; gap: min(3cqw, 12px); }
+}

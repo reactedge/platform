@@ -1,0 +1,12 @@
+.reactedge-banner .florist-offer .visual { position: relative; }
+.reactedge-banner .florist-offer .visual img { position: absolute; inset: 0; height: 100%; padding: 0; object-fit: cover; object-position: center 54%; }
+.reactedge-banner .florist-offer .visual::before { content: ""; position: absolute; z-index: 1; inset: -1px auto -1px -1px; width: 12%; background: url(/assets/banner/wave.svg) center/100% 100%; }
+.reactedge-banner .florist-offer .price { position: absolute; right: 6%; bottom: 7%; transform: rotate(10deg); width: clamp(112px, 10.2vw, 158px);
+  aspect-ratio: 1; display: grid; place-content: center; text-align: center; line-height: 1.1;
+  background: url(/assets/banner/seal.svg) center/contain no-repeat; font: italic 480 clamp(18px, 1.6vw, 24px)/1.1 var(--serif); }
+.reactedge-banner .florist-offer .price b { font: 570 2em/1 var(--serif); letter-spacing: -.06em; }
+@container (max-width: 700px) {
+    .reactedge-banner .florist-offer .visual { height: min(74cqw, 340px); order: -1; }
+    .reactedge-banner .florist-offer .visual::before { display: none; }
+    .reactedge-banner .florist-offer .price { width: 98px; bottom: -34px; right: 5%; font-size: 16px; }
+}

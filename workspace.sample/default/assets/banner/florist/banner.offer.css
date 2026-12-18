@@ -1,0 +1,44 @@
+@font-face {
+  font-family: BannerDM;
+  src: url("/assets/banner/dm-sans-latin-wght-normal.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: BannerFraunces;
+  src: url("/assets/banner/fraunces-latin-standard-normal.woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: BannerFraunces;
+  src: url("/assets/banner/fraunces-latin-standard-italic.woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+.reactedge-banner .re-banner-florist { container-type: inline-size; }
+.reactedge-banner .florist-offer {
+    --ink: #193e30;
+    --cream: #fffcf4;
+    --line: color-mix(in srgb, var(--ink) 24%, transparent);
+    --serif: BannerFraunces, Georgia, serif;
+    display: grid;
+    grid-template-columns: 47% 53%;
+    align-items: stretch;
+    background: #ffdedc;
+    color: var(--ink);
+    font: 17px/1.6 BannerDM, sans-serif;
+    border-radius: 28px;
+    width: 100%;
+    max-width: 1376px;
+    overflow: hidden;
+    margin-inline: auto;
+    text-align: left;
+}
+.reactedge-banner .florist-offer * { box-sizing: border-box; }
+.reactedge-banner .florist-offer svg { flex: none; width: 1.3em; height: 1.3em; stroke-width: 1.7; }
+.reactedge-banner .florist-offer :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+@container (max-width: 700px) {
+    .reactedge-banner .florist-offer { display: flex; flex-direction: column; }
+}

@@ -1,0 +1,21 @@
+.reactedge-banner .florist-offer .copy { padding: clamp(44px, 5cqw, 72px) 25px clamp(32px, 3.3cqw, 50px) min(6cqw, 84px); }
+.reactedge-banner .florist-offer .copy p { margin: 0; }
+.reactedge-banner .florist-offer .copy h2 { margin: 0; color: inherit; font: 460 min(8.35cqw, 116px)/.96 var(--serif); letter-spacing: -.065em; }
+.reactedge-banner .florist-offer .copy em { display: block; width: fit-content; position: relative; font-weight: 410; }
+.reactedge-banner .florist-offer .copy em::after { content: ""; position: absolute; left: 103%; top: 5%; width: .56em; height: .56em; background: url(/assets/banner/rays.svg) center/contain; }
+.reactedge-banner .florist-offer .copy h2 + p { font-size: clamp(17px, 1.52cqw, 21px); max-width: 23em; line-height: 1.52; margin: 24px 0 28px; }
+.reactedge-banner .florist-offer .copy .label { display: flex; align-items: center; gap: 10px; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; font-weight: 720; margin-bottom: 20px; }
+.reactedge-banner .florist-offer .copy .label svg { width: 26px; height: 26px; color: #ef614b; stroke-width: 2; }
+.reactedge-banner .florist-offer .copy .button {
+    display: inline-flex; align-items: center; gap: 26px; font-size: 16px; font-weight: 620;
+    color: var(--cream); background: var(--ink); padding: 15px 26px; border-radius: 100px; text-decoration: none;
+}
+.reactedge-banner .florist-offer .copy .button:hover { background: #ffdf79; color: var(--ink); box-shadow: inset 0 0 0 1px; }
+@container (max-width: 1000px) {
+    .reactedge-banner .florist-offer .copy { padding-left: 4cqw; }
+}
+@container (max-width: 700px) {
+    .reactedge-banner .florist-offer .copy { padding: 25px 7%; }
+    .reactedge-banner .florist-offer .copy h2 { font-size: min(15cqw, 74px); }
+    .reactedge-banner .florist-offer .copy h2 + p { margin: 16px 0 20px; }
+}
