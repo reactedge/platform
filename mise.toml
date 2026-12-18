@@ -116,6 +116,11 @@ cd "widgets/$usage_widget" || exit 1
 npm run test:package
 '''
 
+[tasks."widget-publish"]
+description = "Build, test and publish a tagged widget to public npm"
+usage = 'arg "<widget>"'
+run = 'node launcher/scripts/widget-publish.mjs "$usage_widget"'
+
 [tasks."widgets-build-manifest"]
 description = "Build the ReactEdge deployment orchestrator"
 run = "./launcher/scripts/widgets-build-manifest.sh"
