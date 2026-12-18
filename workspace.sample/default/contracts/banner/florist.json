@@ -1,0 +1,69 @@
+{
+  "data": {
+    "slides": [
+      {
+        "image": {
+          "src": "/assets/banner/931168.webp",
+          "alt": "Deep red and ivory ranunculus, peach carnations and winter berries among eucalyptus leaves"
+        },
+        "jsx": {
+          "type": "offer",
+          "label": "Seasonal offer",
+          "heading": "Winter in",
+          "emphasis": "Bloom",
+          "description": "Rich reds, soft peaches and fragrant eucalyptus, hand-tied for the festive season.",
+          "price": "£35",
+          "action": {
+            "label": "Enquire now",
+            "href": "/contact?bouquet=Winter%20in%20Bloom"
+          }
+        }
+      },
+      {
+        "image": {
+          "src": "/assets/banner/931176.webp",
+          "alt": "Paper-wrapped bouquet of blush pink ranunculus"
+        },
+        "jsx": {
+          "type": "offer",
+          "label": "Seasonal offer",
+          "heading": "Blush",
+          "emphasis": "Bouquet",
+          "description": "A generous handful of pink ranunculus, wrapped in paper and ready to give.",
+          "price": "£30",
+          "action": {
+            "label": "Enquire now",
+            "href": "/contact?bouquet=Blush%20Bouquet"
+          }
+        }
+      },
+      {
+        "image": {
+          "src": "/assets/banner/931179.webp",
+          "alt": "Golden yellow, apricot and pale pink garden roses"
+        },
+        "jsx": {
+          "type": "offer",
+          "label": "Seasonal offer",
+          "heading": "Golden",
+          "emphasis": "Hour",
+          "description": "Apricot roses and golden blooms to bring a little warmth to the shortest days.",
+          "price": "£40",
+          "action": {
+            "label": "Enquire now",
+            "href": "/contact?bouquet=Golden%20Hour"
+          }
+        }
+      }
+    ],
+    "settings": {
+      "mode": {
+        "desktop": "slider",
+        "tablet": "slider",
+        "mobile": "slider"
+      },
+      "imageWidth": 1600,
+      "imageHeight": 2133
+    }
+  }
+}
