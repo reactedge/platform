@@ -8,6 +8,7 @@
         },
         "jsx": {
           "type": "offer",
+          "theme": "florist",
           "label": "Seasonal offer",
           "heading": "Winter in",
           "emphasis": "Bloom",
@@ -26,6 +27,7 @@
         },
         "jsx": {
           "type": "offer",
+          "theme": "florist",
           "label": "Seasonal offer",
           "heading": "Blush",
           "emphasis": "Bouquet",
@@ -44,6 +46,7 @@
         },
         "jsx": {
           "type": "offer",
+          "theme": "florist",
           "label": "Seasonal offer",
           "heading": "Golden",
           "emphasis": "Hour",
