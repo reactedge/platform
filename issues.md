@@ -16,3 +16,12 @@ against port 5173. Evaluate letting the shared Playwright config start and
 wait for the selected widget and handle port conflicts. Keep the existing
 single-widget, all-widget and debug commands working without per-widget
 configuration files.
+
+## Support server rendering in the shared activity provider
+
+When no host element is supplied, ActivityContextProvider reads
+`document.documentElement`. Server rendering has no document, so a preview
+using this provider throws before the widget renders. Banner currently
+supplies a per-render WidgetActivity directly through its local context.
+Consider allowing the shared provider to omit the instance ID on the server
+and test that browser hosts still supply their own instance ID.

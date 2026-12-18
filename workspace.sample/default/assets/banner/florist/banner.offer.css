@@ -1,18 +1,18 @@
 @font-face {
   font-family: BannerDM;
-  src: url("/assets/banner/dm-sans-latin-wght-normal.woff2");
+  src: url("./dm-sans-latin-wght-normal.woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: BannerFraunces;
-  src: url("/assets/banner/fraunces-latin-standard-normal.woff2");
+  src: url("./fraunces-latin-standard-normal.woff2");
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: BannerFraunces;
-  src: url("/assets/banner/fraunces-latin-standard-italic.woff2");
+  src: url("./fraunces-latin-standard-italic.woff2");
   font-weight: 100 900;
   font-style: italic;
   font-display: swap;

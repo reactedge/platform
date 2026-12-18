@@ -3,7 +3,7 @@
     "slides": [
       {
         "image": {
-          "src": "/assets/banner/931168.webp",
+          "src": "/assets/banner/florist/931168.webp",
           "alt": "Deep red and ivory ranunculus, peach carnations and winter berries among eucalyptus leaves"
         },
         "jsx": {
@@ -22,7 +22,7 @@
       },
       {
         "image": {
-          "src": "/assets/banner/931176.webp",
+          "src": "/assets/banner/florist/931176.webp",
           "alt": "Paper-wrapped bouquet of blush pink ranunculus"
         },
         "jsx": {
@@ -41,7 +41,7 @@
       },
       {
         "image": {
-          "src": "/assets/banner/931179.webp",
+          "src": "/assets/banner/florist/931179.webp",
           "alt": "Golden yellow, apricot and pale pink garden roses"
         },
         "jsx": {
