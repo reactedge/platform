@@ -169,6 +169,7 @@ export class WidgetStructureValidator {
         const missing = this.findMissingFiles(widgetRoot, [
             ...requiredFiles[variant],
             ...sharedFiles,
+            ...this.packageFiles(widgetRoot),
         ]);
         const unexpected = this.findUnexpectedFiles(widgetRoot, variant);
 
@@ -197,6 +198,21 @@ export class WidgetStructureValidator {
         };
     }
 
+    private packageFiles(widgetRoot: string): string[] {
+        const preview = ["api/ssr.tsx", "api/types/ssr.d.ts"];
+        if (preview.some(file => existsSync(resolve(widgetRoot, file)))) {
+            return ["api/types/index.d.ts", ...preview];
+        }
+        return existsSync(resolve(widgetRoot, "api/types")) ? ["api/types/index.d.ts"] : [];
+    }
+
+    private unexpectedDeclarations(directory: string): string[] {
+        const declarations = new Set(["index.d.ts", "ssr.d.ts"]);
+        return readdirSync(directory, { withFileTypes: true })
+            .filter(entry => !entry.isFile() || !declarations.has(entry.name))
+            .map(entry => `api/types/${entry.name}`);
+    }
+
     private findUnexpectedFiles(
         widgetRoot: string,
         variant: keyof typeof variantFiles,
@@ -204,11 +220,16 @@ export class WidgetStructureValidator {
         const apiRoot = resolve(widgetRoot, "api");
         const expectedApiFiles = new Set([
             "package.ts",
+            "ssr.tsx",
             variantFiles[variant][0].replace("api/", ""),
         ]);
         const unexpected = readdirSync(apiRoot, { withFileTypes: true })
-            .filter(entry => !entry.isFile() || !expectedApiFiles.has(entry.name))
-            .map(entry => `api/${entry.name}`);
+            .flatMap(entry => {
+                if (entry.isDirectory() && entry.name === "types") {
+                    return this.unexpectedDeclarations(resolve(apiRoot, entry.name));
+                }
+                return entry.isFile() && expectedApiFiles.has(entry.name) ? [] : [`api/${entry.name}`];
+            });
 
         const removedPaths = [
             "src/Config.ts",

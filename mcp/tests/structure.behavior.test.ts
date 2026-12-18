@@ -254,3 +254,24 @@ test("validate_structure currently rejects a widget when its API entrypoint no l
         );
     });
 });
+
+test("validate_structure accepts typed npm packages and requires matching preview files", async () => {
+    await withTemporaryReactEdgeRoot(async root => {
+        const widget = "packaged-map";
+        const directory = await createWidgetFixture(root, "runtime-shadow", widget);
+        const api = resolve(directory, "api");
+        await mkdir(resolve(api, "types"));
+        await writeFile(resolve(api, "types/index.d.ts"), "export {};");
+        assert.equal((await validate(widget)).valid, true);
+
+        await writeFile(resolve(api, "ssr.tsx"), "export {};");
+        assert.deepEqual((await validate(widget)).missing, ["api/types/ssr.d.ts"]);
+        await writeFile(resolve(api, "types/ssr.d.ts"), "export {};");
+        assert.equal((await validate(widget)).valid, true);
+
+        await writeFile(resolve(api, "types/extra.ts"), "export {};");
+        assert.deepEqual((await validate(widget)).unexpected, ["api/types/extra.ts"]);
+        await unlink(resolve(api, "ssr.tsx"));
+        assert.deepEqual((await validate(widget)).missing, ["api/ssr.tsx"]);
+    });
+});
