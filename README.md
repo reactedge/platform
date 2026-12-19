@@ -433,7 +433,10 @@ inspected before running them.
 | `mise run widget-build -- <widget> [store]` | Builds one widget for the given store (defaults to `STORE_CODE` or `default`) |
 | `REDIS_URL=redis://127.0.0.1:6380 mise run widgets-build-manifest` | Builds manifests and queues SSR jobs for widgets with SSR enabled |
 | `mise run widgets-deploy -- <store>` | Syncs the store workspace. With `PHP_ENV=0`, skips `registry.json`, `manifests/`, `ssr/` and `release/` and preserves existing target copies |
-| `mise run widget-test -- <widget>` | Runs tests for a selected widget |
+| `mise run widget-test -- <widget> [debug]` | Starts one local widget and runs its browser tests |
+| `mise run widgets-test` | Selects deployed widgets and tests them against the active store’s SITEURL |
+
+See [browser testing](tests/README-dev.md) for store selection and non-interactive examples.
 
 
 ## 13. MCP server

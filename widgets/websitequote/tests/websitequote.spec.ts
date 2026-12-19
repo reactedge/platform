@@ -1,10 +1,11 @@
 import {expect, test} from "@playwright/test";
+import contract from "../public/default.json" with {type: "json"};
 import {readFile} from "node:fs/promises";
 
 for (const width of [375, 1200]) {
     test(`quote, edit and download at ${width}px`, async ({page}) => {
         await page.setViewportSize({width, height: 800});
-        await page.goto("http://127.0.0.1:5187/");
+        await page.goto("/?reactedge_debug=eager");
         const click = (name: string) => page.getByRole("button", {name}).click();
         await click("Get my website quote");
         const total = page.locator(".total strong");
@@ -57,6 +58,8 @@ for (const width of [375, 1200]) {
         await expect(page.getByText(/No ReactEdge widgets selected/)).toHaveCount(0);
         await page.getByText("Terms and refunds").click();
         await expect(page.getByText(/payments except £5/)).toBeVisible();
+        // Deployed runs must never create customer records.
+        if (test.info().project.name !== "local") return;
         await click("Submit for approval");
         await expect(page.getByRole("heading", {name: "Under approval"})).toBeVisible();
         await expect(page.getByText(/Start my website/)).toHaveCount(0);
@@ -76,7 +79,6 @@ for (const width of [375, 1200]) {
 
 test("approval enables checkout at the saved price", async ({page}) => {
     await page.addInitScript(() => localStorage.setItem("reactedge.websitequote.active", "test-token"));
-    const contract = await (await page.request.get("http://127.0.0.1:5187/default.json")).json();
     const record = {
         id: "sample", config: contract, status: "approved", due: 3000,
         brief: {purpose: "Bakery", problem: "Show menu", palette: "Clay", email: "hello@example.com", extras: []},
@@ -84,7 +86,7 @@ test("approval enables checkout at the saved price", async ({page}) => {
     await page.route("**/websitequote/quotes", route => route.fulfill({json: record}));
     await page.route("**/websitequote/quotes/checkout", route => route.fulfill({json: {url: "https://checkout.stripe.com/test"}}));
     await page.route("https://checkout.stripe.com/test", route => route.fulfill({body: "Test checkout"}));
-    await page.goto("http://127.0.0.1:5187/");
+    await page.goto("/?reactedge_debug=eager");
     await page.getByText("Approved · View quote").click();
     await page.getByText("Start my website now · Pay £30").click();
     await expect(page).toHaveURL("https://checkout.stripe.com/test");

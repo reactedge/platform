@@ -1,20 +1,10 @@
 #!/usr/bin/env bash
-
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-
-if [[ "${1:-}" == "debug" ]]; then
+cd "$ROOT/services/orchestrator"
+if [[ "${1:-}" == debug ]]; then
     export PWDEBUG=1
+    shift
 fi
-
-export SITEURL
-
-echo "🚀 Building test orchestrator"
-
-(
-    cd "$ROOT/services/orchestrator"
-    npm run test
-)
-
-echo "✅ Tests ran successfully"
+exec npm run test -- "$@"

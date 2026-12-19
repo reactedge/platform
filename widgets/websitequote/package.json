@@ -11,8 +11,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test:package": "npm run build:ssr && node scripts/test-package.mjs",
-    "test": "tsx --test tests/quote.test.ts",
-    "test:browser": "playwright test tests/websitequote.spec.ts"
+    "test": "tsx --test tests/quote.test.ts"
   },
   "dependencies": {
     "zod": "^4.4.3"
