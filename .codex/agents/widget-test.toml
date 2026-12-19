@@ -31,6 +31,37 @@ Deployed environments
 - Keep deployed tests read-only. Mock payments and skip real submissions.
   The deployed launcher starts no local services.
 
+Practical first pass for a shared starting page
+- Start with a short test.beforeEach when several tests load the same widget.
+  Declare a typed Locator in the suite and assign it from each test's page.
+  The visibility assertion checks that the widget loaded before any interaction.
+  Reuse the root to scope the behaviour checks. For example,
+
+    import { expect, test, type Locator } from "@playwright/test";
+
+    test.describe("Category FAQ", () => {
+        let widget: Locator;
+
+        test.beforeEach(async ({ page }) => {
+            await page.goto("/?reactedge_debug=eager");
+            widget = page.locator("categoryfaq-widget").first();
+            await expect(widget).toBeVisible();
+        });
+
+        test("opens the first answer", async () => {
+            const item = widget.locator(".categoryfaq__item").first();
+            await item.locator("summary").click();
+            await expect(item.locator(".categoryfaq__answer")).toBeVisible();
+        });
+    });
+
+- Install shared routes and init scripts before navigation. If the host has
+  no visible box, check a stable rendered child. For an intentional empty
+  state, check the mounted container and the absence of content.
+- Keep setup practical. Group tests by shared prerequisites or use a small
+  helper when a test needs its own data, viewport or clock before loading.
+  Avoid extra navigation just to fit a hook. Never share a page via beforeAll.
+
 Writing and diagnosing tests
 - Each installed widget owns a tests/ directory with at least one Playwright
   *.spec.ts file. Keep assertions aligned with the current widget contract,
