@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import contract from "../public/default.json" with {type: "json"};
 import {parseConfig} from "../src/bootstrap/config/ConfigSchema";
-import {estimate, initial, summary} from "../src/domain/quote";
+import {estimate, initial, paletteText} from "../src/domain/quote";
 
 const config = parseConfig(contract);
 const rates = config.settings;
@@ -23,7 +23,7 @@ test("only the build is discounted, including custom design, features and code",
 });
 
 test("discarded custom colours are excluded from the saved brief", () => {
-    assert.doesNotMatch(summary({...initial, colours: "discarded"}, config), /discarded/);
+    assert.doesNotMatch(paletteText({...initial, colours: "discarded"}), /discarded/);
 });
 
 test("rejects unpayable offers, missing rates and unsafe terms links", () => {

@@ -1,9 +1,9 @@
 import type {WidgetConfig} from "../../bootstrap/config/Config";
-import {estimate, money, refund, type Brief} from "../../domain/quote";
+import {domainNotice, estimate, money, refund, type Brief} from "../../domain/quote";
 
 export function Receipt({brief, config}: {brief: Brief; config: WidgetConfig}) {
     const {settings, data} = config;
-    const {lines, discount, hosting, total, fee, balance} = estimate(brief, settings);
+    const {lines, discount, hosting, total, fee} = estimate(brief, settings);
     return (
         <aside aria-label="Price breakdown">
             <h3>Your estimate</h3>
@@ -20,10 +20,11 @@ export function Receipt({brief, config}: {brief: Brief; config: WidgetConfig}) {
             </ul>
             <p className="total" aria-live="polite" aria-atomic="true">Total <strong>{money(total)}</strong></p>
             {hosting > 0 && <p>Hosting renews at {money(hosting)} per year.</p>}
-            <p><b>{money(fee)} to start</b> · {money(balance)} remaining</p>
+            <p>Includes the {money(fee)} starting fee.</p>
             <details>
                 <summary>Terms and refunds</summary>
-                <p>The starting payment counts towards your total. {refund(fee)}</p>
+                <p>{refund(fee)}</p>
+                {brief.hosting && <p>{domainNotice}</p>}
                 {data.termsUrl && <a href={data.termsUrl} target="_blank" rel="noopener noreferrer">Full terms and conditions ↗</a>}
             </details>
         </aside>

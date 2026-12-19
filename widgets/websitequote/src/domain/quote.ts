@@ -9,6 +9,9 @@ export const palettes = {
 
 export const features = Object.keys(featureLabels) as (keyof typeof featureLabels)[];
 export type Brief = {
+    email: string;
+    domain: string;
+    confirmed: boolean;
     purpose: string;
     problem: string;
     palette: keyof typeof palettes | "Other";
@@ -19,7 +22,7 @@ export type Brief = {
 };
 
 export const initial: Brief = {
-    purpose: "", problem: "", palette: "Woodland", colours: "", extras: [], hosting: false, code: false,
+    email: "", domain: "", confirmed: false, purpose: "", problem: "", palette: "Woodland", colours: "", extras: [], hosting: false, code: false,
 };
 
 type Rates = WidgetConfig["settings"];
@@ -39,23 +42,29 @@ export function estimate(brief: Brief, rates: Rates) {
     return {lines, discount, hosting, total, fee, balance: total - fee};
 }
 
-export function summary(brief: Brief, config: WidgetConfig) {
-    const {settings, data} = config;
-    const {lines, discount, hosting, total, fee, balance} = estimate(brief, settings);
-    const colours = brief.palette === "Other" ? brief.colours : palettes[brief.palette].join(" ");
-    return [
-        data.title, "Website estimate", "",
-        "Purpose: " + brief.purpose, "Problem: " + brief.problem,
-        "Palette: " + brief.palette + " — " + colours, "",
-        ...lines.map(line => line.label + ": " + money(line.amount * 100)),
-        "Build discount (" + settings.discountPercent + "%): −" + money(discount),
-        hosting ? "Hosting: " + money(hosting) + "/year. " + data.hostingSpec : "Hosting excluded",
-        brief.code ? "" : "Source code access excluded",
-        "Total including any first year of hosting: " + money(total),
-        "To start: " + money(fee) + ". Remaining: " + money(balance),
-        refund(fee), data.termsUrl,
-    ].join("\n");
+export function paletteText(brief: Brief) {
+    return brief.palette === "Other" ? brief.colours : palettes[brief.palette].join(" ");
 }
 
+export const domainNotice = "I confirm this domain is already registered, I control it and I checked the spelling. Hosting charges are non-refundable for errors in the domain I supply. Statutory rights are unaffected.";
+
 export const refund = (fee: number) =>
-    `If the site is unsuitable, we refund everything paid except ${money(fee)} for AI assistance and preview hosting.`;
+    `If the site is unsuitable, we refund payments except ${money(fee)} for AI assistance and preview hosting, subject to the domain terms and statutory rights.`;
+
+export const statuses = {
+    pending: "Under approval",
+    approved: "Approved",
+    building: "Paid · Building your website",
+    blocked: "Paid · Build needs attention",
+    ready: "Built · Awaiting human deployment",
+    delivered: "Delivered",
+};
+
+export type ProjectRecord = {
+    id: string;
+    created: string;
+    status: keyof typeof statuses;
+    brief: Brief;
+    config: WidgetConfig;
+    due: number;
+};

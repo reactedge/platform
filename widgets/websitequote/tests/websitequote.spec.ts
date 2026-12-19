@@ -11,6 +11,7 @@ for (const width of [375, 1200]) {
         await expect(total).toHaveText("£30");
         await click("Continue");
         await page.getByLabel("What is the purpose").fill("Garden design");
+        await page.getByLabel("Email for project").fill("client@example.com");
         await page.getByLabel("What problem").fill("Show previous projects");
         await click("Continue");
         await page.getByLabel("Other").check();
@@ -24,17 +25,46 @@ for (const width of [375, 1200]) {
         const dialog = page.getByRole("dialog");
         expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
         await click("Review quote");
+        await expect(page.getByLabel("Domain without")).toBeVisible();
+        await page.getByLabel("Domain without").fill("example.com");
+        await page.getByRole("checkbox", {name: /I confirm/}).check();
+        await page.getByLabel("Domain without").fill("example.org");
+        await expect(page.getByRole("checkbox", {name: /I confirm/})).not.toBeChecked();
+        await page.getByLabel("Include hosting").uncheck();
+        await click("Review quote");
         await click("Back");
         await page.getByLabel("Region map").uncheck();
         await click("Review quote");
         await page.getByText("Terms and refunds").click();
-        await expect(page.getByText(/everything paid except £5/)).toBeVisible();
+        await expect(page.getByText(/payments except £5/)).toBeVisible();
+        await click("Submit for approval");
+        await expect(page.getByRole("heading", {name: "Under approval"})).toBeVisible();
+        await expect(page.getByText(/Start my website/)).toHaveCount(0);
         const download = page.waitForEvent("download");
-        await page.getByText("Download quote").click();
-        const text = await readFile(await (await download).path(), "utf8");
-        expect(text).toContain("Garden design");
-        expect(text).toContain("Remaining: £76");
+        await click("Download PDF");
+        const file = await readFile(await (await download).path());
+        expect(file.subarray(0, 5).toString()).toBe("%PDF-");
         await page.keyboard.press("Escape");
         await expect(dialog).toBeHidden();
+        await page.reload();
+        await click("Under approval · View quote");
+        await click("Refresh status");
+        await expect(page.getByText("Garden design")).toBeVisible();
     });
 }
+
+test("approval enables checkout at the saved price", async ({page}) => {
+    await page.addInitScript(() => localStorage.setItem("reactedge.websitequote.active", "test-token"));
+    const contract = await (await page.request.get("http://127.0.0.1:5187/default.json")).json();
+    const record = {
+        id: "sample", config: contract, status: "approved", due: 3000,
+        brief: {purpose: "Bakery", problem: "Show menu", palette: "Clay", email: "hello@example.com", extras: []},
+    };
+    await page.route("**/websitequote/quotes", route => route.fulfill({json: record}));
+    await page.route("**/websitequote/quotes/checkout", route => route.fulfill({json: {url: "https://checkout.stripe.com/test"}}));
+    await page.route("https://checkout.stripe.com/test", route => route.fulfill({body: "Test checkout"}));
+    await page.goto("http://127.0.0.1:5187/");
+    await page.getByText("Approved · View quote").click();
+    await page.getByText("Start my website now · Pay £30").click();
+    await expect(page).toHaveURL("https://checkout.stripe.com/test");
+});

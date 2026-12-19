@@ -1,0 +1,6 @@
+.tracking { display: grid; gap: .75rem; overflow-wrap: anywhere; min-width: 0; }
+.tracking > h3 { background: #e0efe9; color: var(--green); padding: .6rem 1rem; border-radius: .5rem; }
+.tracking footer { margin: 0 0 .75rem; flex-wrap: wrap; }
+button:disabled { opacity: .6; cursor: wait; }
+[role="alert"] { color: #962623; margin: .5rem 0; }
+.step { margin-bottom: .75rem; }

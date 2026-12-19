@@ -1,3 +1,4 @@
+import {Domain} from "./Extras/Domain";
 import {featureLabels, type WidgetConfig} from "../../bootstrap/config/ConfigSchema";
 import {features, money, offered} from "../../domain/quote";
 import type {QuestionProps} from "../../hooks/useBrief";
@@ -25,6 +26,7 @@ export function Extras({brief, update, config}: QuestionProps & {config: WidgetC
                 <strong>+{money(settings.annualHosting * 100)}/year</strong>
             </label>
             <p>{data.hostingSpec}</p>
+            {brief.hosting && <Domain brief={brief} update={update} />}
             <label className="option">
                 <input type="checkbox" checked={brief.code} onChange={e => update({code: e.target.checked})} />
                 Access the source code

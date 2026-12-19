@@ -19,6 +19,10 @@ export function Project({brief, update}: QuestionProps) {
                         update({problem});
                     }} />
             </label>
+            <label>
+                Email for project follow-up
+                <input type="email" required autoComplete="email" maxLength={254} value={brief.email} onChange={e => update({email: e.target.value})} />
+            </label>
             <p>Your answers shape the brief and are included in the base price.</p>
         </fieldset>
     );

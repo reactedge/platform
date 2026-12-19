@@ -3,7 +3,7 @@ fieldset { padding: 0; border: 0; margin: 0; display: grid; gap: .7rem; }
 legend { font-size: 1.1rem; font-weight: 700; padding: 0 0 .75rem; }
 label { display: grid; gap: .4rem; font-weight: 550; }
 input, textarea { font: inherit; color: inherit; min-width: 0; }
-input:not([type]), textarea, .option {
+input:not([type]), input[type=email], textarea, .option {
     border: 1px solid var(--line);
     border-radius: .6rem;
     padding: .75rem;
