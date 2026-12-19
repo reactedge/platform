@@ -3,10 +3,8 @@
   "widget": "__WIDGET_NAME__",
   "description": "",
   "useCases": [
-    "__WIDGET_PASCAL_NAME__ widget renders its configured title",
-    "__WIDGET_PASCAL_NAME__ widget renders the title colour",
-    "__WIDGET_PASCAL_NAME__ widget renders product data",
-    "__WIDGET_PASCAL_NAME__ widget loads product data from GraphQL"
+    "__WIDGET_PASCAL_NAME__ displays its configured heading",
+    "__WIDGET_PASCAL_NAME__ identifies the product by its name and SKU"
   ],
   "signals": {
     "consumes": [],

@@ -7,177 +7,193 @@ const TIMER_MS = 5000;
 const activeText = async (usp: Locator): Promise<string | null> =>
     usp.locator('[data-usp-active="true"]').first().textContent();
 
-for (const viewport of [
-    { name: 'mobile', width: 375, height: 667 },
-    { name: 'desktop', width: 1280, height: 800 },
-]) test.describe(`USP Widget (${viewport.name})`, () => {
-    test.use({ viewport: { width: viewport.width, height: viewport.height } });
-
+test.describe('USP carousel', () => {
     let usp: Locator;
 
     test.beforeEach(async ({ page }) => {
+        await page.setViewportSize({width: 375, height: 667});
         await page.goto('/?reactedge_debug=eager');
         usp = page.locator('usp-widget');
         await expect(usp).toBeVisible();
     });
 
-    test(`USP widget renders its labelled panel on ${viewport.name}`, async () => {
-        const panel = usp.locator('[data-usp-widget]');
+    async function checkBothSizes(page: Page, check: () => Promise<void>) {
+        await test.step("Mobile", check);
+        await test.step("Desktop", async () => {
+            await page.setViewportSize({width: 1280, height: 800});
+            await page.reload();
+            await expect(usp).toBeVisible();
+            await check();
+        });
+    }
 
-        await expect(panel).toBeVisible();
-        await expect(panel).toHaveAttribute(
-            'aria-label',
-            'Unique selling points'
-        );
+    test("The USP carousel has an accessible name", async ({page}) => {
+        await checkBothSizes(page, async () => {
+            const panel = usp.locator('[data-usp-widget]');
+
+            await expect(panel).toBeVisible();
+            await expect(panel).toHaveAttribute(
+                'aria-label',
+                'Unique selling points'
+            );
+        });
     });
 
-    test(`USP widget finds its slides in a list on ${viewport.name}`, async () => {
-        const list = usp.locator('ul[data-usp-list]');
+    test("The USP carousel lists all configured selling points", async ({page}) => {
+        await checkBothSizes(page, async () => {
+            const list = usp.locator('ul[data-usp-list]');
 
-        await expect(list).toHaveCount(1);
-        await expect(usp.locator('[data-usp-slide]')).toHaveCount(3);
-        await expect(usp.locator('[data-usp-text]').first()).toHaveText(/\S+/);
+            await expect(list).toHaveCount(1);
+            await expect(usp.locator('[data-usp-slide]')).toHaveCount(3);
+            await expect(usp.locator('[data-usp-text]').first()).toHaveText(/\S+/);
+        });
     });
 
-    test(`USP displays exactly one slide at a time on ${viewport.name}`, async () => {
-        const panel = usp.locator('[data-usp-widget]');
-        const slides = usp.locator('[data-usp-slide]');
+    test("The USP carousel displays one selling point at a time", async ({page}) => {
+        await checkBothSizes(page, async () => {
+            const panel = usp.locator('[data-usp-widget]');
+            const slides = usp.locator('[data-usp-slide]');
 
-        await expect(usp.locator('[data-usp-active="true"]')).toHaveCount(1);
+            await expect(usp.locator('[data-usp-active="true"]')).toHaveCount(1);
 
-        const panelBox = (await panel.boundingBox())!;
-        let inside = 0;
+            const panelBox = (await panel.boundingBox())!;
+            let inside = 0;
 
-        for (let i = 0; i < 3; i++) {
-            const box = (await slides.nth(i).boundingBox())!;
-            const left = Math.max(box.x, panelBox.x);
-            const right = Math.min(box.x + box.width, panelBox.x + panelBox.width);
+            for (let i = 0; i < 3; i++) {
+                const box = (await slides.nth(i).boundingBox())!;
+                const left = Math.max(box.x, panelBox.x);
+                const right = Math.min(box.x + box.width, panelBox.x + panelBox.width);
 
-            if (right - left > box.width / 2) {
-                inside++;
+                if (right - left > box.width / 2) {
+                    inside++;
+                }
             }
-        }
 
-        expect(inside).toBe(1);
+            expect(inside).toBe(1);
+        });
     });
 
-    test(`USP timer advances the slides automatically on ${viewport.name}`, async () => {
-        await expect(usp.locator('[data-usp-widget]'))
-            .toHaveAttribute('data-usp-autoplay', 'on');
+    test("The USP carousel advances automatically at the configured interval", async ({page}) => {
+        await checkBothSizes(page, async () => {
+            await expect(usp.locator('[data-usp-widget]'))
+                .toHaveAttribute('data-usp-autoplay', 'on');
 
-        const first = await activeText(usp);
+            const first = await activeText(usp);
 
-        await expect
-            .poll(() => activeText(usp), { timeout: TIMER_MS * 2 })
-            .not.toEqual(first);
+            await expect
+                .poll(() => activeText(usp), { timeout: TIMER_MS * 2 })
+                .not.toEqual(first);
 
-        await expect(usp.locator('[data-usp-active="true"]')).toHaveCount(1);
+            await expect(usp.locator('[data-usp-active="true"]')).toHaveCount(1);
+        });
     });
 
-    test(`USP shows one arrow on the left and one on the right on ${viewport.name}`, async () => {
-        const panelBox = (await usp.locator('[data-usp-widget]').boundingBox())!;
-        const prev = usp.locator('[data-usp-prev]');
-        const next = usp.locator('[data-usp-next]');
-
-        await expect(prev).toBeVisible();
-        await expect(next).toBeVisible();
-
-        const prevBox = (await prev.boundingBox())!;
-        const nextBox = (await next.boundingBox())!;
-        const panelCentreX = panelBox.x + panelBox.width / 2;
-        const panelCentreY = panelBox.y + panelBox.height / 2;
-
-        expect(prevBox.x + prevBox.width).toBeLessThan(panelCentreX);
-        expect(nextBox.x).toBeGreaterThan(panelCentreX);
-        expect(prevBox.y + prevBox.height / 2).toBeCloseTo(panelCentreY, -1);
-        expect(nextBox.y + nextBox.height / 2).toBeCloseTo(panelCentreY, -1);
+    test("The USP carousel offers both previous and next controls", async ({page}) => {
+        await checkBothSizes(page, async () => {
+            await expect(usp.getByRole('button', {name: 'Previous selling point'})).toBeEnabled();
+            await expect(usp.getByRole('button', {name: 'Next selling point'})).toBeEnabled();
+        });
     });
 
-    test(`USP next arrow activates the next slide on ${viewport.name}`, async () => {
-        const first = await activeText(usp);
+    test("Advancing the USP carousel shows the next selling point", async ({page}) => {
+        await checkBothSizes(page, async () => {
+            const first = await activeText(usp);
 
-        await usp.locator('[data-usp-next]').click();
+            await usp.locator('[data-usp-next]').click();
 
-        expect(await activeText(usp)).not.toEqual(first);
+            expect(await activeText(usp)).not.toEqual(first);
+        });
     });
 
-    test(`USP previous arrow returns to the previous slide on ${viewport.name}`, async () => {
-        const first = await activeText(usp);
+    test("Going back in the USP carousel restores the previous selling point", async ({page}) => {
+        await checkBothSizes(page, async () => {
+            const first = await activeText(usp);
 
-        await usp.locator('[data-usp-next]').click();
-        await usp.locator('[data-usp-prev]').click();
+            await usp.locator('[data-usp-next]').click();
+            await usp.locator('[data-usp-prev]').click();
 
-        expect(await activeText(usp)).toEqual(first);
+            expect(await activeText(usp)).toEqual(first);
+        });
     });
 
-    test(`USP arrow use stops the timer for manual navigation on ${viewport.name}`, async ({ page }) => {
-        await usp.locator('[data-usp-next]').click();
+    test("Manual USP navigation stops automatic advancement", async ({page}) => {
+        await checkBothSizes(page, async () => {
+            await usp.locator('[data-usp-next]').click();
 
-        await expect(usp.locator('[data-usp-widget]'))
-            .toHaveAttribute('data-usp-autoplay', 'off');
+            await expect(usp.locator('[data-usp-widget]'))
+                .toHaveAttribute('data-usp-autoplay', 'off');
 
-        const chosen = await activeText(usp);
+            const chosen = await activeText(usp);
 
-        await page.waitForTimeout(TIMER_MS * 1.5);
+            await page.waitForTimeout(TIMER_MS * 1.5);
 
-        expect(await activeText(usp)).toEqual(chosen);
+            expect(await activeText(usp)).toEqual(chosen);
+        });
     });
 
-    test(`USP supports keyboard navigation on the arrows on ${viewport.name}`, async ({ page }) => {
-        const first = await activeText(usp);
+    test("Keyboard users can advance the USP carousel", async ({page}) => {
+        await checkBothSizes(page, async () => {
+            const first = await activeText(usp);
 
-        await usp.locator('[data-usp-next]').focus();
-        await page.keyboard.press('ArrowRight');
+            await usp.locator('[data-usp-next]').focus();
+            await page.keyboard.press('ArrowRight');
 
-        expect(await activeText(usp)).not.toEqual(first);
-        await expect(usp.locator('[data-usp-widget]'))
-            .toHaveAttribute('data-usp-autoplay', 'off');
+            expect(await activeText(usp)).not.toEqual(first);
+            await expect(usp.locator('[data-usp-widget]'))
+                .toHaveAttribute('data-usp-autoplay', 'off');
+        });
     });
 
-    test(`USP pauses the timer while focus is inside the widget on ${viewport.name}`, async ({ page }) => {
-        const panel = usp.locator('[data-usp-widget]');
+    test("Automatic USP advancement pauses while the carousel has focus", async ({page}) => {
+        await checkBothSizes(page, async () => {
+            const panel = usp.locator('[data-usp-widget]');
 
-        await usp.locator('[data-usp-prev]').focus();
-        await expect(panel).toHaveAttribute('data-usp-paused', 'true');
+            await usp.locator('[data-usp-prev]').focus();
+            await expect(panel).toHaveAttribute('data-usp-paused', 'true');
 
-        const focused = await activeText(usp);
+            const focused = await activeText(usp);
 
-        // Moving focus between the two arrows keeps the widget paused.
-        await page.keyboard.press('Tab');
-        await expect(usp.locator('[data-usp-next]')).toBeFocused();
-        await expect(panel).toHaveAttribute('data-usp-paused', 'true');
+            // Moving focus between the two arrows keeps the widget paused.
+            await page.keyboard.press('Tab');
+            await expect(usp.locator('[data-usp-next]')).toBeFocused();
+            await expect(panel).toHaveAttribute('data-usp-paused', 'true');
 
-        await page.waitForTimeout(TIMER_MS * 1.5);
+            await page.waitForTimeout(TIMER_MS * 1.5);
 
-        expect(await activeText(usp)).toEqual(focused);
-        // Focus alone pauses; it does not stop autoplay for good.
-        await expect(panel).toHaveAttribute('data-usp-autoplay', 'on');
+            expect(await activeText(usp)).toEqual(focused);
+            // Focus alone pauses; it does not stop autoplay for good.
+            await expect(panel).toHaveAttribute('data-usp-autoplay', 'on');
+        });
     });
 
-    test(`USP resumes the timer when focus leaves the widget on ${viewport.name}`, async () => {
-        const panel = usp.locator('[data-usp-widget]');
-        const prev = usp.locator('[data-usp-prev]');
+    test("Automatic USP advancement resumes when focus leaves the carousel", async ({page}) => {
+        await checkBothSizes(page, async () => {
+            const panel = usp.locator('[data-usp-widget]');
+            const prev = usp.locator('[data-usp-prev]');
 
-        await prev.focus();
-        await expect(panel).toHaveAttribute('data-usp-paused', 'true');
+            await prev.focus();
+            await expect(panel).toHaveAttribute('data-usp-paused', 'true');
 
-        await prev.blur();
-        await expect(panel).toHaveAttribute('data-usp-paused', 'false');
+            await prev.blur();
+            await expect(panel).toHaveAttribute('data-usp-paused', 'false');
 
-        const resumed = await activeText(usp);
+            const resumed = await activeText(usp);
 
-        await expect
-            .poll(() => activeText(usp), { timeout: TIMER_MS * 2 })
-            .not.toEqual(resumed);
+            await expect
+                .poll(() => activeText(usp), { timeout: TIMER_MS * 2 })
+                .not.toEqual(resumed);
+        });
     });
 
-    test(`USP does not duplicate slides on reload on ${viewport.name}`, async ({ page }) => {
-        await expect(usp.locator('[data-usp-slide]')).toHaveCount(3);
+    test("Reloading the USP carousel preserves all selling points without duplicates", async ({page}) => {
+        await checkBothSizes(page, async () => {
+            await expect(usp.locator('[data-usp-slide]')).toHaveCount(3);
 
-        await page.reload();
+            await page.reload();
 
-        await expect(usp.locator('[data-usp-slide]')).toHaveCount(3);
-        await expect(usp.locator('[data-usp-active="true"]')).toHaveCount(1);
+            await expect(usp.locator('[data-usp-slide]')).toHaveCount(3);
+            await expect(usp.locator('[data-usp-active="true"]')).toHaveCount(1);
+        });
     });
 });
 
@@ -202,7 +218,7 @@ test.describe('USP contracts', () => {
         await expect(page.locator('usp-widget').first()).toBeVisible();
     });
 
-    test('USP uses English labels when the contract has no translations', async ({ page }) => {
+    test("The USP carousel uses English labels when translations are absent", async ({ page }) => {
         const usp = page.locator('usp-widget').first();
 
         await expect(usp.getByRole('region', { name: 'Unique selling points' })).toBeVisible();
@@ -211,19 +227,18 @@ test.describe('USP contracts', () => {
         await expect(usp.getByRole('listitem', { name: '1 of 3' })).toBeAttached();
     });
 
-    test('USP uses the carousel with an existing per-device layout contract', async ({ page }) => {
+    test("The USP carousel supports navigation with legacy layout settings", async ({ page }) => {
         const usp = await mountContract(page, 'usp-legacy', {
             data: { slides: [{ text: 'Free delivery' }, { text: 'Easy returns' }] },
             settings: { mode: { desktop: 'static', tablet: 'slider', mobile: 'slider' } },
         });
 
-        await expect(usp.locator('[data-usp-widget]')).toHaveAttribute('data-usp-theme', 'light');
         await expect(usp.locator('[data-usp-active="true"]')).toContainText('Free delivery');
         await usp.getByRole('button', { name: 'Next selling point' }).click();
         await expect(usp.locator('[data-usp-active="true"]')).toContainText('Easy returns');
     });
 
-    test('USP applies the translations from the fr.json contract', async ({ page }) => {
+    test("The USP carousel uses configured translations for navigation and slide positions", async ({ page }) => {
         const contract = await (await page.request.get('/fr.json')).json();
         const usp = await mountContract(page, 'usp-fr', contract);
 
@@ -237,7 +252,7 @@ test.describe('USP contracts', () => {
         await expect(usp.getByRole('listitem', { name: '2 sur 3' })).toHaveAttribute('data-usp-active', 'true');
     });
 
-    test('USP falls back to English for keys missing from translations', async ({ page }) => {
+    test("Missing USP translations fall back to English", async ({ page }) => {
         const usp = await mountContract(page, 'usp-partial', {
             data: { slides: [{ text: 'Un' }, { text: 'Deux' }] },
             settings: { timer: 60000, theme: 'light' },

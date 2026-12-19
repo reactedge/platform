@@ -7,8 +7,8 @@
     "A custom website palette adds a charge and choosing a preset removes it",
     "The website quote discounts widgets and source access while charging full annual hosting",
     "Website hosting requires confirmation of the current domain before review",
-    "At 375px visitors can edit a website brief, review pricing and download a pending quote as a PDF",
-    "At 1200px visitors can edit a website brief, review pricing and download a pending quote as a PDF",
+    "Visitors can submit a custom website brief and download the pending quote as a PDF",
+    "Visitors can submit an edited website template and download the pending quote as a PDF",
     "An approved website quote opens checkout for the saved amount"
   ],
   "signals": {

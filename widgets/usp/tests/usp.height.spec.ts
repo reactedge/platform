@@ -82,37 +82,39 @@ async function measureSlides(page: Page, root: string): Promise<SlideMeasurement
     );
 }
 
-for (const contract of CONTRACTS) {
-    for (const scenario of SCENARIOS) {
-        const textSize = scenario.textScale * 100;
-        test(`USP slides display ${contract} content without clipping at ${scenario.width}px with ${textSize}% text`, async ({ page }) => {
-            await page.setViewportSize({ width: scenario.width, height: 800 });
-            await page.goto("/?reactedge_debug=eager");
-            await expect(page.locator("usp-widget").first()).toBeVisible();
+test("Selling point text remains readable without clipping across screen sizes and enlarged text settings", async ({page}) => {
+    for (const contract of CONTRACTS) {
+        for (const scenario of SCENARIOS) {
+            await test.step(`${contract} at ${scenario.name}`, async () => {
+                await page.setViewportSize({ width: scenario.width, height: 800 });
+                await page.goto("/?reactedge_debug=eager");
+                await expect(page.locator("usp-widget").first()).toBeVisible();
 
-            const root = await mountContract(page, contract);
-            const panel = page.locator(`${root} [data-usp-widget]`);
-            await expect(panel).toBeVisible();
+                const root = await mountContract(page, contract);
+                const panel = page.locator(`${root} [data-usp-widget]`);
+                await expect(panel).toBeVisible();
 
-            if (scenario.textScale !== 1) {
-                await page.addStyleTag({ content: `html { font-size: ${scenario.textScale * 100}%; }` });
-            }
+                if (scenario.textScale !== 1) {
+                    await page.addStyleTag({ content: `html { font-size: ${scenario.textScale * 100}%; }` });
+                }
 
-            const slides = await measureSlides(page, root);
-            const id = `${LABEL}-${contract}-${scenario.name}`;
+                const slides = await measureSlides(page, root);
+                const id = `${LABEL}-${contract}-${scenario.name}`;
 
-            mkdirSync(OUT_DIR, { recursive: true });
-            const box = (await panel.boundingBox())!;
-            await page.screenshot({
-                path: join(OUT_DIR, `${id}.png`),
-                clip: { x: 0, y: Math.max(0, box.y - 8), width: scenario.width, height: box.height + 16 },
+                mkdirSync(OUT_DIR, { recursive: true });
+                const box = (await panel.boundingBox())!;
+                await page.screenshot({
+                    path: join(OUT_DIR, `${id}.png`),
+                    clip: { x: 0, y: Math.max(0, box.y - 8), width: scenario.width, height: box.height + 16 },
+                });
+                writeFileSync(
+                    join(OUT_DIR, `${id}.json`),
+                    JSON.stringify({ label: LABEL, contract, scenario: scenario.name, panelHeight: Math.round(box.height), slides })
+                );
+
+                expect(slides.length).toBeGreaterThan(0);
+                expect.soft(slides.map((slide) => slide.clippedPx)).toEqual(slides.map(() => 0));
             });
-            writeFileSync(
-                join(OUT_DIR, `${id}.json`),
-                JSON.stringify({ label: LABEL, contract, scenario: scenario.name, panelHeight: Math.round(box.height), slides })
-            );
-
-            expect(slides.map((slide) => slide.clippedPx)).toEqual(slides.map(() => 0));
-        });
+        }
     }
-}
+});

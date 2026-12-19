@@ -85,8 +85,11 @@ test.describe("Website quote options", () => {
     });
 });
 
-for (const width of [375, 1200]) {
-    test(`At ${width}px visitors can edit a website brief, review pricing and download a pending quote as a PDF`, async ({page}) => {
+for (const {width, customBrief, title} of [
+    {width: 375, customBrief: true, title: "Visitors can submit a custom website brief and download the pending quote as a PDF"},
+    {width: 1200, customBrief: false, title: "Visitors can submit an edited website template and download the pending quote as a PDF"},
+]) {
+    test(title, async ({page}) => {
         await page.setViewportSize({width, height: 800});
         await page.goto("/?reactedge_debug=eager");
         const click = (name: string) => page.getByRole("button", {name}).click();
@@ -109,8 +112,8 @@ for (const width of [375, 1200]) {
         await design.fill(custom);
         await startingPoint.selectOption("florist");
         await expect(design).toHaveValue(edited);
-        if (width === 375) await startingPoint.selectOption("custom");
-        const expected = width === 375 ? custom : edited;
+        if (customBrief) await startingPoint.selectOption("custom");
+        const expected = customBrief ? custom : edited;
         await expect(total).toHaveText("£30");
         await click("Continue");
         await page.getByLabel("Other").check();

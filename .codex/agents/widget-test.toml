@@ -38,8 +38,16 @@ Widget behaviour contract
 - Give exactly one Playwright test the identical title. Keep titles independent
   of the array and assert the outcome with realistic inputs. Never generate
   empty tests from the contract or use array positions as test titles.
-- Include the scenario in parameterised titles and list every expanded title.
-  Hooks and helper functions need no entries. Update both files together
+- Write for the integrator. A theme can change the rendering while the
+  functional requirement and acceptance criteria stay the same. Describe
+  what visitors can do or what the host receives. Keep theme names, sample
+  industries, fixture filenames, exact widths, CSS and provider internals
+  out of use cases. Keep accessibility and responsive behaviour explicit.
+- Use test.step inside one test to exercise the same behaviour across themes,
+  viewports and fixtures. Reuse the same outcome assertions. For example,
+  filtering sellers by primary category must return the same sellers with
+  every layout. Give distinct outcomes their own test and use case.
+- Hooks and helper functions need no entries. Update both files together
   when requirements change. Review the widget for behaviours missing from both.
 - Both platform launchers compare the full suite with useCases. Report skipped
   or filtered cases separately. A title match alone cannot verify behaviour.

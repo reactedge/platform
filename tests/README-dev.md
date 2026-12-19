@@ -25,8 +25,16 @@ outcome. For example, the following entry belongs in the FAQ contract.
 Use the exact sentence as the title of one Playwright test under `tests/`.
 Assert both changes in visibility. Keep test titles independent of the array
 so deleting or reordering entries cannot silently change what a test covers.
-Include context such as a viewport or theme in each generated title.
-Shared setup and helper functions do not need entries.
+Write the outcome an integrator can rely on across themes. A change in
+colour, layout, CSS, asset loading or data provider should leave the use
+case and its acceptance criteria intact. Keep accessibility, readability
+and interaction requirements explicit.
+
+Exercise different themes, fixtures and viewport sizes with `test.step`
+inside the same test. For example, each seller filter layout must return
+the same sellers for a selected category. Give a scenario a separate use
+case only when it promises a different behaviour. Shared setup and helper
+functions do not need entries.
 
 Both platform launchers compare the discovered titles across all `*.spec.ts`
 files with the contract. Missing, extra, duplicate or invalid entries fail
