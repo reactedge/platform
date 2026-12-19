@@ -1,18 +1,31 @@
-import {TargetSelector} from "./build/target-selection.ts";
+import {Report} from "./deployment/report.ts";
 import {loadRegistry} from "./deployment/registry-loader.ts";
-import {getConfig, loadConfig} from "./deployment/config.ts";
+import {selectTarget} from "./build/target-selection.ts";
+import {selectWidgets} from "./build/widget-selection.ts";
+import {loadConfig} from "./deployment/config.ts";
 import {runCiVerification} from "./test/playwright-verification.ts";
 
-const store = process.env.STORE_CODE;
-if (store && !/^[a-zA-Z0-9_-]+$/.test(store)) throw new Error("Invalid STORE_CODE");
-const target = store ? ".env." + store : await new TargetSelector().select();
-// Never inherit a previous target's URL when the selected environment omits it.
-delete process.env.SITEURL;
+const target = await selectTarget()
 loadConfig(target);
-const {storeCode, targetSiteUrl} = getConfig();
-if (target !== ".env." + storeCode) throw new Error("Store configuration mismatch");
-if (!targetSiteUrl || !/^https?:$/.test(new URL(targetSiteUrl).protocol)) {
-    throw new Error(`Missing or invalid SITEURL in ${target}`);
-}
 
-await runCiVerification(loadRegistry(), process.argv.slice(2));
+const report = new Report();
+
+const registry =
+    loadRegistry();
+
+report.info(
+    'Registry loaded',
+    {
+        "widgets & instances": Object.keys(registry).length
+    }
+);
+
+const widgets = await selectWidgets(registry)
+await runCiVerification(
+    widgets,
+    report
+);
+
+await new Promise(
+    resolve => setTimeout(resolve, 10000)
+);

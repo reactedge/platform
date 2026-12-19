@@ -2,10 +2,6 @@
   "id": "__WIDGET_NAME__",
   "widget": "__WIDGET_NAME__",
   "description": "",
-  "useCases": [
-    "__WIDGET_PASCAL_NAME__ displays its configured heading",
-    "__WIDGET_PASCAL_NAME__ identifies the product by its name and SKU"
-  ],
   "signals": {
     "consumes": [],
     "emits": []

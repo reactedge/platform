@@ -24,11 +24,8 @@ run = "./launcher/scripts/widget-dev.sh {{arg(name='widget', required=true)}}"
 
 [tasks."widget-test"]
 description = "Test a widget locally"
-usage = '''
-arg "<widget>"
-arg "[debug]"
-'''
-run = './launcher/scripts/widget-test.sh "$usage_widget" "${usage_debug:-}"'
+depends = ["widgets-clean"]
+run = "./launcher/scripts/widget-test.sh {{arg(name='widget', required=true)}} {{arg(name='debug', required=false)}}"
 
 [tasks."widget-install"]
 description = "Install a widget repository at a specified version"
@@ -130,12 +127,7 @@ run = './launcher/scripts/widgets-deploy.sh "${usage_store}"'
 
 [tasks."widgets-test"]
 description = "Test the ReactEdge deployed widgets"
-usage = 'arg "[widgets]" var=#true help="Optional debug followed by deployed widget names"'
-run = '''
-#!/usr/bin/env bash
-read -r -a widgets <<< "${usage_widgets:-}"
-exec ./launcher/scripts/widgets-test.sh "${widgets[@]}"
-'''
+run = "./launcher/scripts/widgets-test.sh"
 
 [tasks.complexity]
 description = "Check Lizard complexity for one widget: mise run complexity -- <widget>"

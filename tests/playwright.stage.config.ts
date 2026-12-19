@@ -1,21 +1,21 @@
-import {defineConfig} from "@playwright/test";
-import {join} from "node:path";
+import { defineConfig } from '@playwright/test';
 
-const {SITEURL: baseURL, WIDGET_UNDER_TEST: widget} = process.env;
-if (!baseURL || !widget || !/^[a-zA-Z0-9_-]+$/.test(widget)) throw new Error("Run mise run widgets-test");
+const baseURL = process.env.SITEURL;
+
+if (!baseURL) {
+    throw new Error('SITEURL is not defined');
+}
 
 export default defineConfig({
-    name: "deployed",
-    reporter: [["list"], ["./capability-reporter.ts"]],
-    testDir: join(__dirname, "../widgets", widget, "tests"),
-    testMatch: "**/*.spec.ts",
-    outputDir: join(__dirname, "test-results", "deployed", widget),
+    testDir: '../widgets',
+    testMatch: '**/tests/**/*.spec.ts',
+    maxFailures: 1,
     use: {
         baseURL,
         ignoreHTTPSErrors: true,
         headless: true,
-        trace: "on",
-        video: "on",
-        screenshot: "only-on-failure",
-    },
+        trace: 'on',
+        video: 'on',
+        screenshot: 'only-on-failure',
+    }
 });

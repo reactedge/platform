@@ -1,24 +1,13 @@
 {
   "id": "usp",
   "widget": "usp",
-  "description": "Presents selling points with automatic advancement, manual navigation and translatable labels.",
-  "useCases": [
-    "Display the first selling point defined in the contract on initial load.",
-    "Automatically display successive selling points at the interval defined in the contract.",
-    "Allow visitors to navigate to the next selling point.",
-    "Allow visitors to navigate to the previous selling point.",
-    "Allow visitors to navigate between selling points using the keyboard.",
-    "Stop automatic rotation when visitors navigate manually.",
-    "Pause automatic rotation while the widget has focus and resume when focus leaves, unless manual navigation has been used.",
-    "Display translated interface labels according to the contract.",
-    "Apply the visual theme defined in the contract."
-  ],
+  "description": "Displays unique selling propositions in a carousel at every viewport width. The timer in settings.timer (milliseconds) advances the slides automatically. Using an arrow switches to manual navigation. Optional top-level translations map English UI labels to translated strings. See public/fr.json.",
   "exampleContract": {
     "data": {
       "slides": [
         {
           "heading": "Free Delivery",
-          "text": "On orders over \u00a350"
+          "text": "On orders over £50"
         },
         {
           "heading": "Secure Payment",

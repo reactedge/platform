@@ -10,16 +10,53 @@ test.describe('__WIDGET_PASCAL_NAME__ Widget', () => {
         await expect(__WIDGET_NAME__).toBeVisible();
     });
 
-    test('__WIDGET_PASCAL_NAME__ displays its configured heading', async () => {
-        const heading = __WIDGET_NAME__.getByRole('heading');
-        await expect(heading).toBeVisible();
-        await expect(heading).toHaveText(/\S/);
+    test('__WIDGET_PASCAL_NAME__ widget renders its configured title', async () => {
+        const title = __WIDGET_NAME__.locator(
+            '[data-__WIDGET_NAME__-title]'
+        );
+
+        await expect(title).toBeVisible();
     });
 
-    test('__WIDGET_PASCAL_NAME__ identifies the product by its name and SKU', async () => {
-        const product = __WIDGET_NAME__.locator('[data-__WIDGET_NAME__-product]');
-        await expect(product.getByText('SKU', { exact: true })).toBeVisible();
-        await expect(product.getByText('Name', { exact: true })).toBeVisible();
-        await expect(product.getByRole('definition')).toHaveText([/\S/, /\S/]);
+    test('__WIDGET_PASCAL_NAME__ widget renders the title colour', async () => {
+        const title = __WIDGET_NAME__.locator(
+            '[data-__WIDGET_NAME__-title]'
+        );
+
+        const colour = await title.evaluate(
+            element => getComputedStyle(element).color
+        );
+
+        expect(colour).not.toBe('rgb(0, 0, 0)');
+    });
+
+    test('__WIDGET_PASCAL_NAME__ widget renders product data', async () => {
+        const product = __WIDGET_NAME__.locator(
+            '[data-__WIDGET_NAME__-product]'
+        );
+
+        await expect(product).toBeVisible();
+
+        await expect(
+            product.getByText('SKU', { exact: true })
+        ).toBeVisible();
+
+        await expect(
+            product.getByText('Name', { exact: true })
+        ).toBeVisible();
+    });
+
+    test('__WIDGET_PASCAL_NAME__ widget loads product data from GraphQL', async () => {
+        const product = __WIDGET_NAME__.locator(
+            '[data-__WIDGET_NAME__-product]'
+        );
+
+        await expect(product).toBeVisible();
+
+        const values = product.locator('dd');
+
+        await expect(values).toHaveCount(2);
+        await expect(values.nth(0)).toHaveText(/\S+/);
+        await expect(values.nth(1)).toHaveText(/\S+/);
     });
 });

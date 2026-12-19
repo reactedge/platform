@@ -4,6 +4,9 @@
 # Usage (from the platform root):
 #   widgets/usp/tests/height-before-after.sh
 #
+# Environment:
+#   PW_CONFIG   Playwright config (default: tests/playwright.dev.config.ts).
+#
 # The "after" run uses min-height. The "before" run temporarily fixes the
 # height to 45px. Both runs write results to a new test-results/usp-height.*
 # directory.
@@ -12,6 +15,9 @@ set -euo pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
 CSS="widgets/usp/src/styles/usp.item.css"
+SPEC="widgets/usp/tests/usp.height.spec.ts"
+PW_CONFIG="${PW_CONFIG:-tests/playwright.dev.config.ts}"
+
 cd "$ROOT"
 
 if ! rg -q '^    min-height: 45px;$' "$CSS"; then
@@ -24,17 +30,27 @@ OUT="$(mktemp -d "$ROOT/test-results/usp-height.XXXXXX")"
 BACKUP="$(mktemp)"
 cp "$CSS" "$BACKUP"
 
+setsid npm --prefix widgets/usp run dev -- --port 5173 --strictPort > "$OUT/vite.log" 2>&1 &
+DEV_PID=$!
+
 cleanup() {
     cp "$BACKUP" "$CSS"
     rm -f "$BACKUP"
+    kill -- -"$DEV_PID" 2>/dev/null || kill "$DEV_PID" 2>/dev/null || true
 }
 trap cleanup EXIT INT TERM
+
+for _ in $(seq 1 60); do
+    curl -s -o /dev/null http://localhost:5173/ && break
+    sleep 0.5
+done
 
 run() {
     local label="$1"
     echo "== Running '$label'"
     USP_HEIGHT_LABEL="$label" USP_HEIGHT_OUT="$OUT" \
-        WIDGET_TEST_SPEC="**/usp.height.spec.ts" ./launcher/scripts/widget-test.sh usp > "$OUT/$label.log" 2>&1 \
+        ./node_modules/.bin/playwright test --config="$PW_CONFIG" "$SPEC" \
+        --reporter=line > "$OUT/$label.log" 2>&1 \
         && echo "   all scenarios pass" \
         || echo "   some scenarios fail (see $OUT/$label.log)"
 }
@@ -42,6 +58,7 @@ run() {
 run after
 
 sed 's/^    min-height: 45px;$/    height: 45px;/' "$BACKUP" > "$CSS"
+sleep 1
 run before
 
 cp "$BACKUP" "$CSS"
