@@ -1,6 +1,6 @@
 ---
 name: widget-npm
-description: ReactEdge widget npm entry points, TypeScript declarations, packaging, tarball checks and publishing.
+description: ReactEdge widget npm entry points, TypeScript declarations, packaging and tarball checks.
 ---
 
 # Widget npm packages
@@ -13,9 +13,11 @@ description: ReactEdge widget npm entry points, TypeScript declarations, packagi
 
 - Use `packages/widget-build/shared-resources/widget-preset/buildNpmPackage.mjs` from the widget root. Pass the widget's Vite `build` function. Keep package identity, version, description and peer dependencies in the private widget package.json. The preset derives the npm scope, repository, public publish configuration and allowlist. It must leave the store release untouched.
 - Standard styles come from `src/styles/widget.css` and are available through `./styles.css`. Shadow widgets with inline styles must not publish an empty stylesheet.
-- Reuse `testNpmPackage.mjs` for dual-entry package metadata and tarball checks. Keep representative contracts, bootstrap examples and markup assertions in each widget. Run `npm run test:package` and pack `./dist/npm` before publishing. Check package consumers against the new versions before removing host declarations.
+- Reuse `testNpmPackage.mjs` for dual-entry package metadata and tarball checks. Keep representative contracts, bootstrap examples and markup assertions in each widget.
+
+For publishing checks, follow [widget-release](../widget-release/SKILL.md).
 
 ## npm packaging checks
 
-- Roll out per widget. Inventory named exports and actual mount options, generate declarations from source where possible, or maintain a small public declaration checked against the implementation. Keep private workspace aliases out of published types. Include declarations in the tarball and put `types` before `default` for each corresponding package export.
-- Verify a strict TypeScript consumer can import each entry from the packed package without ambient shims. Remove host declarations only after the installed version supplies equivalent types. Preserve existing JS imports and publish changes under a fresh version.
+- Inventory named exports and actual mount options, generate declarations from source where possible, or maintain a small public declaration checked against the implementation. Keep private workspace aliases out of published types. Include declarations in the tarball and put `types` before `default` for each corresponding package export.
+- Verify a strict TypeScript consumer can import each entry from the packed package without ambient shims.

@@ -15,7 +15,7 @@ Use [widget-react](../widget-react/SKILL.md) for React component structure, JSX,
 
 Use [widget-ssr](../widget-ssr/SKILL.md) for server rendering and preview checks.
 
-Use [widget-npm](../widget-npm/SKILL.md) for npm packaging and publishing checks.
+Use [widget-npm](../widget-npm/SKILL.md) for npm packaging. Follow [widget-release](../widget-release/SKILL.md) for publishing and deployment checks.
 
 ## Source layout
 
@@ -37,8 +37,6 @@ Use [widget-npm](../widget-npm/SKILL.md) for npm packaging and publishing checks
 - code standards: Follow the mandatory engineering standards in: AGENTS.md
 
 - widget assets: Keep widget-owned public assets under the widget's public/assets/ directory.
-  When a widget's contract references those assets, use the deployable workspace asset path and coordinate the corresponding copies into
-  workspace.sample/default/assets/<widget-id>/. Validate both contract and asset copies before reporting the widget as deployable.
 
 -APIs: Third-party API must use a dedicated service: provider requests, credentials, and provider-specific response mapping must be part of a dedicated ReactEdge Express service. The widget responsability is rendering and the API logic/security/resilience concerns must not be mixed into the widget code.
 
@@ -47,5 +45,4 @@ Use [widget-npm](../widget-npm/SKILL.md) for npm packaging and publishing checks
 - Run the widget's applicable build and test commands. Both must pass; a scaffold validation alone is not enough.
 - Run applicable lint and strict TypeScript checks.
 - Apply the platform-wide Lizard CCN limit defined in the root `AGENTS.md`.
-- If deployment occurs, apply the post-deployment MCP workspace validation rule in `AGENTS.md`.
 - Record command results and failures. Do not mark unexecuted checks as passed.
