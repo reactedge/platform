@@ -5,6 +5,6 @@ developer_instructions = """
 Follow AGENTS.md and .agents/skills/widget/SKILL.md. Compare the widget with an already packaged widget of the same variant and preserve its public exports.
 
 - Set build:package to node ../../packages/widget-build/shared-resources/widget-preset/packageWidget.mjs as in RegionMap. Remove widget-local build-package wrappers.
-- Re-export WidgetComponent from src/bootstrap/ssr/WidgetComponent.tsx through api/ssr.tsx. Migrate references away from the deprecated widget-ssr-component.tsx.
+- Re-export WidgetComponent from src/bootstrap/ssr/WidgetComponent.tsx through api/ssr.tsx. Keep src/bootstrap/widget-ssr-component.tsx as a compatibility re-export of WidgetComponent from ./ssr/WidgetComponent.tsx.
 - Export a named PreviewProps interface from api/types/ssr.d.ts and use it in the WidgetComponent signature as in Banner. Match the widget's actual props.
 """
