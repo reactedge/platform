@@ -1,0 +1,13 @@
+.design { border-block: 1px solid var(--line); padding-block: .75rem; margin-top: .5rem; }
+.design legend { padding: 0 .4rem 0 0; }
+.design select {
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    padding: .75rem;
+    background: white;
+    color: inherit;
+    font: inherit;
+    width: 100%;
+    min-width: 0;
+}
+.design small { color: #47605b; }

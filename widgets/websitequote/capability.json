@@ -1,0 +1,41 @@
+{
+  "id": "websitequote",
+  "widget": "websitequote",
+  "description": "Allow visitors to define their website requirements, customise their design, select optional features, obtain an itemised quote and proceed to payment following approval.",
+  "useCases": [
+    "Display the title and starting website price defined in the contract, including any applicable discount.",
+    "Allow visitors to describe the purpose of their website and the problem it should solve.",
+    "Allow visitors to provide an email address for project correspondence.",
+    "Allow visitors to select and customise a predefined website brief.",
+    "Allow visitors to create their own website brief from scratch.",
+    "Preserve individual drafts when switching between predefined and custom website briefs.",
+    "Allow visitors to select a predefined colour palette at no additional cost.",
+    "Allow visitors to specify custom colours for the additional price defined in the contract.",
+    "Allow visitors to select optional ReactEdge features and view their individual prices.",
+    "Allow visitors to include annual hosting at the price and specification defined in the contract.",
+    "Require visitors to provide and confirm their registered domain when hosting is selected.",
+    "Allow visitors to include source code access at the price defined in the contract.",
+    "Update the itemised quote and total price whenever visitors change their selections.",
+    "Apply the discount defined in the contract to website development and selected extras, excluding hosting.",
+    "Display the applicable terms, refund conditions and annual hosting renewal costs.",
+    "Allow visitors to review and amend their website requirements before submitting the quote.",
+    "Allow visitors to submit their completed project brief and estimated price for approval.",
+    "Display the project reference and current status returned by the quote service.",
+    "Allow visitors to download their submitted quote as a PDF.",
+    "Allow visitors to reopen their submitted quote from the same browser.",
+    "Allow visitors to refresh their project status.",
+    "Allow visitors to proceed to Stripe Checkout for the confirmed amount only when their quote has been approved.",
+    "Inform visitors when a paid project requires further attention without requesting another payment.",
+    "Inform visitors when an operation fails and allow them to retry."
+  ],
+  "signals": {
+    "consumes": [],
+    "emits": []
+  },
+  "runtime": {
+    "rendering": [
+      "client",
+      "ssr"
+    ]
+  }
+}

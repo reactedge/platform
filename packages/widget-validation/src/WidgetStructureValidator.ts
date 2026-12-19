@@ -1,3 +1,4 @@
+import {hasBrowserSpec} from "./hasBrowserSpec";
 import {
     existsSync,
     readdirSync,
@@ -170,6 +171,7 @@ export class WidgetStructureValidator {
             ...requiredFiles[variant],
             ...sharedFiles,
         ]);
+        if (!hasBrowserSpec(widgetRoot)) missing.push("tests/**/*.spec.ts");
         const unexpected = this.findUnexpectedFiles(widgetRoot, variant);
 
         const comparison = this.compareCanonicalFiles(
@@ -206,9 +208,20 @@ export class WidgetStructureValidator {
             "package.ts",
             variantFiles[variant][0].replace("api/", ""),
         ]);
-        const unexpected = readdirSync(apiRoot, { withFileTypes: true })
-            .filter(entry => !entry.isFile() || !expectedApiFiles.has(entry.name))
-            .map(entry => `api/${entry.name}`);
+        const declarations = new Set(["index.d.ts"]);
+        // Shadow widgets can also ship an optional server preview with declarations.
+        if (variant !== "runtime-shadow" || hasPreviewPair(apiRoot)) {
+            expectedApiFiles.add("ssr.tsx");
+            declarations.add("ssr.d.ts");
+        }
+        const unexpected = readdirSync(apiRoot, { withFileTypes: true }).flatMap(entry => {
+            if (entry.isDirectory() && entry.name === "types") {
+                return readdirSync(resolve(apiRoot, "types"), { withFileTypes: true })
+                    .filter(file => !file.isFile() || !declarations.has(file.name))
+                    .map(file => `api/types/${file.name}`);
+            }
+            return entry.isFile() && expectedApiFiles.has(entry.name) ? [] : [`api/${entry.name}`];
+        });
 
         const removedPaths = [
             "src/Config.ts",
@@ -291,4 +304,8 @@ export class WidgetStructureValidator {
         ].join("\n"));
         return input.toString() === previous;
     }
+}
+
+function hasPreviewPair(apiRoot: string) {
+    return existsSync(resolve(apiRoot, "ssr.tsx")) && existsSync(resolve(apiRoot, "types/ssr.d.ts"));
 }

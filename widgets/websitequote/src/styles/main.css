@@ -1,0 +1,31 @@
+.assistant {
+    --green: #176b5b;
+    --line: #cfddd7;
+    --ink: #183c36;
+    font: 1rem/1.5 system-ui, sans-serif;
+    color: var(--ink);
+    accent-color: var(--green);
+}
+.assistant * { box-sizing: border-box; }
+h2, h3, p { margin: 0; }
+h2 { font-size: clamp(1.3rem, 3vw, 1.7rem); line-height: 1.2; }
+p { color: #47605b; font-size: .94rem; }
+a, summary { color: var(--green); font-weight: 650; }
+button, .save {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: var(--green);
+    border-radius: .5rem;
+    color: white;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 650;
+    padding: .7rem 1rem;
+    text-decoration: none;
+}
+button:hover, .save:hover { background: #104c41; }
+button.quiet { color: var(--green); background: transparent; padding-inline: .5rem; }
+button.quiet:hover { background: #ecf5f2; }
+:focus-visible { outline: 3px solid #309380; outline-offset: 2px; }
