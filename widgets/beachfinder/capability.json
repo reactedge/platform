@@ -1,7 +1,20 @@
 {
   "id": "beachfinder",
   "widget": "beachfinder",
-  "description": "Search for nearby beaches by UK postcode and radius.",
+  "description": "Help visitors discover nearby beaches using a UK postcode and search radius, compare distances and locate beaches on OpenStreetMap.",
+  "useCases": [
+    "Display the search title and optional introduction defined in the contract.",
+    "Allow visitors to search for beaches near a UK postcode.",
+    "Allow visitors to specify a search radius between 1 and 100 miles.",
+    "Prevent searches when the postcode is empty or the search radius is outside the permitted range.",
+    "Indicate when a search for nearby beaches is in progress.",
+    "Display the number of beaches found within the requested distance of the supplied postcode.",
+    "Display each beach's name and distance in miles from the searched postcode.",
+    "Allow visitors to open the geographical location of each beach on OpenStreetMap in a new browser tab.",
+    "Inform visitors when no beaches are found within the selected search radius.",
+    "Inform visitors when their postcode cannot be located and allow them to correct it.",
+    "Inform visitors when the beach search service is unavailable and allow them to retry."
+  ],
   "signals": {
     "consumes": [],
     "emits": []
