@@ -1,0 +1,15 @@
+{
+  "id": "websitequote",
+  "widget": "websitequote",
+  "description": "Build an itemised website estimate from a project brief and ReactEdge features.",
+  "signals": {
+    "consumes": [],
+    "emits": []
+  },
+  "runtime": {
+    "rendering": [
+      "client",
+      "ssr"
+    ]
+  }
+}

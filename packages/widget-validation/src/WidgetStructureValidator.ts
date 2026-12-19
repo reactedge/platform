@@ -206,9 +206,19 @@ export class WidgetStructureValidator {
             "package.ts",
             variantFiles[variant][0].replace("api/", ""),
         ]);
-        const unexpected = readdirSync(apiRoot, { withFileTypes: true })
-            .filter(entry => !entry.isFile() || !expectedApiFiles.has(entry.name))
-            .map(entry => `api/${entry.name}`);
+        const declarations = new Set(["index.d.ts"]);
+        if (variant !== "runtime-shadow") {
+            expectedApiFiles.add("ssr.tsx");
+            declarations.add("ssr.d.ts");
+        }
+        const unexpected = readdirSync(apiRoot, { withFileTypes: true }).flatMap(entry => {
+            if (entry.isDirectory() && entry.name === "types") {
+                return readdirSync(resolve(apiRoot, "types"), { withFileTypes: true })
+                    .filter(file => !file.isFile() || !declarations.has(file.name))
+                    .map(file => `api/types/${file.name}`);
+            }
+            return entry.isFile() && expectedApiFiles.has(entry.name) ? [] : [`api/${entry.name}`];
+        });
 
         const removedPaths = [
             "src/Config.ts",

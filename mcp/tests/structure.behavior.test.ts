@@ -254,3 +254,17 @@ test("validate_structure currently rejects a widget when its API entrypoint no l
         );
     });
 });
+
+test("validate_structure accepts package preview entries and checks declaration filenames", async () => {
+    await withTemporaryReactEdgeRoot(async root => {
+        const widget = "fixture-standard-package";
+        const widgetRoot = await createWidgetFixture(root, "standard", widget);
+        await mkdir(resolve(widgetRoot, "api/types"));
+        for (const file of ["ssr.tsx", "types/index.d.ts", "types/ssr.d.ts"]) {
+            await writeFile(resolve(widgetRoot, "api", file), "export {};\n");
+        }
+        assert.equal((await validate(widget)).valid, true);
+        await writeFile(resolve(widgetRoot, "api/types/index.ts"), "export {};\n");
+        assert.deepEqual((await validate(widget)).unexpected, ["api/types/index.ts"]);
+    });
+});

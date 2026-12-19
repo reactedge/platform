@@ -1,0 +1,10 @@
+.invitation {
+    display: grid;
+    gap: .75rem;
+    justify-items: start;
+    background: linear-gradient(110deg, #f3f8f6, #e0efe9);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    padding: clamp(1.25rem, 4vw, 2rem);
+}
+.invitation button { margin-top: .5rem; }
