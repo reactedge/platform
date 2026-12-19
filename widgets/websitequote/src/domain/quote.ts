@@ -1,3 +1,4 @@
+import {integrationTemplate} from "./design";
 import {featureLabels, type WidgetConfig} from "../bootstrap/config/ConfigSchema";
 
 export const palettes = {
@@ -15,6 +16,7 @@ export type Brief = {
     purpose: string;
     problem: string;
     designPrompt: string;
+    integrationPrompt?: string;
     palette: keyof typeof palettes | "Other";
     colours: string;
     extras: typeof features;
@@ -26,6 +28,12 @@ export const initial: Brief = {
     designPrompt: "",
     email: "", domain: "", confirmed: false, purpose: "", problem: "", palette: "Woodland", colours: "", extras: [], hosting: false, code: false,
 };
+
+export function widgetPrompt(brief: Brief) {
+    if (!brief.extras.length) return "Keep the site static. No ReactEdge widgets selected.";
+    const selected = brief.extras.map(id => featureLabels[id]).join(", ");
+    return `Selected widgets: ${selected}.\n\n${brief.integrationPrompt?.trim() || integrationTemplate}`;
+}
 
 type Rates = WidgetConfig["settings"];
 export const money = (pence: number) => "£" + (pence / 100).toFixed(pence % 100 ? 2 : 0);

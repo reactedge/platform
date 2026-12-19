@@ -71,13 +71,24 @@ test("builder escapes generated copy and stages selected ReactEdge widgets for h
     await build(store, project.id, async input => {
         assert.equal(JSON.stringify(input).includes(brief.email), false);
         assert.equal(input.brief.designPrompt, brief.designPrompt);
-        return {style: "editorial", headline: "<script>", introduction: "Welcome", action: "Contact us"};
+        assert.match(input.brief.integrationPrompt, /Unique selling points/);
+        assert.match(input.brief.integrationPrompt, /ReactEdge contract/);
+        return {
+            style: "editorial", headline: "<script>", introduction: "Welcome", action: "Contact us",
+            sections: [
+                {heading: "Our story", body: "A local business", widgetAfter: "usp"},
+                {heading: "Services", body: "Gardening", widgetAfter: "usp"},
+                {heading: "Visit", body: "By appointment", widgetAfter: "regionmap"},
+            ],
+        };
     });
     const read = (file: string) => readFileSync(join(store.folder, project.id, file), "utf8");
     assert.equal(store.read(project.id).status, "ready");
     assert.match(read("index.html"), /font-family:Georgia,serif/);
     assert.match(read("index.html"), /&lt;script&gt;/);
-    assert.match(read("index.html"), /<usp-widget data-load="eager">/);
+    assert.match(read("index.html"), /Our story.*<usp-widget data-load="eager">.*Services/s);
+    assert.equal(read("index.html").match(/<usp-widget/g)?.length, 1);
+    assert.doesNotMatch(read("index.html"), /regionmap-widget/);
     assert.deepEqual(Object.keys(JSON.parse(read("registry.json"))), ["usp"]);
     assert.ok(JSON.parse(read("contracts/usp/default.json")));
     store.db.close();
@@ -124,5 +135,5 @@ test("design prompts are trimmed and bounded", async () => {
     const saved = await validate({...brief, designPrompt: "  Fine lines and big headlines  "});
     assert.equal(saved.designPrompt, "Fine lines and big headlines");
     await assert.rejects(validate({...brief, designPrompt: "    "}));
-    await assert.rejects(validate({...brief, designPrompt: "x".repeat(1001)}));
+    await assert.rejects(validate({...brief, designPrompt: "x".repeat(3001)}));
 });

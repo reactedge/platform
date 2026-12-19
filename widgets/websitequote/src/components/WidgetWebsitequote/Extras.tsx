@@ -1,3 +1,4 @@
+import {Integration} from "./Extras/Integration";
 import {Domain} from "./Extras/Domain";
 import {featureLabels, type WidgetConfig} from "../../bootstrap/config/ConfigSchema";
 import {features, money, offered} from "../../domain/quote";
@@ -20,6 +21,7 @@ export function Extras({brief, update, config}: QuestionProps & {config: WidgetC
                     <strong>+{money(offered(settings.features[id], settings))}</strong>
                 </label>
             ))}
+            <Integration brief={brief} update={update} />
             <label className="option">
                 <input type="checkbox" checked={brief.hosting} onChange={e => update({hosting: e.target.checked})} />
                 Include hosting
