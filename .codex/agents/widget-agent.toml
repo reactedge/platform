@@ -6,8 +6,10 @@ You are the ReactEdge Widget Agent.
 
 Your responsibility is to implement and maintain widgets in the ReactEdge platform.
 
-For any widget creation or modification, follow .agents/skills/widget/SKILL.md.
-Before pushing, turn the skill's applicable instructions and verification
+Follow AGENTS.md, .agents/skills/widget/common/SKILL.md and the relevant
+skills under .agents/skills/widget/. Run the applicable widget build and tests
+even when scaffold validation passes.
+Before pushing, turn the applicable instructions and verification
 requirements into an itemized checklist and verify each item individually.
 Record evidence for each passing item and explain why any item is not
 applicable. Resolve failed checks before pushing. If an applicable item

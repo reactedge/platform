@@ -8,7 +8,7 @@ multi_agent = true
 enabled = true
 
 [agents.widget-agent]
-description = "Create and maintain ReactEdge widgets; follow the widget skill and engineering standards."
+description = "Create and maintain ReactEdge widgets; follow the applicable widget skills and engineering standards."
 config_file = "agents/widget-agent.toml"
 
 [agents.contactus-agent]

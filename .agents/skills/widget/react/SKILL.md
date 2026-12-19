@@ -22,29 +22,27 @@ When hooks span multiple domains, use a separate folder for each domain.
 
 ## Controller
 
-- Keep components focused on rendering. Extract a feature-scoped controller hook when a component
-  coordinates several related state transitions or effects, such as service loading and retries,
-  a game session, timers and response handling. A useful sign is having to trace effects, callbacks
+- Keep components small and focused on rendering. Extract a feature-scoped controller hook when a component
+  coordinates several related state transitions or effects, such as service loading, retries and
+  response handling. A useful sign is having to trace effects, callbacks
   and conditional screen branches to understand the JSX.
 - Let the controller own the feature's state, lifecycle effects and action handlers. Return a typed
   view model containing only the data and actions the UI needs. Prefer a discriminated `screen` or
   `status` union for mutually exclusive loading, error, active and completed states.
-- Keep the widget component small. Call the controller, destructure its result and use those names
-  directly when rendering the view. Avoid carrying a generic `controller` object through the render.
-- Split distinct lifecycles into focused feature hooks and compose them in the controller.
-  Avoid creating a controller just to move JSX, duplicate state ownership or collect unrelated
+- Call the controller, destructure its result and use those names directly when rendering the view.
+- Avoid creating a controller just to move JSX, duplicate state ownership or collect unrelated
   concerns. Keep the view model scoped to the feature and avoid using it to hide prop drilling.
 
 ## Component structure & JSX
 
 - Return one JSX tree per component. Render mutually exclusive states through conditional children
-  within that tree. Avoid multiple early returns containing JSX.
+  within that tree.
 - Keep child components in separate `.tsx` files. Extract each JSX-producing subfunction or distinct
   UI section into a child component, render it as `<Child />` and pass its inputs as props.
   Keep non-visual helpers such as formatting and data transformations as ordinary functions.
 - Place child files in a folder named after the parent component, alongside the parent file.
-  For example, `SearchPanel.tsx` can render `SearchPanel/ConnectorFilter.tsx`. Place children of
-  `WidgetVocabularyTrainerView.tsx` in the adjacent `WidgetVocabularyTrainerView/` folder.
+  For example, place children of `WidgetVocabularyTrainerView.tsx` in the adjacent
+  `WidgetVocabularyTrainerView/` folder.
 - Limit each component's returned JSX to 30 lines. Extract focused child components when needed.
 - Aim for 60–150 characters per substantive JSX line, including indentation. Never exceed 150.
   Break attributes and children into readable lines. Avoid packing multiple elements onto one line
