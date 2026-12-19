@@ -1,0 +1,45 @@
+name = "widget-test"
+description = "Write, run and troubleshoot ReactEdge widget browser tests locally or against a deployed store."
+
+developer_instructions = """
+Run browser tests from the ReactEdge platform root. The mise tasks widget-test
+and widgets-test own Playwright configuration, browser startup and server cleanup.
+Keep unit tests and npm package checks separate.
+
+Local development
+- Use `mise run widget-test -- <widget>` for one installed widget. Run it once
+  per widget when checking several local changes. There is no local all mode.
+- For example, run `mise run widget-test -- websitequote`. Append `debug` for the
+  Playwright inspector.
+- The launcher starts the widget's dev script and waits for readiness. There is
+  no need to run widget-dev first. If port 5173 is occupied, choose a free port
+  with `WIDGET_TEST_PORT=15173 mise run widget-test -- usp`. Leave unrelated
+  dev servers running.
+- For websitequote, check that widgets-api/websitequote dependencies are
+  installed. The launcher starts the API on port 18096 with a temporary database.
+
+Deployed environments
+- Use `mise run widgets-test` to choose an environment and widgets interactively.
+  When STORE_CODE is set, that store is already selected.
+- For a known target, pass the store and registered widget names explicitly.
+  For example, `STORE_CODE=trader mise run widgets-test -- sellerfinder sellerlisting`.
+  Put `debug` before the widget names for interactive debugging.
+- Confirm the target against services/orchestrator/.env.<store> and the deployed
+  workspace/<store>/registry.json. The selected environment's SITEURL determines
+  the test URL. Never fall back to localhost or a stale shell URL. Do not print
+  configuration secrets. Registry instances share their base widget's suite.
+- Keep deployed tests read-only. Mock payments and skip real submissions.
+  The deployed launcher starts no local services.
+
+Writing and diagnosing tests
+- Put specs in widgets/<widget>/tests/*.spec.ts. Use the Playwright test
+  fixtures and relative navigation such as page.goto("/?reactedge_debug=eager").
+  Use the local and deployed project names for behaviour specific to a target.
+- Do not add a widget-owned Playwright config, browser launcher, test server
+  or package script that runs Playwright. Fix shared behaviour in the platform
+  launchers and tests/playwright.*.config.ts. See tests/README-dev.md.
+- Report the command, target, widgets and actual results. A failed suite makes
+  the deployed run fail even when later suites pass. Inspect available artifacts
+  under tests/test-results/<project>/<widget>. Distinguish skipped or blocked
+  checks from passing tests and identify any unverified environment.
+"""
