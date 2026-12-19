@@ -7,39 +7,21 @@ Applies to every newly created or modified widget in `reactedge/platform`
 
 This document contains widget-specific standards.
 
-## Scaffold and contracts
+Use [widget-scaffold](../widget-scaffold/SKILL.md) for new widget generation and for structure checks on new or modified widgets.
+
+## Behavioural contracts
 
 - Write the `description` in `capability.json` as a short summary of what the widget lets visitors or integrators do. It should remain accurate across themes, layouts and sample data. Name an integration only when it defines the feature, as in Google Reviews.
 
 - Define the widget's behavioural contract in `capability.json` before implementing changes. Describe what the integrator can rely on across themes. Rendering choices and implementation details belong outside the functional acceptance criteria. List each use case as a unique, self-contained line in `useCases`. Pair it with one identically titled Playwright test under `tests/` that checks the promised outcome. Follow the widget-test skill for platform verification.
 
-- **Widgets:** Use `packages/widget-template/` as the canonical widget template
-- **Widget CSS:** Give each distinct structural UI element its own intent-named CSS file and import it through the widget's style entry point. Shadow widgets use `src/styles/entry.ts`; other widgets use `src/styles/widget.css`.
-- Create widgets through the ReactEdge MCP widget creation operation.
-- Each widget must contain `public/default.json` and `public/reactedge-runtime.json`.
-- Both files must parse as valid JSON and conform to the applicable widget/runtime contract schemas. Confirm consistency with the widget implementation
-- Validate the widget structure using the MCP widget validator.
-
 ## Source layout
 
-- API entry points: `api/package.ts` is the package export entry point. Each widget must also
-  keep exactly one variant entry point: `api/widget.tsx`, `api/runtime-widget.tsx`, or `api/runtime-shadow-widget.tsx`, according to
-  its template. Preserve the existing variant filename and public API.
+- **Widget CSS:** Give each distinct structural UI element its own intent-named CSS file and import it through the widget's style entry point. Shadow widgets use `src/styles/entry.ts`; other widgets use `src/styles/widget.css`.
 - Hook placement: Put feature hooks (controllers and domain, infrastructure, or UI behavior) under
   `src/hooks/`, organized by responsibility or feature. Do not place hook files under
   `src/components/` or a component's child-component folder. Hooks that expose state owned by a
   provider may stay beside that provider under `src/state/`.
-- Empty directories: Remove empty directories left behind by scaffolding or refactors (for example,
-  an unused `src/services/magento/`) instead of keeping placeholder folders.
-
-### Bootstrap folder responsability:
-- Config validation: `src/bootstrap/config/` owns widget configuration and schema files.
-- SSR: `src/bootstrap/ssr/render.tsx` must export `renderHtml` with positional parameters in the order `(config, runtime, bootstrap)`. Omit unused trailing parameters; preserve the order of those retained and avoid unnecessary placeholders. Keep SSR implementations under `src/bootstrap/ssr/`. Runtime-shadow widgets may omit SSR.
-- Widget View:
-- `src/bootstrap/view/` owns `Widget.tsx` and `WidgetView.tsx` when those files
-  exist. `Widget.tsx` exposes the widget's React mounting/component API for NPM packages;
-  `WidgetView.tsx` renders the widget's widget static view.
-- Other startup and host integration code belongs under `src/bootstrap/`.
 
 ### React component structure:
 - Single JSX tree: Each React component should return one JSX tree. Render mutually exclusive states

@@ -1,6 +1,6 @@
 ---
 name: runtime-shadow-widget
-description: Scaffold a runtime-shadow widget using ReactEdge MCP and replace its default GraphQL integration with the runtime-contract API dependency.
+description: Adapt a ReactEdge runtime-shadow widget to use the API dependency specified by its runtime contract in place of the default GraphQL integration.
 ---
 
 # Runtime-shadow widget
@@ -12,14 +12,13 @@ Follow the mandatory root `AGENTS.md`. This skill describes the task procedure, 
 ## Procedure
 
 1. Collect the widget name, API endpoint or contract, expected response shape, and rendering requirements.
-2. Inspect `packages/widget-template` and discover the actual ReactEdge MCP `create widget` operation/schema. Scaffold with type `runtime-shadow`; let MCP own generation.
-3. Run the MCP `validate widget` operation on the scaffold; resolve structural failures before adapting it.
-4. Inspect the runtime contract and identify its API dependency, request context, authentication, typing, and error behavior. Do not invent interfaces.
-5. Shadow widget can reuse the patterns from the Google Review widget to understand its system state provider access, updates, and cleanup and use it as a reference.
+2. For a new widget, follow [widget-scaffold](../widget-scaffold/SKILL.md) with the `runtime-shadow` variant.
+3. Inspect the runtime contract and identify its API dependency, request context, authentication, typing, and error behavior. Do not invent interfaces.
+4. Shadow widget can reuse the patterns from the Google Review widget to understand its system state provider access, updates, and cleanup and use it as a reference.
  If the reference cannot be located, report this rather than guessing.
-6. The shadow widget template comes with GraphQL running and observability.
-7. Implement typed API data flow and loading, empty, success, and error behavior. Handle stale requests and cleanup; reuse the system state provider pattern.
-8. Run MCP widget validation again, then satisfy the widget standards and global engineering gates. 
+5. The shadow widget template comes with GraphQL running and observability.
+6. Implement typed API data flow and loading, empty, success, and error behavior. Handle stale requests and cleanup; reuse the system state provider pattern.
+7. Run the structure checks in `widget-scaffold`, then satisfy the widget standards and global engineering gates.
 
 ## Completion report
 
