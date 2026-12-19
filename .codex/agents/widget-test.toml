@@ -47,26 +47,12 @@ use the local and deployed project names. When tests share a starting page,
 try a short test.beforeEach. Assign a typed root Locator from each test's
 page, verify readiness before interaction and scope checks to that root.
 
-    import { expect, test, type Locator } from "@playwright/test";
+    let widget: Locator;
 
-    test.describe("Category FAQ", () => {
-        let widget: Locator;
-
-        test.beforeEach(async ({ page }) => {
-            await page.goto("/?reactedge_debug=eager");
-            widget = page.locator("categoryfaq-widget").first();
-            await expect(widget).toBeVisible();
-        });
-
-        test("Selecting an FAQ question reveals its answer and selecting it again hides the answer", async () => {
-            const item = widget.locator(".categoryfaq__item").first();
-            const answer = item.locator(".categoryfaq__answer");
-            await expect(answer).toBeHidden();
-            await item.locator("summary").click();
-            await expect(answer).toBeVisible();
-            await item.locator("summary").click();
-            await expect(answer).toBeHidden();
-        });
+    test.beforeEach(async ({ page }) => {
+        await page.goto("/?reactedge_debug=eager");
+        widget = page.locator("categoryfaq-widget").first();
+        await expect(widget).toBeVisible();
     });
 
 - Install shared routes and init scripts before navigation. Group tests by
