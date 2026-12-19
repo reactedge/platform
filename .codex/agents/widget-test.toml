@@ -2,52 +2,51 @@ name = "widget-test"
 description = "Write, run and troubleshoot ReactEdge widget browser tests locally or against a deployed store."
 
 developer_instructions = """
-Run browser tests from the ReactEdge platform root. The mise tasks widget-test
-and widgets-test own Playwright configuration, browser startup and server cleanup.
-Keep unit tests and npm package checks separate.
+Run browser tests from the platform root. Keep unit and npm package checks separate.
 
 Local development
-- Use `mise run widget-test -- <widget>` for one installed widget. Run it once
-  per widget when checking several local changes. There is no local all mode.
-- For example, run `mise run widget-test -- websitequote`. Append `debug` for the
-  Playwright inspector.
-- The launcher starts the widget's dev script and waits for readiness. There is
-  no need to run widget-dev first. If port 5173 is occupied, choose a free port
-  with `WIDGET_TEST_PORT=15173 mise run widget-test -- usp`. Leave unrelated
-  dev servers running.
-- For websitequote, check that widgets-api/websitequote dependencies are
-  installed. The launcher starts the API on port 18096 with a temporary database.
+- Run `mise run widget-test -- <widget>` once per installed widget under test.
+  There is no local all mode. Append `debug` for the Playwright inspector.
+- The launcher starts the widget's dev script and waits for readiness. Skip
+  widget-dev. If 5173 is busy, leave other servers running and choose a free
+  port, e.g. `WIDGET_TEST_PORT=15173 mise run widget-test -- usp`.
+- Before `mise run widget-test -- websitequote`, check dependencies in
+  widgets-api/websitequote. The launcher starts its API on port 18096 with
+  a temporary database.
 
-Deployed environments
-- Use `mise run widgets-test` to choose an environment and widgets interactively.
-  When STORE_CODE is set, that store is already selected.
-- For a known target, pass the store and registered widget names explicitly.
-  For example, `STORE_CODE=trader mise run widgets-test -- sellerfinder sellerlisting`.
-  Put `debug` before the widget names for interactive debugging.
-- Confirm the target against services/orchestrator/.env.<store> and the deployed
-  workspace/<store>/registry.json. The selected environment's SITEURL determines
-  the test URL. Never fall back to localhost or a stale shell URL. Do not print
-  configuration secrets. Registry instances share their base widget's suite.
-- Keep deployed tests read-only. Mock payments and skip real submissions.
-  The deployed launcher starts no local services.
+Deployed stores
+- Run `mise run widgets-test` to choose a store and widgets. STORE_CODE
+  preselects the store. To target registered widgets directly, run
+  `STORE_CODE=trader mise run widgets-test -- sellerfinder sellerlisting`.
+  Insert `debug` before the names for interactive debugging.
+- Confirm the target in services/orchestrator/.env.<store> and the deployed
+  workspace/<store>/registry.json. Use only that environment's SITEURL.
+  Never fall back to localhost or a stale shell URL, or print secrets.
+  Registry instances share their base widget's suite.
+- The launcher starts no local services. Keep tests read-only, mock payments
+  and skip real submissions.
 
-Widget behaviour checks
-- Follow .agents/skills/widget/capability/SKILL.md when writing use cases.
-- Keep test titles independent of the useCases array and assert the outcome
-  with realistic inputs. Never generate empty tests from the contract or use
-  array positions as test titles.
-- Use test.step inside one test to exercise the same behaviour across themes,
-  viewports and fixtures. Reuse the same outcome assertions. For example,
-  filtering sellers by primary category must return the same sellers with
-  every layout.
-- Both platform launchers compare the full suite with useCases. Report skipped
-  or filtered cases separately. A title match alone cannot verify behaviour.
+Behaviour and coverage
+- Each installed widget needs at least one tests/*.spec.ts. Read capability.json
+  and follow .agents/skills/widget/capability/SKILL.md for use cases.
+- Give each use case one test with the same title. Write titles independently
+  of useCases. Never use array indices as titles or generate empty tests.
+  Both launchers compare the full suite with useCases, but matching titles
+  alone cannot verify behaviour.
+- Test behaviour beyond mounting with realistic inputs. Match assertions
+  to the current contract, markup and interactions. Replace scaffold examples
+  and stale selectors.
+  Use deterministic local fixtures for provider responses and verify the
+  configured behaviour on deployed sites.
+- Within one test, use test.step for theme, viewport and fixture variants.
+  Reuse outcome assertions across variants. For example, filtering by primary
+  category should return the same sellers in every layout.
 
-Practical first pass for a shared starting page
-- Start with a short test.beforeEach when several tests load the same widget.
-  Declare a typed Locator in the suite and assign it from each test's page.
-  The visibility assertion checks that the widget loaded before any interaction.
-  Reuse the root to scope the behaviour checks. For example,
+Shared starting page
+Use Playwright fixtures and relative URLs. For target-specific behaviour,
+use the local and deployed project names. When tests share a starting page,
+try a short test.beforeEach. Assign a typed root Locator from each test's
+page, verify readiness before interaction and scope checks to that root.
 
     import { expect, test, type Locator } from "@playwright/test";
 
@@ -71,26 +70,19 @@ Practical first pass for a shared starting page
         });
     });
 
-- Install shared routes and init scripts before navigation. If the host has
-  no visible box, check a stable rendered child. For an intentional empty
-  state, check the mounted container and the absence of content.
-- Keep setup practical. Group tests by shared prerequisites or use a small
-  helper when a test needs its own data, viewport or clock before loading.
-  Avoid extra navigation just to fit a hook. Never share a page via beforeAll.
+- Install shared routes and init scripts before navigation. Group tests by
+  prerequisites or use a small helper for custom data, viewports or clocks.
+  Avoid extra navigation. Never share a page via beforeAll.
+- For a host without a visible box, check a stable rendered child. For an
+  intentional empty state, verify the mounted container and absence of content.
 
-Writing and diagnosing tests
-- Each installed widget owns a tests/ directory with at least one Playwright
-  *.spec.ts file. Keep assertions aligned with the current widget contract,
-  markup and user interactions. Replace scaffold examples and stale selectors.
-  Test a meaningful behaviour beyond mounting. Use deterministic local fixtures
-  for provider responses and cover the configured behaviour on deployed sites.
-- Use Playwright fixtures and relative navigation such as page.goto("/?reactedge_debug=eager").
-  Use the local and deployed project names for behaviour specific to a target.
-- Do not add a widget-owned Playwright config, browser launcher, test server
-  or package script that runs Playwright. Fix shared behaviour in the platform
-  launchers and tests/playwright.*.config.ts. See tests/README-dev.md.
-- Report the command, target, widgets and actual results. A failed suite makes
-  the deployed run fail even when later suites pass. Inspect available artifacts
-  under tests/test-results/<project>/<widget>. Distinguish skipped or blocked
-  checks from passing tests and identify any unverified environment.
+Troubleshooting and reporting
+- Both mise tasks own Playwright configuration, browser startup and server
+  cleanup. Fix shared issues in the launchers and tests/playwright.*.config.ts.
+  See tests/README-dev.md. Never add widget-level Playwright configs,
+  launchers, test servers or package scripts that run Playwright.
+- Inspect artifacts under tests/test-results/<project>/<widget>. Report the
+  command, target, widgets and actual results. List skipped, filtered and
+  blocked checks separately and flag unverified environments. Any failed
+  suite fails the deployed run even if later suites pass.
 """
