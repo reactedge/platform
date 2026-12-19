@@ -9,6 +9,7 @@ export interface Capability {
     id: string;
     widget: string;
     description: string;
+    useCases: string[];
     contractFile: string;
 
     signals: {

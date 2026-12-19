@@ -2,6 +2,15 @@
   "id": "websitequote",
   "widget": "websitequote",
   "description": "Build an itemised website estimate from a project brief and ReactEdge features.",
+  "useCases": [
+    "Switching between a template and a custom website brief preserves both drafts",
+    "A custom website palette adds a charge and choosing a preset removes it",
+    "The website quote discounts widgets and source access while charging full annual hosting",
+    "Website hosting requires confirmation of the current domain before review",
+    "At 375px visitors can edit a website brief, review pricing and download a pending quote as a PDF",
+    "At 1200px visitors can edit a website brief, review pricing and download a pending quote as a PDF",
+    "An approved website quote opens checkout for the saved amount"
+  ],
   "signals": {
     "consumes": [],
     "emits": []

@@ -8,6 +8,33 @@ such as `page.goto("/?reactedge_debug=eager")`. The platform owns the Playwright
 configuration, browser and server lifecycle. Widget packages can keep unit and
 package tests.
 
+## Widget behaviour contract
+
+Write the expected behaviour first in the widget's `capability.json`. Each
+`useCases` entry is a unique, self-contained line describing an observable
+outcome. For example, the following entry belongs in the FAQ contract.
+
+```json
+{
+  "useCases": [
+    "Selecting an FAQ question reveals its answer and selecting it again hides the answer"
+  ]
+}
+```
+
+Use the exact sentence as the title of one Playwright test under `tests/`.
+Assert both changes in visibility. Keep test titles independent of the array
+so deleting or reordering entries cannot silently change what a test covers.
+Include context such as a viewport or theme in each generated title.
+Shared setup and helper functions do not need entries.
+
+Both platform launchers compare the discovered titles across all `*.spec.ts`
+files with the contract. Missing, extra, duplicate or invalid entries fail
+the run. Order and describe group names are irrelevant. A deployed test
+skipped for safety still has a title but leaves its behaviour unverified
+on that site. A local diagnostic run restricted by `WIDGET_TEST_SPEC`
+does not verify the full contract. Run the full local suite before committing.
+
 ## One local widget
 
 ```bash

@@ -1,3 +1,4 @@
+import {compareUseCases} from "../../tests/capability-reporter.ts";
 import {hasBrowserSpec} from "../../packages/widget-validation/src/hasBrowserSpec.ts";
 import assert from "node:assert/strict";
 import {spawn, spawnSync} from "node:child_process";
@@ -22,7 +23,7 @@ function fixture(t: TestContext) {
     const root = mkdtempSync(join(tmpdir(), "reactedge-tests-"));
     t.after(() => rmSync(root, {recursive: true, force: true}));
     for (const path of ["node_modules", "packages"]) symlinkSync(join(platform, path), join(root, path));
-    for (const path of ["tsconfig.json", "launcher/scripts/widgets-test.sh", "tests/playwright.stage.config.ts",
+    for (const path of ["tsconfig.json", "tests/capability-reporter.ts", "launcher/scripts/widgets-test.sh", "tests/playwright.stage.config.ts",
         "services/orchestrator/package.json", "services/orchestrator/tsconfig.json", "services/orchestrator/test.ts",
         "services/orchestrator/test", "services/orchestrator/build", "services/orchestrator/deployment"]) {
         cpSync(join(platform, path), join(root, path), {recursive: true});
@@ -59,6 +60,7 @@ test("deployed tests use the store URL, run both suites and propagate failures",
     for (const widget of ["first", "second"]) {
         const dir = join(root, "widgets", widget, "tests");
         mkdirSync(dir, {recursive: true});
+        writeFileSync(join(dir, "../capability.json"), JSON.stringify({useCases: [`check ${widget}`]}));
         writeFileSync(join(dir, "page.spec.ts"), `
             import {test, expect} from "@playwright/test";
             test("check ${widget}", async ({page}) => {
@@ -72,6 +74,14 @@ test("deployed tests use the store URL, run both suites and propagate failures",
     assert.equal(success.status, 0, success.log);
     assert.match(success.log, /check first/);
     assert.match(success.log, /check second/);
+    writeFileSync(join(root, "widgets/first/capability.json"), JSON.stringify({useCases: ["missing behaviour"]}));
+    const drift = await run(root);
+    assert.notEqual(drift.status, 0);
+    assert.match(drift.log, /Missing test: missing behaviour/);
+    assert.match(drift.log, /Undeclared test: check first/);
+    assert.match(drift.log, /Widget tests failed: first/);
+    assert.match(drift.log, /check second/);
+    writeFileSync(join(root, "widgets/first/capability.json"), JSON.stringify({useCases: ["check first"]}));
     writeFileSync(join(root, "widgets/first/tests/page.spec.ts"), 'throw new Error("fixture failure");');
     const failure = await run(root);
     assert.notEqual(failure.status, 0);
@@ -94,4 +104,13 @@ test("each installed widget owns browser specs and leaves orchestration to the p
         assert.doesNotMatch(JSON.stringify(scripts ?? {}), /\bplaywright\s+test\b/, widget);
         assert.equal(readdirSync(directory).some(file => /^playwright.*\.config\./.test(file)), false, widget);
     }
+});
+
+test("capabilities require a unique single-line use case for each independent test title", () => {
+    assert.deepEqual(compareUseCases(["A", "B"], ["B", "A"]), []);
+    for (const invalid of [null, [], "A", [1], [" "], [" A"], ["A\nB"], ["A", "A"]]) {
+        assert.ok(compareUseCases(invalid, ["A"]).length);
+    }
+    assert.deepEqual(compareUseCases(["A"], ["A", "A"]), ["Duplicate test title: A"]);
+    assert.deepEqual(compareUseCases(["A"], ["a"]), ["Missing test: A", "Undeclared test: a"]);
 });

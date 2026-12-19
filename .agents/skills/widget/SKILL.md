@@ -9,6 +9,8 @@ This document contains widget-specific standards.
 
 ## Scaffold and contracts
 
+- Define the widget's behavioural contract in `capability.json` before implementing changes. List each use case as a unique, self-contained line in `useCases`. Pair it with one identically titled Playwright test under `tests/` that checks the promised outcome. Follow the widget-test skill for platform verification.
+
 - **Widgets:** Use `packages/widget-template/` as the canonical widget template
 - **Widget CSS:** Give each distinct structural UI element its own intent-named CSS file and import it through the widget's style entry point. Shadow widgets use `src/styles/entry.ts`; other widgets use `src/styles/widget.css`.
 - Create widgets through the ReactEdge MCP widget creation operation.

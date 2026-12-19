@@ -1,9 +1,92 @@
-import {expect, test} from "@playwright/test";
+import {expect, test, type Locator} from "@playwright/test";
 import contract from "../public/default.json" with {type: "json"};
 import {readFile} from "node:fs/promises";
 
+test.describe("Website quote options", () => {
+    let dialog: Locator;
+
+    test.beforeEach(async ({page}) => {
+        await page.goto("/?reactedge_debug=eager");
+        const widget = page.locator("websitequote-widget").first();
+        await expect(widget).toBeVisible();
+        await widget.getByRole("button", {name: "Get my website quote"}).click();
+        dialog = widget.getByRole("dialog");
+        await expect(dialog).toBeVisible();
+        await dialog.getByLabel("What is the purpose").fill("Garden design");
+        await dialog.getByLabel("Email for project").fill("client@example.com");
+        await dialog.getByLabel("What problem").fill("Show previous projects");
+        await dialog.getByLabel("Choose a starting point").selectOption("florist");
+    });
+
+    test("Switching between a template and a custom website brief preserves both drafts", async () => {
+        const choice = dialog.getByLabel("Choose a starting point");
+        const brief = dialog.getByLabel("Edit your website brief");
+        await expect(brief).toHaveValue(/Home, Privacy and Contact/);
+        await brief.fill("An edited florist design");
+        await choice.selectOption("custom");
+        await expect(brief).toHaveValue("");
+        await brief.fill("My own design");
+        await choice.selectOption("florist");
+        await expect(brief).toHaveValue("An edited florist design");
+        await choice.selectOption("custom");
+        await expect(brief).toHaveValue("My own design");
+    });
+
+    test("A custom website palette adds a charge and choosing a preset removes it", async () => {
+        await dialog.getByRole("button", {name: "Continue"}).click();
+        const total = dialog.locator(".total strong");
+        await expect(total).toHaveText("£30");
+        await dialog.getByLabel("Other").check();
+        await expect(total).toHaveText("£35");
+        await expect(dialog.getByRole("link", {name: /Coolors/})).toHaveAttribute("href", "https://coolors.co/generate");
+        await dialog.getByLabel("Coast").check();
+        await expect(dialog.getByLabel("Paste the palette")).toHaveCount(0);
+        await expect(total).toHaveText("£30");
+    });
+
+    async function showExtras() {
+        const next = dialog.getByRole("button", {name: "Continue"});
+        await next.click();
+        await next.click();
+    }
+
+    test("The website quote discounts widgets and source access while charging full annual hosting", async () => {
+        await showExtras();
+        const total = dialog.locator(".total strong");
+        await dialog.getByLabel("Region map").check();
+        await expect(total).toHaveText("£45");
+        await dialog.getByLabel("Access the source").check();
+        await expect(total).toHaveText("£55");
+        await dialog.getByLabel("Include hosting").check();
+        await expect(total).toHaveText("£91");
+        await expect(dialog.getByText("Hosting renews at £36 per year.")).toBeVisible();
+        await dialog.getByLabel("Region map").uncheck();
+        await expect(total).toHaveText("£76");
+    });
+
+    test("Website hosting requires confirmation of the current domain before review", async () => {
+        await showExtras();
+        await dialog.getByLabel("Include hosting").check();
+        const review = dialog.getByRole("button", {name: "Review quote"});
+        const domain = dialog.getByLabel("Domain without");
+        const confirm = dialog.getByRole("checkbox", {name: /I confirm/});
+        await domain.fill("invalid");
+        await review.click();
+        await expect(domain).toBeFocused();
+        await domain.fill("example.com");
+        await confirm.check();
+        await domain.fill("example.org");
+        await expect(confirm).not.toBeChecked();
+        await review.click();
+        await expect(confirm).toBeFocused();
+        await confirm.check();
+        await review.click();
+        await expect(dialog.getByText("example.org · billed annually")).toBeVisible();
+    });
+});
+
 for (const width of [375, 1200]) {
-    test(`quote, edit and download at ${width}px`, async ({page}) => {
+    test(`At ${width}px visitors can edit a website brief, review pricing and download a pending quote as a PDF`, async ({page}) => {
         await page.setViewportSize({width, height: 800});
         await page.goto("/?reactedge_debug=eager");
         const click = (name: string) => page.getByRole("button", {name}).click();
@@ -41,12 +124,6 @@ for (const width of [375, 1200]) {
         await expect(total).toHaveText("£96");
         const dialog = page.getByRole("dialog");
         expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-        await click("Review quote");
-        await expect(page.getByLabel("Domain without")).toBeVisible();
-        await page.getByLabel("Domain without").fill("example.com");
-        await page.getByRole("checkbox", {name: /I confirm/}).check();
-        await page.getByLabel("Domain without").fill("example.org");
-        await expect(page.getByRole("checkbox", {name: /I confirm/})).not.toBeChecked();
         await page.getByLabel("Include hosting").uncheck();
         await click("Review quote");
         await expect(page.getByText(/Prompt 2|ReactEdge integration/)).toHaveCount(0);
@@ -77,7 +154,7 @@ for (const width of [375, 1200]) {
     });
 }
 
-test("approval enables checkout at the saved price", async ({page}) => {
+test("An approved website quote opens checkout for the saved amount", async ({page}) => {
     await page.addInitScript(() => localStorage.setItem("reactedge.websitequote.active", "test-token"));
     const record = {
         id: "sample", config: contract, status: "approved", due: 3000,

@@ -21,7 +21,7 @@ for (const viewport of [
         await expect(usp).toBeVisible();
     });
 
-    test('USP widget renders its labelled panel', async () => {
+    test(`USP widget renders its labelled panel on ${viewport.name}`, async () => {
         const panel = usp.locator('[data-usp-widget]');
 
         await expect(panel).toBeVisible();
@@ -31,7 +31,7 @@ for (const viewport of [
         );
     });
 
-    test('USP widget finds its slides in a list', async () => {
+    test(`USP widget finds its slides in a list on ${viewport.name}`, async () => {
         const list = usp.locator('ul[data-usp-list]');
 
         await expect(list).toHaveCount(1);
@@ -39,7 +39,7 @@ for (const viewport of [
         await expect(usp.locator('[data-usp-text]').first()).toHaveText(/\S+/);
     });
 
-    test('USP displays exactly one slide at a time', async () => {
+    test(`USP displays exactly one slide at a time on ${viewport.name}`, async () => {
         const panel = usp.locator('[data-usp-widget]');
         const slides = usp.locator('[data-usp-slide]');
 
@@ -61,7 +61,7 @@ for (const viewport of [
         expect(inside).toBe(1);
     });
 
-    test('USP timer advances the slides automatically', async () => {
+    test(`USP timer advances the slides automatically on ${viewport.name}`, async () => {
         await expect(usp.locator('[data-usp-widget]'))
             .toHaveAttribute('data-usp-autoplay', 'on');
 
@@ -74,7 +74,7 @@ for (const viewport of [
         await expect(usp.locator('[data-usp-active="true"]')).toHaveCount(1);
     });
 
-    test('USP shows one arrow on the left and one on the right', async () => {
+    test(`USP shows one arrow on the left and one on the right on ${viewport.name}`, async () => {
         const panelBox = (await usp.locator('[data-usp-widget]').boundingBox())!;
         const prev = usp.locator('[data-usp-prev]');
         const next = usp.locator('[data-usp-next]');
@@ -93,7 +93,7 @@ for (const viewport of [
         expect(nextBox.y + nextBox.height / 2).toBeCloseTo(panelCentreY, -1);
     });
 
-    test('USP next arrow activates the next slide', async () => {
+    test(`USP next arrow activates the next slide on ${viewport.name}`, async () => {
         const first = await activeText(usp);
 
         await usp.locator('[data-usp-next]').click();
@@ -101,7 +101,7 @@ for (const viewport of [
         expect(await activeText(usp)).not.toEqual(first);
     });
 
-    test('USP previous arrow returns to the previous slide', async () => {
+    test(`USP previous arrow returns to the previous slide on ${viewport.name}`, async () => {
         const first = await activeText(usp);
 
         await usp.locator('[data-usp-next]').click();
@@ -110,7 +110,7 @@ for (const viewport of [
         expect(await activeText(usp)).toEqual(first);
     });
 
-    test('USP arrow use stops the timer for manual navigation', async ({ page }) => {
+    test(`USP arrow use stops the timer for manual navigation on ${viewport.name}`, async ({ page }) => {
         await usp.locator('[data-usp-next]').click();
 
         await expect(usp.locator('[data-usp-widget]'))
@@ -123,7 +123,7 @@ for (const viewport of [
         expect(await activeText(usp)).toEqual(chosen);
     });
 
-    test('USP supports keyboard navigation on the arrows', async ({ page }) => {
+    test(`USP supports keyboard navigation on the arrows on ${viewport.name}`, async ({ page }) => {
         const first = await activeText(usp);
 
         await usp.locator('[data-usp-next]').focus();
@@ -134,7 +134,7 @@ for (const viewport of [
             .toHaveAttribute('data-usp-autoplay', 'off');
     });
 
-    test('USP pauses the timer while focus is inside the widget', async ({ page }) => {
+    test(`USP pauses the timer while focus is inside the widget on ${viewport.name}`, async ({ page }) => {
         const panel = usp.locator('[data-usp-widget]');
 
         await usp.locator('[data-usp-prev]').focus();
@@ -154,7 +154,7 @@ for (const viewport of [
         await expect(panel).toHaveAttribute('data-usp-autoplay', 'on');
     });
 
-    test('USP resumes the timer when focus leaves the widget', async () => {
+    test(`USP resumes the timer when focus leaves the widget on ${viewport.name}`, async () => {
         const panel = usp.locator('[data-usp-widget]');
         const prev = usp.locator('[data-usp-prev]');
 
@@ -171,7 +171,7 @@ for (const viewport of [
             .not.toEqual(resumed);
     });
 
-    test('USP does not duplicate slides on reload', async ({ page }) => {
+    test(`USP does not duplicate slides on reload on ${viewport.name}`, async ({ page }) => {
         await expect(usp.locator('[data-usp-slide]')).toHaveCount(3);
 
         await page.reload();

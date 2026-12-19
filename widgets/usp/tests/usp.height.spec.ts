@@ -84,7 +84,8 @@ async function measureSlides(page: Page, root: string): Promise<SlideMeasurement
 
 for (const contract of CONTRACTS) {
     for (const scenario of SCENARIOS) {
-        test(`USP slides are not clipped: ${contract} contract @ ${scenario.name}`, async ({ page }) => {
+        const textSize = scenario.textScale * 100;
+        test(`USP slides display ${contract} content without clipping at ${scenario.width}px with ${textSize}% text`, async ({ page }) => {
             await page.setViewportSize({ width: scenario.width, height: 800 });
             await page.goto("/?reactedge_debug=eager");
             await expect(page.locator("usp-widget").first()).toBeVisible();

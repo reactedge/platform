@@ -31,6 +31,19 @@ Deployed environments
 - Keep deployed tests read-only. Mock payments and skip real submissions.
   The deployed launcher starts no local services.
 
+Widget behaviour contract
+- Read capability.json before editing specs. Define each promised behaviour in
+  useCases first. Write one unique, self-contained sentence per line naming
+  the widget or feature, any relevant condition and the observable outcome.
+- Give exactly one Playwright test the identical title. Keep titles independent
+  of the array and assert the outcome with realistic inputs. Never generate
+  empty tests from the contract or use array positions as test titles.
+- Include the scenario in parameterised titles and list every expanded title.
+  Hooks and helper functions need no entries. Update both files together
+  when requirements change. Review the widget for behaviours missing from both.
+- Both platform launchers compare the full suite with useCases. Report skipped
+  or filtered cases separately. A title match alone cannot verify behaviour.
+
 Practical first pass for a shared starting page
 - Start with a short test.beforeEach when several tests load the same widget.
   Declare a typed Locator in the suite and assign it from each test's page.
@@ -48,10 +61,14 @@ Practical first pass for a shared starting page
             await expect(widget).toBeVisible();
         });
 
-        test("opens the first answer", async () => {
+        test("Selecting an FAQ question reveals its answer and selecting it again hides the answer", async () => {
             const item = widget.locator(".categoryfaq__item").first();
+            const answer = item.locator(".categoryfaq__answer");
+            await expect(answer).toBeHidden();
             await item.locator("summary").click();
-            await expect(item.locator(".categoryfaq__answer")).toBeVisible();
+            await expect(answer).toBeVisible();
+            await item.locator("summary").click();
+            await expect(answer).toBeHidden();
         });
     });
 

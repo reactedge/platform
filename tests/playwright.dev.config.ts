@@ -30,6 +30,7 @@ servers.push({
 
 export default defineConfig({
     name: "local",
+    reporter: process.env.WIDGET_TEST_SPEC ? "list" : [["list"], ["./capability-reporter.ts"]],
     testDir: join(widgetDir, "tests"),
     outputDir: join(__dirname, "test-results", "local", widget),
     testMatch: process.env.WIDGET_TEST_SPEC || "**/*.spec.ts",
