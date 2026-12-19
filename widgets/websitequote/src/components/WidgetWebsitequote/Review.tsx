@@ -11,6 +11,12 @@ export function Review({brief}: {brief: Brief}) {
                 <dd>{brief.purpose}</dd>
                 <dt>Problem to solve</dt>
                 <dd>{brief.problem}</dd>
+                {brief.designPrompt && (
+                    <>
+                        <dt>Design prompt</dt>
+                        <dd>{brief.designPrompt}</dd>
+                    </>
+                )}
                 <dt>{brief.palette} palette</dt>
                 <dd>{paletteText(brief)}</dd>
                 <dt>Hosting</dt>

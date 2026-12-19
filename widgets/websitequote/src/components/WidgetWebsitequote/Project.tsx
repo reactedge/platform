@@ -1,3 +1,4 @@
+import {Design} from "./Project/Design";
 import type {QuestionProps} from "../../hooks/useBrief";
 
 export function Project({brief, update}: QuestionProps) {
@@ -19,6 +20,7 @@ export function Project({brief, update}: QuestionProps) {
                         update({problem});
                     }} />
             </label>
+            <Design brief={brief} update={update} />
             <label>
                 Email for project follow-up
                 <input type="email" required autoComplete="email" maxLength={254} value={brief.email} onChange={e => update({email: e.target.value})} />

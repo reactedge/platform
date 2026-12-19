@@ -8,11 +8,12 @@ export default defineConfig({
         {
             command: "npm start",
             cwd: "../../widgets-api/websitequote",
-            env: {QUOTE_DATA: mkdtempSync(join(tmpdir(), "quote-browser-")), PORT: "8096"},
-            url: "http://127.0.0.1:8096/websitequote/status",
+            env: {QUOTE_DATA: mkdtempSync(join(tmpdir(), "quote-browser-")), PORT: "18096"},
+            url: "http://127.0.0.1:18096/websitequote/status",
         },
         {
             command: "npm run dev -- --host 127.0.0.1 --port 5187 --strictPort",
+            env: {QUOTE_DEV_PORT: "18096"},
             url: "http://127.0.0.1:5187/",
         },
     ],

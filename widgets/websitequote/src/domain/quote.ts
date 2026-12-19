@@ -14,6 +14,7 @@ export type Brief = {
     confirmed: boolean;
     purpose: string;
     problem: string;
+    designPrompt: string;
     palette: keyof typeof palettes | "Other";
     colours: string;
     extras: typeof features;
@@ -22,6 +23,7 @@ export type Brief = {
 };
 
 export const initial: Brief = {
+    designPrompt: "",
     email: "", domain: "", confirmed: false, purpose: "", problem: "", palette: "Woodland", colours: "", extras: [], hosting: false, code: false,
 };
 

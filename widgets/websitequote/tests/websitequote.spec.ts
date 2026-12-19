@@ -13,6 +13,21 @@ for (const width of [375, 1200]) {
         await page.getByLabel("What is the purpose").fill("Garden design");
         await page.getByLabel("Email for project").fill("client@example.com");
         await page.getByLabel("What problem").fill("Show previous projects");
+        const startingPoint = page.getByLabel("Choose a starting point");
+        const design = page.getByLabel("Edit your design prompt");
+        await startingPoint.selectOption("editorial");
+        await expect(design).toHaveValue(/magazine feel/);
+        const edited = await design.inputValue() + " Keep the headings short.";
+        await design.fill(edited);
+        await startingPoint.selectOption("custom");
+        await expect(design).toHaveValue("");
+        const custom = "Centred headings with softly rounded corners.";
+        await design.fill(custom);
+        await startingPoint.selectOption("editorial");
+        await expect(design).toHaveValue(edited);
+        if (width === 375) await startingPoint.selectOption("custom");
+        const expected = width === 375 ? custom : edited;
+        await expect(total).toHaveText("£30");
         await click("Continue");
         await page.getByLabel("Other").check();
         await expect(total).toHaveText("£35");
@@ -35,6 +50,7 @@ for (const width of [375, 1200]) {
         await click("Back");
         await page.getByLabel("Region map").uncheck();
         await click("Review quote");
+        await expect(page.getByText(expected)).toBeVisible();
         await page.getByText("Terms and refunds").click();
         await expect(page.getByText(/payments except £5/)).toBeVisible();
         await click("Submit for approval");
@@ -49,6 +65,7 @@ for (const width of [375, 1200]) {
         await page.reload();
         await click("Under approval · View quote");
         await click("Refresh status");
+        await expect(page.getByText(expected)).toBeVisible();
         await expect(page.getByText("Garden design")).toBeVisible();
     });
 }

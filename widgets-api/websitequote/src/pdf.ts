@@ -48,6 +48,7 @@ export function pdf(project: ProjectRecord) {
     heading(doc, "Project brief");
     doc.text("Purpose: " + brief.purpose);
     doc.moveDown(0.5).text("Problem to solve: " + brief.problem);
+    if (brief.designPrompt) doc.moveDown(0.5).text("Design prompt: " + brief.designPrompt);
     doc.moveDown(0.5).text("Palette: " + brief.palette + " / " + paletteText(brief));
     if (!brief.code) doc.moveDown(0.5).text("Source code access excluded.");
     if (!brief.hosting) doc.moveDown(0.5).text("Hosting excluded.");

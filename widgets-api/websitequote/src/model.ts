@@ -1,3 +1,4 @@
+import {designLimit} from "../../../widgets/websitequote/src/domain/design";
 import {resolveNs} from "node:dns/promises";
 import {parse} from "tldts";
 import {z} from "zod";
@@ -18,6 +19,7 @@ const schema = z.strictObject({
     email: z.email().max(254),
     purpose: text(180),
     problem: text(1000),
+    designPrompt: text(designLimit),
     palette: z.enum([...Object.keys(palettes), "Other"]),
     colours: z.string().trim().max(250),
     extras: z.array(z.enum(features)).max(features.length).refine(ids => new Set(ids).size === ids.length),

@@ -12,7 +12,7 @@ import {initial, validate, registration, Problem} from "../src/model";
 import {checkout, confirm, stripeCheckout, type Payment} from "../src/payment";
 import {build} from "../src/build";
 
-const brief = {...initial, email: "client@example.com", purpose: "Gardening", problem: "Booking a gardener"};
+const brief = {...initial, designPrompt: "Elegant serif type with narrow text columns", email: "client@example.com", purpose: "Gardening", problem: "Booking a gardener"};
 const database = () => new Projects(mkdtempSync(join(tmpdir(), "quote-test-")));
 
 test("hosting requires customer confirmation and registration, and rejects URLs and subdomains", async () => {
@@ -70,10 +70,12 @@ test("builder escapes generated copy and stages selected ReactEdge widgets for h
     store.transition(project.id, "approved", "building");
     await build(store, project.id, async input => {
         assert.equal(JSON.stringify(input).includes(brief.email), false);
-        return {headline: "<script>", introduction: "Welcome", action: "Contact us"};
+        assert.equal(input.brief.designPrompt, brief.designPrompt);
+        return {style: "editorial", headline: "<script>", introduction: "Welcome", action: "Contact us"};
     });
     const read = (file: string) => readFileSync(join(store.folder, project.id, file), "utf8");
     assert.equal(store.read(project.id).status, "ready");
+    assert.match(read("index.html"), /font-family:Georgia,serif/);
     assert.match(read("index.html"), /&lt;script&gt;/);
     assert.match(read("index.html"), /<usp-widget data-load="eager">/);
     assert.deepEqual(Object.keys(JSON.parse(read("registry.json"))), ["usp"]);
@@ -116,4 +118,11 @@ test("Stripe SDK accepts a signed completion and rejects modified payment data",
     const signature = new Stripe("sk_test_fixture").webhooks.generateTestHeaderString({payload, secret});
     assert.equal(payment.verify(Buffer.from(payload), signature)?.amount_total, 3000);
     assert.throws(() => payment.verify(Buffer.from(payload.replace("3000", "1000")), signature));
+});
+
+test("design prompts are trimmed and bounded", async () => {
+    const saved = await validate({...brief, designPrompt: "  Fine lines and big headlines  "});
+    assert.equal(saved.designPrompt, "Fine lines and big headlines");
+    await assert.rejects(validate({...brief, designPrompt: "    "}));
+    await assert.rejects(validate({...brief, designPrompt: "x".repeat(1001)}));
 });
