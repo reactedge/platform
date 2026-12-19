@@ -1,0 +1,13 @@
+---
+name: ssr
+description: Server rendering, static views and rendering checks for ReactEdge widgets.
+---
+
+# Widget SSR
+
+- All widget variants, including `runtime-shadow`, must implement SSR under `src/bootstrap/ssr/`. The file `src/bootstrap/ssr/render.tsx` must export `renderHtml` with positional parameters in the order `(config, runtime, bootstrap)`. Omit unused trailing parameters and preserve the order of those retained.
+- Keep the static view in `src/bootstrap/view/WidgetView.tsx` when present.
+- The platform uses `renderHtml` for string rendering regardless of whether the package exposes `./ssr`.
+- Follow [npm](../npm/SKILL.md) for the npm preview entry point and declarations.
+- Keep browser-only imports out of the server entry.
+- Exercise server rendering with representative props, namespace and content assertions.
