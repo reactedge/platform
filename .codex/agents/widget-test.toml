@@ -31,24 +31,15 @@ Deployed environments
 - Keep deployed tests read-only. Mock payments and skip real submissions.
   The deployed launcher starts no local services.
 
-Widget behaviour contract
-- Read capability.json before editing specs. Define each promised behaviour in
-  useCases first. Write one unique, self-contained sentence per line naming
-  the widget or feature, any relevant condition and the observable outcome.
-- Give exactly one Playwright test the identical title. Keep titles independent
-  of the array and assert the outcome with realistic inputs. Never generate
-  empty tests from the contract or use array positions as test titles.
-- Write for the integrator. A theme can change the rendering while the
-  functional requirement and acceptance criteria stay the same. Describe
-  what visitors can do or what the host receives. Keep theme names, sample
-  industries, fixture filenames, exact widths, CSS and provider internals
-  out of use cases. Keep accessibility and responsive behaviour explicit.
+Widget behaviour checks
+- Follow .agents/skills/widget-contract/SKILL.md before editing specs.
+- Keep test titles independent of the useCases array and assert the outcome
+  with realistic inputs. Never generate empty tests from the contract or use
+  array positions as test titles.
 - Use test.step inside one test to exercise the same behaviour across themes,
   viewports and fixtures. Reuse the same outcome assertions. For example,
   filtering sellers by primary category must return the same sellers with
-  every layout. Give distinct outcomes their own test and use case.
-- Hooks and helper functions need no entries. Update both files together
-  when requirements change. Review the widget for behaviours missing from both.
+  every layout.
 - Both platform launchers compare the full suite with useCases. Report skipped
   or filtered cases separately. A title match alone cannot verify behaviour.
 

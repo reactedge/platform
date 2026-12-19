@@ -1,6 +1,6 @@
 ---
 name: widget-scaffold
-description: Scaffold ReactEdge widgets through MCP and validate their template structure, entry points and public contracts.
+description: Scaffold ReactEdge widgets through MCP and validate their template structure and entry points.
 ---
 
 # Widget scaffold
@@ -13,8 +13,7 @@ description: Scaffold ReactEdge widgets through MCP and validate their template 
 
 ## Widget structure
 
-- Each widget must contain `public/default.json` and `public/reactedge-runtime.json`. Both files must parse as valid JSON, conform to the applicable widget and runtime schemas, and agree with the implementation.
-- Keep widget configuration and schemas in `src/bootstrap/config/`.
+- Follow [widget-contract](../widget-contract/SKILL.md) for public JSON files, configuration schemas and contract validation.
 - All widget variants, including `runtime-shadow`, must implement SSR under `src/bootstrap/ssr/`. The file `src/bootstrap/ssr/render.tsx` must export `renderHtml` with positional parameters in the order `(config, runtime, bootstrap)`. Omit unused trailing parameters and preserve the order of those retained.
 - Keep the static view in `src/bootstrap/view/WidgetView.tsx` when present.
 - Keep other startup and host integration code under `src/bootstrap/`.

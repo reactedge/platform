@@ -9,11 +9,7 @@ This document contains widget-specific standards.
 
 Use [widget-scaffold](../widget-scaffold/SKILL.md) for new widget generation, public API entry points and structure checks on new or modified widgets.
 
-## Behavioural contracts
-
-- Write the `description` in `capability.json` as a short summary of what the widget lets visitors or integrators do. It should remain accurate across themes, layouts and sample data. Name an integration only when it defines the feature, as in Google Reviews.
-
-- Define the widget's behavioural contract in `capability.json` before implementing changes. Describe what the integrator can rely on across themes. Rendering choices and implementation details belong outside the functional acceptance criteria. List each use case as a unique, self-contained line in `useCases`. Pair it with one identically titled Playwright test under `tests/` that checks the promised outcome. Follow the widget-test skill for platform verification.
+Use [widget-contract](../widget-contract/SKILL.md) for capabilities, configuration schemas and contract validation. Follow [widget-test](../widget-test/SKILL.md) for platform verification.
 
 ## Source layout
 
