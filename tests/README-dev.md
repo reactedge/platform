@@ -1,47 +1,8 @@
 # Widget browser tests
 
-Run both commands from the platform root with Playwright Chromium installed.
-Every installed widget owns a `tests/` directory with at least one Playwright
-`*.spec.ts` file. Check current contracts and user-visible behaviour when updating
-a widget. Replace template assertions with widget-specific checks. Use relative navigations
-such as `page.goto("/?reactedge_debug=eager")`. The platform owns the Playwright
-configuration, browser and server lifecycle. Widget packages can keep unit and
-package tests.
-
-## Widget behaviour contract
-
-Write the expected behaviour first in the widget's `capability.json`. Each
-`useCases` entry is a unique, self-contained line describing an observable
-outcome. For example, the following entry belongs in the FAQ contract.
-
-```json
-{
-  "useCases": [
-    "Selecting an FAQ question reveals its answer and selecting it again hides the answer"
-  ]
-}
-```
-
-Use the exact sentence as the title of one Playwright test under `tests/`.
-Assert both changes in visibility. Keep test titles independent of the array
-so deleting or reordering entries cannot silently change what a test covers.
-Write the outcome an integrator can rely on across themes. A change in
-colour, layout, CSS, asset loading or data provider should leave the use
-case and its acceptance criteria intact. Keep accessibility, readability
-and interaction requirements explicit.
-
-Exercise different themes, fixtures and viewport sizes with `test.step`
-inside the same test. For example, each seller filter layout must return
-the same sellers for a selected category. Give a scenario a separate use
-case only when it promises a different behaviour. Shared setup and helper
-functions do not need entries.
-
-Both platform launchers compare the discovered titles across all `*.spec.ts`
-files with the contract. Missing, extra, duplicate or invalid entries fail
-the run. Order and describe group names are irrelevant. A deployed test
-skipped for safety still has a title but leaves its behaviour unverified
-on that site. A local diagnostic run restricted by `WIDGET_TEST_SPEC`
-does not verify the full contract. Run the full local suite before committing.
+Install Playwright Chromium and run these commands from the platform root.
+For writing specs and matching tests to `capability.json`, see the
+[widget test skill](../.agents/skills/widget/test/SKILL.md#behaviour-and-coverage).
 
 ## One local widget
 
@@ -51,11 +12,15 @@ mise run widget-test -- usp debug
 WIDGET_TEST_PORT=15173 mise run widget-test -- sellerlisting
 ```
 
-The launcher runs the selected widget's development script on 127.0.0.1,
-waits for readiness and stops its servers after the run. The default port is 5173.
-A port conflict fails the run without stopping another development server.
-For websitequote, install the matching widget API dependencies first. The launcher
-uses port 18096 and a temporary quote database. The local project is named `local`.
+Run once per installed widget. Append `debug` for the Playwright inspector.
+The launcher starts the dev server on `127.0.0.1:5173`, waits for readiness
+and stops it afterwards. If the port is busy, choose a free `WIDGET_TEST_PORT`.
+
+For Website Quote, install dependencies in `widgets-api/websitequote` first.
+The launcher starts its API on port 18096 with a temporary database.
+
+Setting `WIDGET_TEST_SPEC` skips the coverage check. Unset it and run the
+full local suite before committing.
 
 ## Deployed widgets
 
@@ -65,13 +30,14 @@ STORE_CODE=trader mise run widgets-test -- sellerfinder sellerlisting
 STORE_CODE=trader mise run widgets-test -- debug sellerlisting
 ```
 
-Set `STORE_CODE` or choose the environment interactively. The orchestrator reads
-`services/orchestrator/.env.<store>` and the corresponding `workspace/<store>/registry.json`.
-It uses that environment's `SITEURL`, even when the shell contains a stale URL.
-Omit names to select deployed widgets interactively. Registry instances share their
-base widget's suite. No development server starts. Each suite runs against the same
-site and failures produce a nonzero exit after all selected suites have run.
+Choose the store and widgets interactively or supply them as shown above.
+The orchestrator uses `SITEURL` from `services/orchestrator/.env.<store>`
+and the deployed `workspace/<store>/registry.json`. It ignores stale shell
+URLs and starts no local services. Registry instances share their base
+widget’s suite.
 
-Use read-only flows on deployed sites. Mock payments and skip real submissions.
-The deployed project is named `deployed`. Artifacts are under
-`tests/test-results/<project>/<widget>`.
+Keep deployed tests read-only. Mock payments and skip real submissions.
+The command runs all selected suites and exits nonzero if any fail.
+
+Find artifacts for both modes in `tests/test-results/<project>/<widget>`,
+where `<project>` is `local` or `deployed`.

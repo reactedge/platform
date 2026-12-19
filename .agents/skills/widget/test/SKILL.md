@@ -3,24 +3,26 @@ name: test
 description: Write, run or debug ReactEdge widget browser tests using widget-test for local development and widgets-test for deployed stores.
 ---
 
-Run the platform launchers from the repository root. See the
-[browser test guide](../../../../tests/README-dev.md) for local and deployed commands.
-Keep deployed tests read-only. Mock payments and skip real submissions.
+Use the platform launchers for [local](../../../../tests/README-dev.md#one-local-widget)
+and [deployed](../../../../tests/README-dev.md#deployed-widgets) runs.
 
 ## Behaviour and coverage
 
-- Read `capability.json` before editing specs. Follow [capability](../capability/SKILL.md)
+- Define behaviour in `capability.json` before editing specs. Follow [capability](../capability/SKILL.md)
   and the shared [observable outcomes](../common/SKILL.md#observable-outcomes) rule.
   Update capabilities and specs together. Check for behaviours missing from both.
 - Each installed widget needs at least one `tests/*.spec.ts` file. Give every
   `useCases` entry exactly one identically titled Playwright test. Write titles
   independently of the array. Never generate empty tests or use array indices as titles.
-- Both launchers check titles across the full suite. Assert behaviour beyond
-  mounting with realistic inputs and the current contract, markup and interactions.
+- Full runs fail on missing, extra, duplicate or invalid titles. Order and
+  `describe` groups do not matter. Skipped tests count towards title matching
+  but leave behaviour unverified.
+- Assert behaviour beyond mounting with realistic inputs and the current contract, markup and interactions.
   Replace scaffold examples and stale selectors.
 - Use `test.step` within one test to repeat the same assertions across themes,
   viewports and fixtures. Use deterministic local provider fixtures and verify
-  the configured behaviour on deployed sites.
+  the configured behaviour on deployed sites with read-only flows. Mock payments
+  and skip real submissions.
 
 ## Shared starting page
 
