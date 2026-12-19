@@ -3,23 +3,15 @@
   "widget": "usp",
   "description": "Presents selling points with automatic advancement, manual navigation and translatable labels.",
   "useCases": [
-    "The USP carousel has an accessible name",
-    "The USP carousel lists all configured selling points",
-    "The USP carousel displays one selling point at a time",
-    "The USP carousel advances automatically at the configured interval",
-    "The USP carousel offers both previous and next controls",
-    "Advancing the USP carousel shows the next selling point",
-    "Going back in the USP carousel restores the previous selling point",
-    "Manual USP navigation stops automatic advancement",
-    "Keyboard users can advance the USP carousel",
-    "Automatic USP advancement pauses while the carousel has focus",
-    "Automatic USP advancement resumes when focus leaves the carousel",
-    "Reloading the USP carousel preserves all selling points without duplicates",
-    "The USP carousel uses English labels when translations are absent",
-    "The USP carousel supports navigation with legacy layout settings",
-    "The USP carousel uses configured translations for navigation and slide positions",
-    "Missing USP translations fall back to English",
-    "Selling point text remains readable without clipping across screen sizes and enlarged text settings"
+    "Display the first selling point defined in the contract on initial load.",
+    "Automatically display successive selling points at the interval defined in the contract.",
+    "Allow visitors to navigate to the next selling point.",
+    "Allow visitors to navigate to the previous selling point.",
+    "Allow visitors to navigate between selling points using the keyboard.",
+    "Stop automatic rotation when visitors navigate manually.",
+    "Pause automatic rotation while the widget has focus and resume when focus leaves, unless manual navigation has been used.",
+    "Display translated interface labels according to the contract.",
+    "Apply the visual theme defined in the contract."
   ],
   "exampleContract": {
     "data": {

@@ -82,7 +82,27 @@ async function measureSlides(page: Page, root: string): Promise<SlideMeasurement
     );
 }
 
-test("Selling point text remains readable without clipping across screen sizes and enlarged text settings", async ({page}) => {
+test("Apply the visual theme defined in the contract.", async ({ page }) => {
+    const appearances = new Set<string>();
+    for (const theme of ["light", "dark", "promo"]) {
+        await test.step(theme, async () => {
+            const settings = { ...MAX_LENGTH_CONTRACT.settings, theme };
+            await page.route("**/default.json", route => route.fulfill({
+                json: { ...MAX_LENGTH_CONTRACT, settings },
+            }), { times: 1 });
+            await page.goto("/?reactedge_debug=eager");
+            const panel = page.locator("usp-widget [data-usp-widget]").first();
+            await expect(panel).toBeVisible();
+            await expect(panel).toHaveAttribute("data-usp-theme", theme);
+            const appearance = await panel.evaluate(element => {
+                const style = getComputedStyle(element);
+                return [style.backgroundColor, style.backgroundImage, style.color].join(" ");
+            });
+            expect(appearances.has(appearance)).toBe(false);
+            appearances.add(appearance);
+        });
+    }
+
     for (const contract of CONTRACTS) {
         for (const scenario of SCENARIOS) {
             await test.step(`${contract} at ${scenario.name}`, async () => {
