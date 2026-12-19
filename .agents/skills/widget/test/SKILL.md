@@ -14,8 +14,8 @@ and [deployed](../../../../tests/README-dev.md#deployed-widgets) runs.
 - Each installed widget needs at least one `tests/*.spec.ts` file. Give every
   `useCases` entry exactly one identically titled Playwright test. Write titles
   independently of the array. Never generate empty tests or use array indices as titles.
-- Full runs fail on missing, extra, duplicate or invalid titles. Order and
-  `describe` groups do not matter. Skipped tests count towards title matching
+- Check the full suite for missing, extra, duplicate or invalid titles. Order and
+  `describe` groups do not matter. Skipped tests can match titles
   but leave behaviour unverified.
 - Assert behaviour beyond mounting with realistic inputs and the current contract, markup and interactions.
   Replace scaffold examples and stale selectors.

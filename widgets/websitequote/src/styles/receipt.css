@@ -1,8 +1,0 @@
-aside { display: grid; gap: .85rem; padding: 1.2rem; background: #f1f6f4; border-radius: .8rem; }
-ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; font-size: .92rem; }
-li, .total { display: flex; justify-content: space-between; gap: .6rem; font-variant-numeric: tabular-nums; }
-.saving { color: var(--green); font-weight: 650; }
-.total { border-top: 1px solid var(--line); padding-top: .7rem; align-items: center; color: var(--ink); font-weight: bold; }
-.total strong { font-size: 1.65rem; }
-summary { cursor: pointer; }
-details p { margin-block: .6rem; }

@@ -203,53 +203,6 @@ If the platform push fails, rerun the same command while the tag still points to
 `main` tip and the local widget version matches. The retry leaves the widget tag untouched.
 It checks an existing review branch and stops if the version conflicts.
 
-### Publish a widget to npm
-
-Run these commands from the platform root. Replace `banner` and the example
-version with your widget and a fresh stable version. Skip the first command
-if the release already exists on GitHub.
-
-```bash
-mise run widget-update -- banner 1.0.2
-```
-
-The update creates the tag in a staging checkout. In your clean widget
-repository, fetch and check out that tag before building so the bundle
-signature records the release. Preserve any local work first.
-
-```bash
-git -C widgets/banner fetch origin tag v1.0.2
-git -C widgets/banner switch --detach v1.0.2
-npm whoami --registry=https://registry.npmjs.org/
-mise run widget-package -- banner
-```
-
-If needed, run `npm login --registry=https://registry.npmjs.org/` with an
-account allowed to publish under `@reactedge`. The package task only builds
-and tests. Inspect the files with `npm pack ./widgets/banner/dist/npm --dry-run`.
-
-**The following command publishes publicly to npm.** It checks the clean
-checkout, local tag and npm identity, reruns the package tests, validates
-the generated name and version, publishes and queries the exact version.
-
-```bash
-mise run widget-publish -- banner
-```
-
-The source workspace `widget-banner` stays private. The public package
-`@reactedge/banner` lives in `dist/npm`. For manual publication after testing,
-use these commands **instead of** the publish task.
-
-```bash
-cd widgets/banner
-npm publish ./dist/npm --access public
-npm view @reactedge/banner@1.0.2 version
-```
-
-If verification fails after npm reports success, retry only the lookup.
-For a failed upload, check the signed-in account and scope permissions before
-retrying. Never move an existing release tag to fix authentication.
-
 ## 6. Launch a widget locally
 
 For example:

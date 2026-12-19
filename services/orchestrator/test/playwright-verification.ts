@@ -1,19 +1,22 @@
+import {checkbox} from "@inquirer/prompts";
 import type {BuildWidgetRegistry} from "@reactedge/framework/contracts/buiild/BuildWidgetRegistry.ts";
 import {testWidget} from "./test-widget.ts";
 
-export function selectTests(registry: BuildWidgetRegistry, requested: string[]) {
+export async function runCiVerification(registry: BuildWidgetRegistry, requested: string[]) {
     const deployed = new Set(Object.entries(registry).map(([name, entry]) => entry.widget ?? name));
-    const names = requested.length ? [...new Set(requested)] : [...deployed];
-    if (!names.length) throw new Error("No deployed widgets in this store");
-    for (const name of names) {
-        if (!/^[a-zA-Z0-9_-]+$/.test(name) || !deployed.has(name)) {
-            throw new Error(`Invalid or undeployed widget: ${name}`);
+    if (!deployed.size) throw new Error("No deployed widgets in this store");
+
+    const widgets = requested.length ? [...new Set(requested)] : await checkbox({
+        message: `Select deployed widgets to test on ${process.env.SITEURL}`,
+        required: true,
+        choices: [...deployed],
+    });
+    for (const widget of widgets) {
+        if (!deployed.has(widget) || !/^[a-zA-Z0-9_-]+$/.test(widget)) {
+            throw new Error(`Invalid or undeployed widget: ${widget}`);
         }
     }
-    return names;
-}
 
-export function runCiVerification(widgets: string[], siteUrl: string) {
-    const failed = widgets.filter(widget => !testWidget(widget, siteUrl));
+    const failed = widgets.filter(widget => !testWidget(widget));
     if (failed.length) throw new Error("Widget tests failed: " + failed.join(", "));
 }

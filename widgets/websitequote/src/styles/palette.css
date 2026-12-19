@@ -1,2 +1,0 @@
-.swatches { display: flex; border-radius: .35rem; overflow: hidden; border: 1px solid var(--line); }
-.swatches span { width: clamp(1rem, 5vw, 2.4rem); height: 1.8rem; }

@@ -16,8 +16,10 @@ Run once per installed widget. Append `debug` for the Playwright inspector.
 The launcher starts the dev server on `127.0.0.1:5173`, waits for readiness
 and stops it afterwards. If the port is busy, choose a free `WIDGET_TEST_PORT`.
 
-For Website Quote, install dependencies in `widgets-api/websitequote` first.
-The launcher starts its API on port 18096 with a temporary database.
+For Website Quote, check out the [widget](https://github.com/reactedge/widget-websitequote)
+in `widgets/websitequote` and the [API](https://github.com/reactedge/api-websitequote)
+in `widgets-api/websitequote`. Install dependencies in both. The launcher
+starts the API on port 18096 with a temporary database.
 
 Setting `WIDGET_TEST_SPEC` skips the coverage check. Unset it and run the
 full local suite before committing.
