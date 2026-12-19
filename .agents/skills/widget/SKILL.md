@@ -9,6 +9,8 @@ This document contains widget-specific standards.
 
 ## Scaffold and contracts
 
+- Write the `description` in `capability.json` as a short summary of what the widget lets visitors or integrators do. It should remain accurate across themes, layouts and sample data. Name an integration only when it defines the feature, as in Google Reviews.
+
 - Define the widget's behavioural contract in `capability.json` before implementing changes. Describe what the integrator can rely on across themes. Rendering choices and implementation details belong outside the functional acceptance criteria. List each use case as a unique, self-contained line in `useCases`. Pair it with one identically titled Playwright test under `tests/` that checks the promised outcome. Follow the widget-test skill for platform verification.
 
 - **Widgets:** Use `packages/widget-template/` as the canonical widget template
