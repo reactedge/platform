@@ -1,3 +1,4 @@
+import {hasBrowserSpec} from "../../packages/widget-validation/src/hasBrowserSpec.ts";
 import assert from "node:assert/strict";
 import {spawn, spawnSync} from "node:child_process";
 import {once} from "node:events";
@@ -82,12 +83,13 @@ test("deployed tests use the store URL, run both suites and propagate failures",
     assert.match(missing.log, /Missing or invalid SITEURL/);
 });
 
-test("installed widget packages leave browser orchestration to the platform", () => {
+test("each installed widget owns browser specs and leaves orchestration to the platform", () => {
     const widgets = join(platform, "widgets");
     for (const widget of readdirSync(widgets)) {
         const directory = join(widgets, widget);
         const manifest = join(directory, "package.json");
         if (!existsSync(manifest)) continue;
+        assert.ok(hasBrowserSpec(directory), `${widget} needs at least one Playwright spec in tests/`);
         const {scripts} = JSON.parse(readFileSync(manifest, "utf8"));
         assert.doesNotMatch(JSON.stringify(scripts ?? {}), /\bplaywright\s+test\b/, widget);
         assert.equal(readdirSync(directory).some(file => /^playwright.*\.config\./.test(file)), false, widget);

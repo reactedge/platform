@@ -268,3 +268,29 @@ test("validate_structure accepts package preview entries and checks declaration 
         assert.deepEqual((await validate(widget)).unexpected, ["api/types/index.ts"]);
     });
 });
+
+test("validate_structure requires a Playwright spec in the widget tests directory", async () => {
+    await withTemporaryReactEdgeRoot(async root => {
+        const widget = "fixture-browser-specs";
+        const directory = resolve(await createWidgetFixture(root, "standard", widget), "tests");
+        await rm(directory, {recursive: true});
+        assert.deepEqual((await validate(widget)).missing, ["tests/**/*.spec.ts"]);
+        await mkdir(resolve(directory, "browser"), {recursive: true});
+        await writeFile(resolve(directory, "pricing.test.ts"), "");
+        assert.equal((await validate(widget)).valid, false);
+        await writeFile(resolve(directory, "browser/checkout.spec.ts"), "import {test} from '@playwright/test';");
+        assert.equal((await validate(widget)).valid, true);
+    });
+});
+
+test("validate_structure recognises optional shadow preview pairs", async () => {
+    await withTemporaryReactEdgeRoot(async root => {
+        const widget = "fixture-shadow-preview";
+        const api = resolve(await createWidgetFixture(root, "runtime-shadow", widget), "api");
+        await mkdir(resolve(api, "types"));
+        await writeFile(resolve(api, "ssr.tsx"), "export {};");
+        assert.equal((await validate(widget)).valid, false);
+        await writeFile(resolve(api, "types/ssr.d.ts"), "export {};");
+        assert.equal((await validate(widget)).valid, true);
+    });
+});

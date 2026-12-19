@@ -1,3 +1,4 @@
+import {hasBrowserSpec} from "./hasBrowserSpec";
 import {
     existsSync,
     readdirSync,
@@ -170,6 +171,7 @@ export class WidgetStructureValidator {
             ...requiredFiles[variant],
             ...sharedFiles,
         ]);
+        if (!hasBrowserSpec(widgetRoot)) missing.push("tests/**/*.spec.ts");
         const unexpected = this.findUnexpectedFiles(widgetRoot, variant);
 
         const comparison = this.compareCanonicalFiles(
@@ -207,7 +209,8 @@ export class WidgetStructureValidator {
             variantFiles[variant][0].replace("api/", ""),
         ]);
         const declarations = new Set(["index.d.ts"]);
-        if (variant !== "runtime-shadow") {
+        // Shadow widgets can also ship an optional server preview with declarations.
+        if (variant !== "runtime-shadow" || hasPreviewPair(apiRoot)) {
             expectedApiFiles.add("ssr.tsx");
             declarations.add("ssr.d.ts");
         }
@@ -301,4 +304,8 @@ export class WidgetStructureValidator {
         ].join("\n"));
         return input.toString() === previous;
     }
+}
+
+function hasPreviewPair(apiRoot: string) {
+    return existsSync(resolve(apiRoot, "ssr.tsx")) && existsSync(resolve(apiRoot, "types/ssr.d.ts"));
 }

@@ -32,8 +32,12 @@ Deployed environments
   The deployed launcher starts no local services.
 
 Writing and diagnosing tests
-- Put specs in widgets/<widget>/tests/*.spec.ts. Use the Playwright test
-  fixtures and relative navigation such as page.goto("/?reactedge_debug=eager").
+- Each installed widget owns a tests/ directory with at least one Playwright
+  *.spec.ts file. Keep assertions aligned with the current widget contract,
+  markup and user interactions. Replace scaffold examples and stale selectors.
+  Test a meaningful behaviour beyond mounting. Use deterministic local fixtures
+  for provider responses and cover the configured behaviour on deployed sites.
+- Use Playwright fixtures and relative navigation such as page.goto("/?reactedge_debug=eager").
   Use the local and deployed project names for behaviour specific to a target.
 - Do not add a widget-owned Playwright config, browser launcher, test server
   or package script that runs Playwright. Fix shared behaviour in the platform

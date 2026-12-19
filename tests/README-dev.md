@@ -1,7 +1,9 @@
 # Widget browser tests
 
 Run both commands from the platform root with Playwright Chromium installed.
-Keep browser specs in `widgets/<name>/tests/*.spec.ts` and use relative navigations
+Every installed widget owns a `tests/` directory with at least one Playwright
+`*.spec.ts` file. Check current contracts and user-visible behaviour when updating
+a widget. Replace template assertions with widget-specific checks. Use relative navigations
 such as `page.goto("/?reactedge_debug=eager")`. The platform owns the Playwright
 configuration, browser and server lifecycle. Widget packages can keep unit and
 package tests.
