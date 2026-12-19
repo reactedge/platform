@@ -14,8 +14,7 @@ description: Scaffold ReactEdge widgets through MCP and validate their template 
 ## Widget structure
 
 - Follow [widget-contract](../widget-contract/SKILL.md) for public JSON files, configuration schemas and contract validation.
-- All widget variants, including `runtime-shadow`, must implement SSR under `src/bootstrap/ssr/`. The file `src/bootstrap/ssr/render.tsx` must export `renderHtml` with positional parameters in the order `(config, runtime, bootstrap)`. Omit unused trailing parameters and preserve the order of those retained.
-- Keep the static view in `src/bootstrap/view/WidgetView.tsx` when present.
+- Follow [widget-ssr](../widget-ssr/SKILL.md) for server rendering, static views and npm previews.
 - Keep other startup and host integration code under `src/bootstrap/`.
 - Remove empty directories left by scaffolding or refactors, such as an unused `src/services/magento/`.
 
@@ -30,8 +29,7 @@ description: Scaffold ReactEdge widgets through MCP and validate their template 
   | Runtime-shadow | `api/runtime-shadow-widget.tsx` | `element, contract, bootstrap, runtime` |
 
 - **npm root** — `api/package.ts` exports `Widget` from `src/bootstrap/view/Widget.tsx`. Declare the actual options and all root exports in `api/types/index.d.ts`. Preserve existing named exports, including `WidgetComponent` where already exposed.
-- **npm preview** — When publishing `./ssr`, pair `api/ssr.tsx` with `api/types/ssr.d.ts`. The entry re-exports the widget’s `WidgetComponent` from its bootstrap module. Only expose this subpath when the widget supplies a server preview. This React component takes props. The platform uses `renderHtml` for string rendering regardless of whether the package exposes `./ssr`.
-- Keep API modules thin. Keep contract parsing, runtime decisions, JSX and wrappers in bootstrap and shared views. Keep browser-only imports out of the server entry.
+- Keep API modules thin. Keep contract parsing, runtime decisions, JSX and wrappers in bootstrap and shared views.
 - Keep declarations for every public JavaScript entry under `api/types/` so TypeScript resolves implementation imports correctly. CSS assets are separate.
 
 ## Validate changes
