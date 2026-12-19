@@ -8,8 +8,8 @@ before choosing a launcher or changing browser specs. Run the selected mise task
 from the platform root. Keep Playwright orchestration in the platform.
 
 Read `capability.json` before editing specs. Pair each `useCases` entry with
-exactly one identically titled Playwright test under `tests/`. Give distinct
-outcomes separate tests. Update both files together and check for behaviours
+exactly one identically titled Playwright test under `tests/`. Follow the shared rule for
+[observable outcomes](../widget-common/SKILL.md#observable-outcomes). Update both files together and check for behaviours
 missing from both. Follow [widget-capability](../widget-capability/SKILL.md)
 when writing use cases.
 

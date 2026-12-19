@@ -14,7 +14,7 @@ Keep widget configuration and schemas in `src/bootstrap/config/`. Each widget mu
 | `public/default.json` | `ConfigSchema.ts` exports the Zod schema `WidgetConfigSchema` and its parser `parseConfig`. |
 | `public/reactedge-runtime.json` | Runtime and runtime-shadow widgets use `ConfigSchemaRuntime.ts` with `SchemaRuntimeConfig` and `parseRuntimeConfig`. |
 
-Read the consuming widget’s contract and runtime schema. Match the names in `integration.requires` to the entries in `integrations` and check the fields the widget reads. Use the service’s documented URL or existing runtime default when available.
+Check [runtime integrations](../widget-common/SKILL.md#runtime-integrations). Use the service’s documented URL or existing runtime default when available.
 
 ## Validation
 

@@ -33,4 +33,4 @@ description: Scaffold ReactEdge widgets through MCP and validate their template 
 
 ## Validate changes
 
-Validate the widget structure with the MCP widget validator after adapting the widget.
+Follow the shared [widget structure](../widget-common/SKILL.md#widget-structure) check after adaptation.

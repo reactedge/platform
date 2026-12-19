@@ -9,7 +9,7 @@ description: ReactEdge widget publishing, package consumer compatibility and dep
 
 - Roll out per widget.
 - Run `npm run test:package` and pack `./dist/npm` before publishing. Check package consumers against the new versions before removing host declarations.
-- Remove host declarations only after the installed version supplies equivalent types. Preserve existing JS imports and publish changes under a fresh version.
+- Remove host declarations only after the installed version supplies equivalent types. Maintain [package compatibility](../widget-common/SKILL.md#package-compatibility) and publish changes under a fresh version.
 
 ## Deployment
 
