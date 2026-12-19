@@ -14,12 +14,26 @@ description: Scaffold ReactEdge widgets through MCP and validate their template 
 ## Widget structure
 
 - Each widget must contain `public/default.json` and `public/reactedge-runtime.json`. Both files must parse as valid JSON, conform to the applicable widget and runtime schemas, and agree with the implementation.
-- Use `api/package.ts` as the package export entry point. Keep exactly one variant entry point according to the template, either `api/widget.tsx`, `api/runtime-widget.tsx` or `api/runtime-shadow-widget.tsx`. Preserve the existing variant filename and public API.
 - Keep widget configuration and schemas in `src/bootstrap/config/`.
 - All widget variants, including `runtime-shadow`, must implement SSR under `src/bootstrap/ssr/`. The file `src/bootstrap/ssr/render.tsx` must export `renderHtml` with positional parameters in the order `(config, runtime, bootstrap)`. Omit unused trailing parameters and preserve the order of those retained.
-- Keep `Widget.tsx` and `WidgetView.tsx` in `src/bootstrap/view/` when present. The former exposes the widget's React mounting and component API for npm packages. The latter renders the static view.
+- Keep the static view in `src/bootstrap/view/WidgetView.tsx` when present.
 - Keep other startup and host integration code under `src/bootstrap/`.
 - Remove empty directories left by scaffolding or refactors, such as an unused `src/services/magento/`.
+
+## Public API entry points
+
+- **Browser mount** — Keep exactly one browser entry for the widget variant. Preserve its filename and public `mount` signature.
+
+  | Variant | Browser entry | Arguments to `mount` |
+  | --- | --- | --- |
+  | Standard | `api/widget.tsx` | `element, contract, bootstrap` |
+  | Runtime | `api/runtime-widget.tsx` | `element, contract, bootstrap, runtime` |
+  | Runtime-shadow | `api/runtime-shadow-widget.tsx` | `element, contract, bootstrap, runtime` |
+
+- **npm root** — `api/package.ts` exports `Widget` from `src/bootstrap/view/Widget.tsx`. Declare the actual options and all root exports in `api/types/index.d.ts`. Preserve existing named exports, including `WidgetComponent` where already exposed.
+- **npm preview** — When publishing `./ssr`, pair `api/ssr.tsx` with `api/types/ssr.d.ts`. The entry re-exports the widget’s `WidgetComponent` from its bootstrap module. Only expose this subpath when the widget supplies a server preview. This React component takes props. The platform uses `renderHtml` for string rendering regardless of whether the package exposes `./ssr`.
+- Keep API modules thin. Keep contract parsing, runtime decisions, JSX and wrappers in bootstrap and shared views. Keep browser-only imports out of the server entry.
+- Keep declarations for every public JavaScript entry under `api/types/` so TypeScript resolves implementation imports correctly. CSS assets are separate.
 
 ## Validate changes
 
