@@ -6,7 +6,7 @@ export function Design({brief, update}: QuestionProps) {
     const {choice, choose} = useDesign({brief, update});
     return (
         <fieldset className="design">
-            <legend>Prompt 1 · What should your website include?</legend>
+            <legend>What should your website include?</legend>
             <label>
                 Choose a starting point
                 <select value={choice} onChange={event => choose(event.target.value as DesignChoice)}>

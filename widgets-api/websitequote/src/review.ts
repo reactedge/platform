@@ -1,5 +1,6 @@
 import "./config";
 import {userInfo} from "node:os";
+import {widgetPrompt} from "./integration";
 import {build} from "./build";
 import {Projects} from "./store";
 import {registration} from "./model";
@@ -27,7 +28,8 @@ async function review() {
         case "show": break;
         default: throw new Error("Use list, show, approve, retry or delivered");
     }
-    return store.read(id);
+    const project = store.read(id);
+    return {...project, integrationPrompt: widgetPrompt(project.brief.extras)};
 }
 process.stdout.write(JSON.stringify(await review(), null, 2) + "\n");
 store.db.close();

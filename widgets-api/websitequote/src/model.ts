@@ -20,7 +20,6 @@ const schema = z.strictObject({
     purpose: text(180),
     problem: text(1000),
     designPrompt: text(designLimit),
-    integrationPrompt: z.string().trim().max(designLimit).optional(),
     palette: z.enum([...Object.keys(palettes), "Other"]),
     colours: z.string().trim().max(250),
     extras: z.array(z.enum(features)).max(features.length).refine(ids => new Set(ids).size === ids.length),
@@ -40,7 +39,6 @@ export async function validate(input: unknown, registered = registration): Promi
     const result = schema.safeParse(input);
     if (!result.success) throw new Problem("Check your email and project answers.");
     const brief = result.data as Brief;
-    if (!brief.extras.length) delete brief.integrationPrompt;
     if (brief.palette !== "Other") brief.colours = "";
     else if (!brief.colours) throw new Problem("Provide your custom colours.");
     if (!brief.hosting) return {...brief, domain: "", confirmed: false};

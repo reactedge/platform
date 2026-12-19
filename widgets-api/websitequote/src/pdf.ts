@@ -1,5 +1,5 @@
 import PDFDocument from "pdfkit";
-import {widgetPrompt, estimate, money, paletteText, refund, domainNotice, statuses, type ProjectRecord} from "./model";
+import {estimate, money, paletteText, refund, domainNotice, statuses, type ProjectRecord} from "./model";
 
 const green = "#176b5b";
 const ink = "#183c36";
@@ -47,15 +47,13 @@ export function pdf(project: ProjectRecord) {
     pricing(doc, project);
     doc.addPage();
     heading(doc, "Project brief");
-    doc.text("These prompts describe the requested site. The quoted scope covers one static page and the itemised widgets. Additional pages require separate approval.").moveDown();
+    doc.text("This brief describes the requested site. The quoted scope covers one static page and the itemised widgets. Additional pages require separate approval.").moveDown();
     doc.text("Purpose: " + brief.purpose);
     doc.moveDown(0.5).text("Problem to solve: " + brief.problem);
     if (brief.designPrompt) {
-        heading(doc, "Prompt 1 · Website brief");
+        heading(doc, "Website brief");
         doc.text(brief.designPrompt);
     }
-    heading(doc, "Prompt 2 · ReactEdge integration");
-    doc.text(widgetPrompt(brief));
     doc.moveDown(0.5).text("Palette: " + brief.palette + " / " + paletteText(brief));
     if (!brief.code) doc.moveDown(0.5).text("Source code access excluded.");
     if (!brief.hosting) doc.moveDown(0.5).text("Hosting excluded.");

@@ -34,9 +34,7 @@ for (const width of [375, 1200]) {
         await page.getByLabel("Paste the palette").fill("#ffffff #222222");
         await click("Continue");
         await page.getByLabel("Region map").check();
-        const integration = page.getByLabel("How should the selected widgets");
-        await expect(integration).toHaveValue(/ReactEdge contract/);
-        await integration.fill("Show the map after our service area.");
+        await expect(page.locator("dialog textarea")).toHaveCount(0);
         await page.getByLabel("Include hosting").check();
         await page.getByLabel("Access the source").check();
         await expect(total).toHaveText("£96");
@@ -50,12 +48,13 @@ for (const width of [375, 1200]) {
         await expect(page.getByRole("checkbox", {name: /I confirm/})).not.toBeChecked();
         await page.getByLabel("Include hosting").uncheck();
         await click("Review quote");
-        await expect(page.getByText(/Show the map after our service area/)).toBeVisible();
+        await expect(page.getByText(/Prompt 2|ReactEdge integration/)).toHaveCount(0);
+        await expect(page.locator("aside").getByText(/Region map/)).toBeVisible();
         await click("Back");
         await page.getByLabel("Region map").uncheck();
         await click("Review quote");
         await expect(page.getByText(expected)).toBeVisible();
-        await expect(page.getByText(/No ReactEdge widgets selected/)).toBeVisible();
+        await expect(page.getByText(/No ReactEdge widgets selected/)).toHaveCount(0);
         await page.getByText("Terms and refunds").click();
         await expect(page.getByText(/payments except £5/)).toBeVisible();
         await click("Submit for approval");

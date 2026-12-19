@@ -1,4 +1,4 @@
-import {paletteText, widgetPrompt, type Brief} from "../../domain/quote";
+import {paletteText, type Brief} from "../../domain/quote";
 
 export function Review({brief}: {brief: Brief}) {
     return (
@@ -13,12 +13,10 @@ export function Review({brief}: {brief: Brief}) {
                 <dd>{brief.problem}</dd>
                 {brief.designPrompt && (
                     <>
-                        <dt>Prompt 1 · Website brief</dt>
+                        <dt>Website brief</dt>
                         <dd>{brief.designPrompt}</dd>
                     </>
                 )}
-                <dt>Prompt 2 · ReactEdge integration</dt>
-                <dd>{widgetPrompt(brief)}</dd>
                 <dt>{brief.palette} palette</dt>
                 <dd>{paletteText(brief)}</dd>
                 <dt>Hosting</dt>

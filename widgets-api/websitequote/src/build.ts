@@ -1,7 +1,8 @@
 import {mkdir, writeFile, copyFile} from "node:fs/promises";
 import {join} from "node:path";
 import {z} from "zod";
-import {paletteText, widgetPrompt, features, type Brief} from "./model";
+import {widgetPrompt} from "./integration";
+import {paletteText, features, type Brief} from "./model";
 import type {Projects} from "./store";
 
 export function prompt(brief: Brief) {
@@ -21,7 +22,7 @@ export function prompt(brief: Brief) {
         ].join(" "),
         brief: {
             purpose: brief.purpose, problem: brief.problem, designPrompt: brief.designPrompt || "Create a clean and simple homepage.",
-            integrationPrompt: widgetPrompt(brief),
+            integrationPrompt: widgetPrompt(brief.extras),
             colours: paletteText(brief), widgets: brief.extras,
         },
     };

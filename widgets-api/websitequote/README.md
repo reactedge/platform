@@ -12,7 +12,7 @@ Run these commands in the service directory on the trusted server.
     npm run review -- show REFERENCE
     npm run review -- approve REFERENCE --verified
 
-Check the email, purpose, problem, approved content, website brief, ReactEdge integration instructions, palette, features, quoted price and scope. Check selected widgets are installed under widgets/ with their default contracts. Follow up by email for missing information before approval. For hosting, verify the registered domain, spelling, customer's control and agreement to the hosting terms. The automatic nameserver check only verifies delegation. Approval records the local OS username. No public approval endpoint exists.
+Check the email, purpose, problem, approved content, website brief, palette, selected features and automatically inferred ReactEdge integration instructions, quoted price and scope. Check selected widgets are installed under widgets/ with their default contracts. Follow up by email for missing information before approval. For hosting, verify the registered domain, spelling, customer's control and agreement to the hosting terms. The automatic nameserver check only verifies delegation. Approval records the local OS username. No public approval endpoint exists.
 
 ## Payment and generation
 

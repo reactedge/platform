@@ -10,7 +10,7 @@ import {Projects} from "../src/store";
 import {setupQuotes} from "../src/routes/quotes";
 import {initial, validate, registration, Problem} from "../src/model";
 import {checkout, confirm, stripeCheckout, type Payment} from "../src/payment";
-import {build} from "../src/build";
+import {build, prompt} from "../src/build";
 
 const brief = {...initial, designPrompt: "Elegant serif type with narrow text columns", email: "client@example.com", purpose: "Gardening", problem: "Booking a gardener"};
 const database = () => new Projects(mkdtempSync(join(tmpdir(), "quote-test-")));
@@ -136,4 +136,13 @@ test("design prompts are trimmed and bounded", async () => {
     assert.equal(saved.designPrompt, "Fine lines and big headlines");
     await assert.rejects(validate({...brief, designPrompt: "    "}));
     await assert.rejects(validate({...brief, designPrompt: "x".repeat(3001)}));
+});
+
+test("integration instructions come only from the selected widgets", async () => {
+    const legacy = {...brief, integrationPrompt: "Include a contact form"};
+    await assert.rejects(validate(legacy));
+    assert.match(prompt(legacy).brief.integrationPrompt, /Keep the site static/);
+    const instructions = prompt({...legacy, extras: ["banner", "regionmap"]}).brief.integrationPrompt;
+    assert.match(instructions, /Promotional banner, Region map/);
+    assert.doesNotMatch(instructions, /contact form/i);
 });
