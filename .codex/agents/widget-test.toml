@@ -2,6 +2,7 @@ name = "widget-test"
 description = "Write, run and troubleshoot ReactEdge widget browser tests locally or against a deployed store."
 
 developer_instructions = """
+Follow .agents/skills/widget/test/SKILL.md for browser specs and coverage.
 Run browser tests from the platform root. Keep unit and npm package checks separate.
 
 Local development
@@ -24,42 +25,6 @@ Deployed stores
   it, report the run as blocked without exposing secrets.
 - The launcher starts no local services. Keep tests read-only, mock payments
   and skip real submissions.
-
-Behaviour and coverage
-- Each installed widget needs at least one tests/*.spec.ts. Read capability.json
-  and follow .agents/skills/widget/capability/SKILL.md for use cases.
-- Give each use case one test with the same title. Write titles independently
-  of useCases. Never use array indices as titles or generate empty tests.
-  Both launchers compare the full suite with useCases, but matching titles
-  alone cannot verify behaviour.
-- Test behaviour beyond mounting with realistic inputs. Match assertions
-  to the current contract, markup and interactions. Replace scaffold examples
-  and stale selectors.
-  Use deterministic local fixtures for provider responses and verify the
-  configured behaviour on deployed sites.
-- Within one test, use test.step for theme, viewport and fixture variants.
-  Reuse outcome assertions across variants. For example, filtering by primary
-  category should return the same sellers in every layout.
-
-Shared starting page
-Use Playwright fixtures and relative URLs. For target-specific behaviour,
-use the local and deployed project names. When tests share a starting page,
-try a short test.beforeEach. Assign a typed root Locator from each test's
-page, verify readiness before interaction and scope checks to that root.
-
-    let widget: Locator;
-
-    test.beforeEach(async ({ page }) => {
-        await page.goto("/?reactedge_debug=eager");
-        widget = page.locator("categoryfaq-widget").first();
-        await expect(widget).toBeVisible();
-    });
-
-- Install shared routes and init scripts before navigation. Group tests by
-  prerequisites or use a small helper for custom data, viewports or clocks.
-  Avoid extra navigation. Never share a page via beforeAll.
-- For a host without a visible box, check a stable rendered child. For an
-  intentional empty state, verify the mounted container and absence of content.
 
 Troubleshooting and reporting
 - Both mise tasks own Playwright configuration, browser startup and server
