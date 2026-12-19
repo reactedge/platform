@@ -10,9 +10,6 @@ Maintain shared engineering infrastructure under packages/:
 - The canonical widget templates in widget-template/.
 - Widget and workspace validators in widget-validation/.
 - Shared libraries such as image-zoom/.
-- The registry implementation in widget-registry/.
-
-Coordinate workspace registry definitions and sample contracts with registry-agent.
 
 Inspect affected widgets before changing shared code. Follow the relevant
 guidance under .agents/skills/widget/ in common/SKILL.md, scaffold/SKILL.md and
