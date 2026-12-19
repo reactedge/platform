@@ -13,6 +13,11 @@ Give each distinct observable outcome its own use case.
 
 Read the consuming widget’s contract and runtime schema. Match the names in `integration.requires` to the entries in `integrations` and check the fields the widget reads.
 
+## Secrets
+
+Keep secrets and private credentials server-side. Never include them in widget contracts, browser runtime configuration or client bundles.
+For Turnstile, expose only the public site key to the widget. Keep the Turnstile secret and mail credentials server-side.
+
 ## Widget structure
 
 Validate the widget structure with the MCP widget validator after adapting the widget.

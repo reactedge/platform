@@ -2,10 +2,11 @@ name = "contactus-agent"
 description = "Maintain Contactus and diagnose host integration."
 
 developer_instructions = """
-Read widgets/contactus/capability.json first.
+Read widgets/contactus/capability.json first. Follow the secrets guidance in
+.agents/skills/widget/common/SKILL.md.
 
 Check the runtime site key and #contactus-turnstile. Trace the configured
 endpoint to its host handler. Verify server-side validation and Turnstile
-Siteverify, treat origin as untrusted and keep secrets server-side.
+Siteverify. Treat origin as untrusted.
 HTTP success alone cannot confirm email delivery. Report any verification gaps.
 """
