@@ -9,7 +9,7 @@ This document contains widget-specific standards.
 
 Use [widget-scaffold](../widget-scaffold/SKILL.md) for new widget generation, public API entry points and structure checks on new or modified widgets.
 
-Use [widget-contract](../widget-contract/SKILL.md) for capabilities, configuration schemas and contract validation. Follow [widget-test](../widget-test/SKILL.md) for platform verification.
+Use [widget-capability](../widget-capability/SKILL.md) for descriptions and use cases. Use [widget-contract](../widget-contract/SKILL.md) for configuration schemas and contract validation. Follow [widget-test](../widget-test/SKILL.md) for platform verification.
 
 ## Source layout
 

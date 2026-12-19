@@ -7,7 +7,11 @@ Read the `developer_instructions` in [widget-test.toml](../../../.codex/agents/w
 before choosing a launcher or changing browser specs. Run the selected mise task
 from the platform root. Keep Playwright orchestration in the platform.
 
-Use [widget-contract](../widget-contract/SKILL.md) for the behavioural contract and its mapping to Playwright tests.
+Read `capability.json` before editing specs. Pair each `useCases` entry with
+exactly one identically titled Playwright test under `tests/`. Give distinct
+outcomes separate tests. Update both files together and check for behaviours
+missing from both. Follow [widget-capability](../widget-capability/SKILL.md)
+when writing use cases.
 
 When tests share a starting page, first try the practical `test.beforeEach`
 pattern in the guide. Check that the widget loaded and reuse a typed root

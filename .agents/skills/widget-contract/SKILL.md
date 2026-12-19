@@ -1,17 +1,9 @@
 ---
 name: widget-contract
-description: Define and validate ReactEdge widget capabilities, public JSON contracts and runtime configuration against the widget’s schemas.
+description: Define and validate ReactEdge widget JSON contracts and runtime configuration against the widget’s schemas.
 ---
 
 # Widget contracts
-
-## Behavioural contract
-
-- Read `capability.json` before editing specs. Define the promised behaviour there before implementing changes.
-- Write the `description` as a short summary of what visitors or integrators can do. Keep it accurate across themes, layouts and sample data. Name an integration only when it defines the feature, as in Google Reviews.
-- Write each `useCases` entry as a unique, self-contained sentence on one line. Name the feature, any relevant condition and the observable outcome for the visitor or host.
-- Keep functional requirements and acceptance criteria consistent across themes. Make accessibility and responsive behaviour explicit. Leave theme names, sample industries, fixture filenames, exact widths, CSS and provider internals out of the use cases.
-- Pair each use case with exactly one identically titled Playwright test under `tests/`. Give distinct outcomes their own use case and test. Hooks and helpers need no entries. Update both files together and check for behaviours missing from both.
 
 ## Configuration and schemas
 
