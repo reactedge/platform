@@ -14,7 +14,7 @@ description: Scaffold ReactEdge widgets through MCP and validate their template 
 ## Widget structure
 
 - Follow [widget-contract](../widget-contract/SKILL.md) for public JSON files, configuration schemas and contract validation.
-- Follow [widget-ssr](../widget-ssr/SKILL.md) for server rendering, static views and npm previews.
+- Follow [widget-ssr](../widget-ssr/SKILL.md) for server rendering and static views.
 - Keep other startup and host integration code under `src/bootstrap/`.
 - Remove empty directories left by scaffolding or refactors, such as an unused `src/services/magento/`.
 
@@ -28,9 +28,8 @@ description: Scaffold ReactEdge widgets through MCP and validate their template 
   | Runtime | `api/runtime-widget.tsx` | `element, contract, bootstrap, runtime` |
   | Runtime-shadow | `api/runtime-shadow-widget.tsx` | `element, contract, bootstrap, runtime` |
 
-- **npm root** — `api/package.ts` exports `Widget` from `src/bootstrap/view/Widget.tsx`. Declare the actual options and all root exports in `api/types/index.d.ts`. Preserve existing named exports, including `WidgetComponent` where already exposed.
+- Follow [widget-npm](../widget-npm/SKILL.md) for package entry points and declarations.
 - Keep API modules thin. Keep contract parsing, runtime decisions, JSX and wrappers in bootstrap and shared views.
-- Keep declarations for every public JavaScript entry under `api/types/` so TypeScript resolves implementation imports correctly. CSS assets are separate.
 
 ## Validate changes
 

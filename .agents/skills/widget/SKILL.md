@@ -15,6 +15,8 @@ Use [widget-react](../widget-react/SKILL.md) for React component structure, JSX,
 
 Use [widget-ssr](../widget-ssr/SKILL.md) for server rendering and preview checks.
 
+Use [widget-npm](../widget-npm/SKILL.md) for npm packaging and publishing checks.
+
 ## Source layout
 
 - **Widget CSS:** Give each distinct structural UI element its own intent-named CSS file and import it through the widget's style entry point. Shadow widgets use `src/styles/entry.ts`; other widgets use `src/styles/widget.css`.
@@ -39,17 +41,6 @@ Use [widget-ssr](../widget-ssr/SKILL.md) for server rendering and preview checks
   workspace.sample/default/assets/<widget-id>/. Validate both contract and asset copies before reporting the widget as deployable.
 
 -APIs: Third-party API must use a dedicated service: provider requests, credentials, and provider-specific response mapping must be part of a dedicated ReactEdge Express service. The widget responsability is rendering and the API logic/security/resilience concerns must not be mixed into the widget code.
-
-## npm packaging checks
-
-- Roll out per widget. Inventory named exports and actual mount options, generate declarations from source where possible, or maintain a small public declaration checked against the implementation. Keep private workspace aliases out of published types. Include declarations in the tarball and put `types` before `default` for each corresponding package export.
-- Verify a strict TypeScript consumer can import each entry from the packed package without ambient shims. Remove host declarations only after the installed version supplies equivalent types. Preserve existing JS imports and publish changes under a fresh version.
-
-## Shared npm packaging
-
-- Use `packages/widget-build/shared-resources/widget-preset/buildNpmPackage.mjs` from the widget root. Pass the widget's Vite `build` function. Keep package identity, version, description and peer dependencies in the private widget package.json. The preset derives the npm scope, repository, public publish configuration and allowlist. It must leave the store release untouched.
-- Standard styles come from `src/styles/widget.css` and are available through `./styles.css`. Shadow widgets with inline styles must not publish an empty stylesheet.
-- Reuse `testNpmPackage.mjs` for dual-entry package metadata and tarball checks. Keep representative contracts, bootstrap examples and markup assertions in each widget. Run `npm run test:package` and pack `./dist/npm` before publishing. Check package consumers against the new versions before removing host declarations.
 
 ## Required verification
 
