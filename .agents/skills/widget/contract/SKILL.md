@@ -1,5 +1,5 @@
 ---
-name: widget-contract
+name: contract
 description: Define and validate ReactEdge widget JSON contracts and runtime configuration against the widget’s schemas.
 ---
 
@@ -14,7 +14,7 @@ Keep widget configuration and schemas in `src/bootstrap/config/`. Each widget mu
 | `public/default.json` | `ConfigSchema.ts` exports the Zod schema `WidgetConfigSchema` and its parser `parseConfig`. |
 | `public/reactedge-runtime.json` | Runtime and runtime-shadow widgets use `ConfigSchemaRuntime.ts` with `SchemaRuntimeConfig` and `parseRuntimeConfig`. |
 
-Check [runtime integrations](../widget-common/SKILL.md#runtime-integrations). Use the service’s documented URL or existing runtime default when available.
+Check [runtime integrations](../common/SKILL.md#runtime-integrations). Use the service’s documented URL or existing runtime default when available.
 
 ## Validation
 

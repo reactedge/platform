@@ -1,5 +1,5 @@
 ---
-name: widget-scaffold
+name: scaffold
 description: Scaffold ReactEdge widgets through MCP and validate their template structure and entry points.
 ---
 
@@ -13,8 +13,8 @@ description: Scaffold ReactEdge widgets through MCP and validate their template 
 
 ## Widget structure
 
-- Follow [widget-contract](../widget-contract/SKILL.md) for public JSON files, configuration schemas and contract validation.
-- Follow [widget-ssr](../widget-ssr/SKILL.md) for server rendering and static views.
+- Follow [contract](../contract/SKILL.md) for public JSON files, configuration schemas and contract validation.
+- Follow [ssr](../ssr/SKILL.md) for server rendering and static views.
 - Keep other startup and host integration code under `src/bootstrap/`.
 - Remove empty directories left by scaffolding or refactors, such as an unused `src/services/magento/`.
 
@@ -28,9 +28,9 @@ description: Scaffold ReactEdge widgets through MCP and validate their template 
   | Runtime | `api/runtime-widget.tsx` | `element, contract, bootstrap, runtime` |
   | Runtime-shadow | `api/runtime-shadow-widget.tsx` | `element, contract, bootstrap, runtime` |
 
-- Follow [widget-npm](../widget-npm/SKILL.md) for package entry points and declarations.
+- Follow [npm](../npm/SKILL.md) for package entry points and declarations.
 - Keep API modules thin. Keep contract parsing, runtime decisions, JSX and wrappers in bootstrap and shared views.
 
 ## Validate changes
 
-Follow the shared [widget structure](../widget-common/SKILL.md#widget-structure) check after adaptation.
+Follow the shared [widget structure](../common/SKILL.md#widget-structure) check after adaptation.

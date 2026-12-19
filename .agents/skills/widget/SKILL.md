@@ -7,15 +7,15 @@ Applies to every newly created or modified widget in `reactedge/platform`
 
 This document contains widget-specific standards.
 
-Use [widget-scaffold](../widget-scaffold/SKILL.md) for new widget generation, public API entry points and structure checks on new or modified widgets.
+Use [scaffold](./scaffold/SKILL.md) for new widget generation, public API entry points and structure checks on new or modified widgets.
 
-Use [widget-capability](../widget-capability/SKILL.md) for descriptions and use cases. Use [widget-contract](../widget-contract/SKILL.md) for configuration schemas and contract validation. Follow [widget-test](../widget-test/SKILL.md) for platform verification.
+Use [capability](./capability/SKILL.md) for descriptions and use cases. Use [contract](./contract/SKILL.md) for configuration schemas and contract validation. Follow [test](./test/SKILL.md) for platform verification.
 
-Use [widget-react](../widget-react/SKILL.md) for React component structure, JSX, props, hooks, controllers and state.
+Use [react](./react/SKILL.md) for React component structure, JSX, props, hooks, controllers and state.
 
-Use [widget-ssr](../widget-ssr/SKILL.md) for server rendering and preview checks.
+Use [ssr](./ssr/SKILL.md) for server rendering and preview checks.
 
-Use [widget-npm](../widget-npm/SKILL.md) for npm packaging. Follow [widget-release](../widget-release/SKILL.md) for publishing and deployment checks.
+Use [npm](./npm/SKILL.md) for npm packaging. Follow [release](./release/SKILL.md) for publishing and deployment checks.
 
 ## Source layout
 

@@ -1,5 +1,5 @@
 ---
-name: widget-common
+name: common
 description: Shared ReactEdge widget guidance for defining outcomes, checking runtime integrations, validating adapted widgets and preserving package compatibility.
 ---
 

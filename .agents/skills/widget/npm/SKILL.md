@@ -1,11 +1,11 @@
 ---
-name: widget-npm
+name: npm
 description: ReactEdge widget npm entry points, TypeScript declarations, packaging and tarball checks.
 ---
 
 # Widget npm packages
 
-- **npm root** — `api/package.ts` exports `Widget` from `src/bootstrap/view/Widget.tsx`. Declare the actual options and all root exports in `api/types/index.d.ts`. Follow the shared rule for [package compatibility](../widget-common/SKILL.md#package-compatibility).
+- **npm root** — `api/package.ts` exports `Widget` from `src/bootstrap/view/Widget.tsx`. Declare the actual options and all root exports in `api/types/index.d.ts`. Follow the shared rule for [package compatibility](../common/SKILL.md#package-compatibility).
 - **npm preview** — When publishing `./ssr`, pair `api/ssr.tsx` with `api/types/ssr.d.ts`. The entry re-exports the widget’s `WidgetComponent` from its bootstrap module. Only expose this subpath when the widget supplies a server preview. This React component takes props.
 - Keep declarations for every public JavaScript entry under `api/types/` so TypeScript resolves implementation imports correctly. CSS assets are separate.
 
@@ -15,7 +15,7 @@ description: ReactEdge widget npm entry points, TypeScript declarations, packagi
 - Standard styles come from `src/styles/widget.css` and are available through `./styles.css`. Shadow widgets with inline styles must not publish an empty stylesheet.
 - Reuse `testNpmPackage.mjs` for dual-entry package metadata and tarball checks. Keep representative contracts, bootstrap examples and markup assertions in each widget.
 
-For publishing checks, follow [widget-release](../widget-release/SKILL.md).
+For publishing checks, follow [release](../release/SKILL.md).
 
 ## npm packaging checks
 

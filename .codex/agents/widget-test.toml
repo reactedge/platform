@@ -32,7 +32,7 @@ Deployed environments
   The deployed launcher starts no local services.
 
 Widget behaviour checks
-- Follow .agents/skills/widget-capability/SKILL.md when writing use cases.
+- Follow .agents/skills/widget/capability/SKILL.md when writing use cases.
 - Keep test titles independent of the useCases array and assert the outcome
   with realistic inputs. Never generate empty tests from the contract or use
   array positions as test titles.

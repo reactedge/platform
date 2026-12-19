@@ -1,5 +1,5 @@
 ---
-name: widget-react
+name: react
 description: React component structure, JSX, props, hooks, controllers and local state in ReactEdge widgets.
 ---
 
