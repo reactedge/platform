@@ -30,3 +30,7 @@ config_file = "agents/registry-agent.toml"
 [agents.configure-agent]
 description = "Maintain dependencies across the ReactEdge configure script and browser control panel."
 config_file = "agents/configure-agent.toml"
+
+[agents.npm-agent]
+description = "Prepare and verify ReactEdge widget npm packages."
+config_file = "agents/npm-agent.toml"

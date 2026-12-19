@@ -32,7 +32,6 @@ const requiredFiles = {
         "src/bootstrap/view/WidgetView.tsx",
         "src/bootstrap/WidgetWrapper.tsx",
         "src/bootstrap/ssr/render.tsx",
-        "src/bootstrap/widget-ssr-component.tsx",
     ],
     runtime: [
         "src/bootstrap/config/Config.ts",
@@ -41,7 +40,6 @@ const requiredFiles = {
         "src/bootstrap/view/WidgetView.tsx",
         "src/bootstrap/WidgetWrapper.tsx",
         "src/bootstrap/ssr/render.tsx",
-        "src/bootstrap/widget-ssr-component.tsx",
     ],
     "runtime-shadow": [
         "src/bootstrap/config/Config.ts",
@@ -110,7 +108,6 @@ const widgetSpecificFiles = new Set([
     "src/bootstrap/WidgetWrapper.tsx",
     "src/bootstrap/ssr/render.tsx",
     "src/bootstrap/widget-root.tsx",
-    "src/bootstrap/widget-ssr-component.tsx",
     "src/activity/Context/ActivityContextProvider.tsx",
     "src/npm/main.tsx",
 ]);
@@ -170,6 +167,12 @@ export class WidgetStructureValidator {
             ...requiredFiles[variant],
             ...sharedFiles,
         ]);
+        const preview = "src/bootstrap/ssr/WidgetComponent.tsx";
+        if (variant !== "runtime-shadow" &&
+            !existsSync(resolve(widgetRoot, preview)) &&
+            !existsSync(resolve(widgetRoot, "src/bootstrap/widget-ssr-component.tsx"))) {
+            missing.push(preview);
+        }
         const unexpected = this.findUnexpectedFiles(widgetRoot, variant);
 
         const comparison = this.compareCanonicalFiles(
