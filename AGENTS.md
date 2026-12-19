@@ -8,13 +8,23 @@ These mandatory rules apply to all platform changes, regardless of agent, skill,
 - **Quality:** Run applicable lint, strict TypeScript, build, and test checks for changed components; report actual results and do not treat unexecuted checks as passing.
 - **Deployment:** After every completed deployment, run the platform MCP workspace-structure validation operation and report its result. Discover the actual tool/schema rather than inventing an operation. 
 
-## Codex sub-agent delegation
+## Agent orchestration
 
-When the user requests delegated implementation work, the main Codex agent acts as the launcher using the roles registered in `.codex/config.toml`:
-
-- Delegate workspace registry and sample workspace definition maintenance to `registry-agent`.
-- Delegate widget creation or maintenance under `widgets/` to the matching specialist registered in `.codex/config.toml` and defined in `.codex/agents/widgets/` when available. Use `widget-agent` for general widget work.
-- Delegate Express service creation or maintenance under `widget-api/` to `widget-api-agent`.
-- For mixed tasks, delegate separable widget and widget API work to their respective agents, coordinate shared interfaces, and integrate their results. Avoid simultaneous edits to the same files.
-- Keep architecture decisions, cross-cutting changes, and final verification coordinated by the main agent. Do not claim a delegation or tool run occurred unless it actually did.
-
+- Identify the general and specialist skills applicable to the task before delegation.
+- Delegate using the roles registered in `.codex/config.toml`:
+  - Shared infrastructure under `packages/` to `platform-agent`,
+    except `packages/widget-registry/`.
+  - Registry implementation, workspace registries and sample
+    workspace definitions to `registry-agent`.
+  - Widget creation or maintenance under `widgets/` to the
+    matching specialist when available, otherwise `widget-agent`.
+  - Express service creation or maintenance under `widgets-api/`
+    to `widget-api-agent`.
+  - Configuration dependencies and control panel maintenance
+    to `configure-agent`.
+- Provide delegated agents with the task scope, applicable
+  skill references and acceptance criteria.
+- Delegated agents must follow applicable general and
+  specialist skills.
+- Keep architectural decisions, shared interfaces, integration
+  and final verification coordinated by the main agent.
