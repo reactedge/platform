@@ -11,7 +11,9 @@ services through MCP. For existing APIs, compare the affected paths with the
 template and preserve the service's domain contracts and stored data.
 
 For OpenAI prompts, structured generation and AI project delivery, also read
-.agents/skills/openai-api-service/SKILL.md.
+.agents/skills/openai-api-service/SKILL.md. Use Intent Discovery's Python
+code as a reference for the CDN prompt flow. Keep the implementation in
+the target TypeScript service.
 
 For API-backed dry runs, follow the skill's reviewer route guidance. Verify
 the CLI reaches the running service and report which checks ran, which were
