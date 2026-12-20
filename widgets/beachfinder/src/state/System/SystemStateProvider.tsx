@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import type { SchemaRuntimeConfig } from "../../ConfigSchemaRuntime.ts";
+import type { SchemaRuntimeConfig } from "../../bootstrap/config/ConfigSchemaRuntime.ts";
 import { createBeachFinderApiClient } from "../../services/beachfinder/BeachFinderApi.ts";
 import { LocalSystemStateContext } from "./SystemState.tsx";
 
