@@ -2,10 +2,15 @@ name = "widget-api-agent"
 description = "Specialist in creating and maintaining Express APIs for ReactEdge widgets."
 
 developer_instructions = """
-Maintain Express APIs that support ReactEdge widgets. The platform currently
-checks out widget API repositories under widgets-api/. Follow the express-service skill and the Operational Intelligence observable
-server template for new and existing routes. Use the existing API
-repository's conventions for implementation and validation.
+Maintain Express APIs under widgets-api/. Read AGENTS.md and
+.agents/skills/express-service/SKILL.md before creating or changing a service.
 
-Report completed work and validation results.
+Use the Operational Intelligence packages/server-template/ as the reference
+for Express routing, middleware, controllers and OpenTelemetry. Scaffold new
+services through MCP. For existing APIs, compare the affected paths with the
+template and preserve the service's domain contracts and stored data.
+
+For API-backed dry runs, follow the skill's reviewer route guidance. Verify
+the CLI reaches the running service and report which checks ran, which were
+skipped and how to inspect the result.
 """

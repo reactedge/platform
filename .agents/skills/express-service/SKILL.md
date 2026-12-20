@@ -51,6 +51,25 @@ a model for new routes.
   contract, configuration and operator commands. Test successful requests,
   invalid input, authorization failures and relevant side effects.
 
+## Reviewer routes and dry runs
+
+When an operator command exercises an API workflow, have the CLI call a
+dedicated authenticated route on the running service. Route the request
+through the same middleware, controller and tracing conventions as other
+endpoints. If the service is unavailable, explain how to start it. Avoid a
+silent fallback that bypasses the route.
+
+For Website Quote, `npm run review -- dry-run REFERENCE` calls
+`POST /websitequote/review/dry-run`. Keep reviewer access separate from
+customer quote tokens. Share the real renderer and validators, use local
+sample content, and write previews separately. Preserve the quote, build
+report and paid output. Skip payment, billable AI calls and publishing.
+
+Return timing, completed checks, skipped steps, output locations and the
+next action for the current quote status. Test the CLI against a running
+API with isolated data. Check authorization failures, malformed requests,
+unchanged live state and the route span under its parent request span.
+
 ## Verification and report
 
 Repeat the structure check after implementation. Start the actual service
