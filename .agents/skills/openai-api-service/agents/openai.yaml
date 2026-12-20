@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenAI for ReactEdge APIs"
+  short_description: "Design structured AI workflows and reviewable site builds"
+  default_prompt: "Use $openai-api-service to implement and verify an OpenAI workflow in a ReactEdge API."

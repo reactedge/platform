@@ -7,6 +7,8 @@ description: Create or maintain Express APIs in widgets-api/ using the Operation
 
 Follow the root AGENTS.md standards for new services and changes to existing routes.
 
+For OpenAI workflows, also follow the [OpenAI API service skill](../openai-api-service/SKILL.md).
+
 ## Source of truth
 
 Use `reactedge/operational-intelligence` → `packages/server-template/` for the
