@@ -165,20 +165,16 @@ The supplied files are starter integrations and can be adjusted to change widget
 
 ## 5. Add a widget locally
 
-The platform starts without any widgets. Add at least one widget before launching it locally:
+Install any widget from its standalone repository before launching the platform locally.
 
 ```bash
-mise run widget-install -- <widget-name> <version>
+mise run widgets-setup -- <widget-name>
 ```
 
-For example, to add four widgets, install each widget at its desired release tag:
-
-```bash
-mise run widget-install -- usp <version>
-mise run widget-install -- productgallery <version>
-mise run widget-install -- sizeguide <version>
-mise run widget-install -- megamenu <version>
-```
+This installs the latest stable tag into `widgets/<widget-name>`. To install
+a specific release, use `mise run widget-install -- <widget-name> <version>`.
+The installer replaces the destination directory after preparing the new
+checkout. Preserve any local changes before running it.
 
 API repositories are managed separately under `widgets-api/`:
 
@@ -290,8 +286,6 @@ Enable the widgets you want to use:
 bin/magento config:set reactedge/megamenu/enabled 1
 
 bin/magento config:set reactedge/productgallery/enabled 1
-
-bin/magento config:set reactedge/usp/enabled 1
 ```
 
 Flush the cache:
@@ -311,7 +305,6 @@ Inspect widget configuration:
 ```bash
 bin/magento config:show reactedge/productgallery/enabled
 bin/magento config:show reactedge/megamenu/enabled
-bin/magento config:show reactedge/usp/enabled
 ```
 ---
 
@@ -323,8 +316,6 @@ Disable the widgets you don't want to use:
 bin/magento config:set reactedge/megamenu/enabled 0
 
 bin/magento config:set reactedge/productgallery/enabled 0
-
-bin/magento config:set reactedge/usp/enabled 0
 ```
 
 Flush the cache:
