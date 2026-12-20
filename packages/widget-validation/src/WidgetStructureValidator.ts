@@ -1,5 +1,6 @@
 import {
     existsSync,
+    lstatSync,
     readdirSync,
     readFileSync,
 } from "node:fs";
@@ -22,8 +23,7 @@ import { getWidgetType } from "@reactedge/widget-preset/widgetType";
  *
  * - runtime-shadow:
  *   A runtime-integrated widget rendered inside a Shadow DOM host.
- *   Shadow widgets are not required to provide SSR support because their
- *   rendering model depends on a browser-owned ShadowRoot.
+ *   Shadow widgets must expose the same public SSR API as other variants.
  */
 const requiredFiles = {
     standard: [
@@ -169,6 +169,9 @@ export class WidgetStructureValidator {
         const missing = this.findMissingFiles(widgetRoot, [
             ...requiredFiles[variant],
             ...sharedFiles,
+            "api/ssr.tsx",
+            "api/types/index.d.ts",
+            "api/types/ssr.d.ts",
         ]);
         const unexpected = this.findUnexpectedFiles(widgetRoot, variant);
 
@@ -238,7 +241,10 @@ export class WidgetStructureValidator {
         files: readonly string[],
     ): string[] {
         return files.filter(
-            file => !existsSync(resolve(root, file)),
+            file => {
+                const path = resolve(root, file);
+                return !(existsSync(path) && lstatSync(path).isFile());
+            },
         );
     }
 
