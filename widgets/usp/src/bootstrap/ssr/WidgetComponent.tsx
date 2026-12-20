@@ -1,4 +1,4 @@
-import {WidgetView} from "./view/WidgetView.tsx";
+import {WidgetView} from "../view/WidgetView.tsx";
 interface WidgetRootProps {
     contract: unknown;
     hostElement?: HTMLElement;
