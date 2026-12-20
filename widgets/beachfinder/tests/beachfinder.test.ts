@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
-import { parseConfig } from "../src/ConfigSchema.ts";
-import { parseRuntimeConfig } from "../src/ConfigSchemaRuntime.ts";
+import { parseConfig } from "../src/bootstrap/config/ConfigSchema.ts";
+import { parseRuntimeConfig } from "../src/bootstrap/config/ConfigSchemaRuntime.ts";
 import {
     BeachFinderApiError,
     createBeachFinderApiClient,

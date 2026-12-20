@@ -1,5 +1,6 @@
+import { SearchForm } from "./SearchForm.tsx";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import type { WidgetConfig } from "../Config.ts";
+import type { WidgetConfig } from "../bootstrap/config/Config.ts";
 import { BeachFinderApiError, type BeachSearchResponse } from "../services/beachfinder/BeachFinderApi.ts";
 import { useSystemState } from "../state/System/useSystemState.ts";
 
@@ -76,42 +77,15 @@ export function WidgetBeachfinder({ config }: Props) {
 
     return (
         <section className="beachfinder" aria-labelledby="beachfinder-title">
-            <header className="beachfinder__header">
-                <p className="beachfinder__eyebrow">Find your coast</p>
-                <h2 id="beachfinder-title" data-beachfinder-title>{config.data.title}</h2>
-                {config.data.description && <p>{config.data.description}</p>}
-            </header>
-            <form className="beachfinder__form" onSubmit={submitSearch}>
-                <label htmlFor="beachfinder-postcode">UK postcode</label>
-                <input
-                    id="beachfinder-postcode"
-                    name="postcode"
-                    autoComplete="postal-code"
-                    required
-                    maxLength={10}
-                    placeholder="e.g. BN1 1AA"
-                    value={postcode}
-                    onChange={(event) => setPostcode(event.currentTarget.value)}
-                />
-                <label htmlFor="beachfinder-radius">Search radius</label>
-                <div className="beachfinder__radius">
-                    <input
-                        id="beachfinder-radius"
-                        name="radiusMiles"
-                        type="number"
-                        min="1"
-                        max="100"
-                        step="1"
-                        required
-                        value={radiusMiles}
-                        onChange={(event) => setRadiusMiles(Number(event.currentTarget.value))}
-                    />
-                    <span>miles</span>
-                </div>
-                <button type="submit" disabled={loading || postcode.trim().length === 0 || radiusMiles < 1 || radiusMiles > 100}>
-                    {loading ? "Searching…" : "Find beaches"}
-                </button>
-            </form>
+            <SearchForm
+                data={config.data}
+                postcode={postcode}
+                radiusMiles={radiusMiles}
+                loading={loading}
+                setPostcode={setPostcode}
+                setRadiusMiles={setRadiusMiles}
+                submitSearch={submitSearch}
+            />
             <div className="beachfinder__output" aria-live="polite" aria-busy={loading}>
                 <SearchOutput loading={loading} error={error} results={results} />
             </div>
