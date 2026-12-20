@@ -49,3 +49,25 @@ Use one PR per item and record the result of the check.
 9. **Review package preview files separately.** The current validator rejects
    Website Quote's `api/ssr.tsx` and `api/types`. Agree which files each variant
    supports. Check a valid preview and an unexpected file against that list.
+
+## Widget installation
+
+10. **Allow installed widgets to fetch development branches.** The installer
+    uses `git clone --depth 1 --branch="$tag"`, which limits the default fetch
+    to the release tag. In `widgets/quote`, `git fetch origin` succeeded but
+    `git switch --track origin/fix/ssr-contract` failed with `invalid reference`
+    even though the branch existed on GitHub.
+
+    Keep the requested tag checked out and configure future fetches to include
+    remote branches. For an existing installation, run these commands inside
+    the widget repository.
+
+    ```bash
+    git remote set-branches origin '*'
+    git fetch origin
+    git switch --track origin/fix/ssr-contract
+    ```
+
+    Verify with a fresh tagged install. Confirm HEAD matches the requested
+    tag, then fetch and switch to an existing remote branch without manually
+    changing the fetch configuration. Confirm the local branch tracks origin.
