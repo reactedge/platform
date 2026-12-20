@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
+import { ReactEdgeRoot } from "@reactedge/filesystem/reactedgeRoot";
 import type { McpServer } from "@modelcontextprotocol/server";
 
 import { registerListWidgetsTool } from "../tools/listWidgets";
@@ -191,8 +193,17 @@ test("validate_structure exposes the current public tool contract", () => {
     assert.deepEqual(Object.keys(tool.config.inputSchema ?? {}), ["widget"]);
 });
 
-test("a widget capability is exposed through the reactedge resource contract", async () => {
-    const widget = "usp";
+test("a widget capability is exposed through the reactedge resource contract", async t => {
+    const widget = "sample";
+    const capability = { description: "Sample widget" };
+    const root = await mkdtemp(resolve(tmpdir(), "reactedge-resource-"));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    t.mock.method(ReactEdgeRoot, "get", () => root);
+
+    const directory = resolve(root, "widgets", widget);
+    await mkdir(directory, { recursive: true });
+    await writeFile(resolve(directory, "capability.json"), JSON.stringify(capability));
+
     const server = new RecordingServer();
 
     registerWidgetResource(server.asMcpServer(), widget);
@@ -202,17 +213,7 @@ test("a widget capability is exposed through the reactedge resource contract", a
     assert.equal(resource.uri, `reactedge://widgets/${widget}`);
     assert.equal(resource.config.mimeType, "application/json");
 
-    const capabilityPath = resolve(
-        process.cwd(),
-        "widgets",
-        widget,
-        "capability.json",
-    );
-    const capability = JSON.parse(
-        await readFile(capabilityPath, "utf8"),
-    ) as Record<string, unknown>;
-
-    assert.equal(resource.config.title, capability.title ?? widget);
+    assert.equal(resource.config.title, widget);
     assert.equal(resource.config.description, capability.description);
 
     const result = await resource.handler(
