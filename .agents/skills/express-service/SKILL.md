@@ -1,30 +1,60 @@
 ---
 name: express-service
-description: Create an Express service under ReactEdge platform widgets-api/ using the Operational Intelligence MCP scaffold.
+description: Create or maintain Express APIs in widgets-api/ using the Operational Intelligence observable server template.
 ---
 
-# Express service creation
+# Express services
 
-Use when creating a new Express service in `reactedge/platform/widgets-api/`.
-Follow the mandatory root `AGENTS.md` standards.
+Follow the root AGENTS.md standards for new services and changes to existing routes.
 
-## Sources of truth
+## Source of truth
 
-- Destination: `reactedge/platform/widgets-api/<service-name>`.
-- Scaffold: the Express service creation operation exposed by the Operational Intelligence MCP associated with `reactedge/operational-intelligence`. Discover its real schema and output; do not invent tool names or parameters.
-- Implementation conventions: established patterns in `reactedge/platform/widgets-api/`. Do not substitute conventions from unrelated platform areas.
+Use `reactedge/operational-intelligence` → `packages/server-template/` for the
+Express structure and request tracing. Inspect the template and its status route
+alongside the installed APIs in `widgets-api/`. Existing service-specific code
+can supply domain conventions, but a route that bypasses the template is not
+a model for new routes.
 
-## Procedure
+## Before editing
 
-1. Establish widgets-api name, responsibility, API routes/contracts, dependencies, configuration, and expected behavior.
-2. Inspect existing platform widgets-api and discover the Operational Intelligence MCP Express scaffold operation and its arguments.
-3. Invoke MCP to scaffold under `widgets-api/<api-service-name>`; verify the target and avoid overwriting unrelated files. Do not manually recreate the scaffold.
-4. Run an MCP service-structure validator if available. If not, inspect against the documented scaffold contract and explicitly report that MCP validation was unavailable.
-5. Implement service behavior while retaining the scaffold's route, middleware, error handling, configuration, and lifecycle separation.
-6. Follow existing `widgets-api/` patterns for logging, telemetry, health checks, shutdown, and dependency injection where applicable.
-7. Add typed request/response contracts, input validation, error handling, and tests without embedding credentials or environment-specific endpoints.
-8. Re-run MCP service-structure validation if available after implementation. Verify actual service startup, endpoint behavior, and global engineering standards.
+1. Establish the service name, port, responsibilities, routes, authentication,
+   request and response types, dependencies and configuration.
+2. Discover the Operational Intelligence MCP scaffold and any service-structure
+   validator. Check the actual schema and output location. The current
+   `create_server` operation accepts `name` and `port` and generates a directory
+   relative to the MCP server root. Do not invent a destination argument.
+3. For a **new service**, invoke the MCP scaffold. Verify its output and place
+   the generated service in `widgets-api/<service-name>/` without overwriting
+   existing work. Do not recreate the template by hand.
+4. For an **existing service**, compare its startup, middleware, router,
+   controller and observability files with the canonical template. Keep its
+   contracts and data intact. Do not scaffold over it.
+5. Run the MCP structure validator if available. Otherwise check the template
+   files directly and report that the validator was unavailable.
 
-## Completion report
+## Implement a route
 
-Report service path, MCP scaffold and validation results, implemented routes/contracts, configuration changes, and verification outcomes required by `AGENTS.md`. Mark unexecuted checks as not run.
+- Keep startup in `src/lib/server.ts`. In `src/lib/initilisers/index.ts`, set up
+  telemetry and the request operation, then access middleware and route
+  registration. Preserve health checks, lifecycle and shutdown handling.
+- Configure parsing and access controls in `src/access/` or route middleware.
+  For signed webhooks preserve the original bytes before JSON parsing.
+- Register routers in `src/routes/index.ts`. Mount them using
+  `config.route.servicePrefix` and inject their dependencies. Follow
+  `src/routes/status-router.ts` for `createRouteOperationMiddleware`.
+- Use typed handlers in `src/controller/` for validation, responses and error
+  handling. Keep business logic in the service layer. Follow
+  `src/controller/status-handler.ts` for the child operation. Complete it on
+  success and failure, including early exits. Keep credentials, private payloads
+  and raw provider errors out of logs, spans and responses.
+- Keep environment-specific configuration outside handlers. Document the
+  contract, configuration and operator commands. Test successful requests,
+  invalid input, authorization failures and relevant side effects.
+
+## Verification and report
+
+Repeat the structure check after implementation. Start the actual service
+with isolated test data, exercise its health and changed routes, and verify
+request and route tracing. Run applicable AGENTS.md checks. Report the service
+path, scaffold or existing-service comparison, validation results, route and
+configuration changes, checks run and any unexecuted checks.
