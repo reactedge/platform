@@ -6,7 +6,7 @@ description: ReactEdge widget npm entry points, TypeScript declarations, packagi
 # Widget npm packages
 
 - **npm root** — `api/package.ts` exports `Widget` from `src/bootstrap/view/Widget.tsx`. Declare the actual options and all root exports in `api/types/index.d.ts`. Follow the shared rule for [package compatibility](../common/SKILL.md#package-compatibility).
-- **npm preview** — When publishing `./ssr`, pair `api/ssr.tsx` with `api/types/ssr.d.ts`. The entry re-exports the widget’s `WidgetComponent` from its bootstrap module. Only expose this subpath when the widget supplies a server preview. This React component takes props.
+- **npm preview** — Every variant must expose `./ssr`. Keep `api/ssr.tsx` to a single line, `export { WidgetComponent } from "../src/bootstrap/ssr/WidgetComponent.tsx";`. Declare the component’s props in `api/types/ssr.d.ts`.
 - Keep declarations for every public JavaScript entry under `api/types/` so TypeScript resolves implementation imports correctly. CSS assets are separate.
 
 ## Shared npm packaging

@@ -32,7 +32,6 @@ const requiredFiles = {
         "src/bootstrap/view/WidgetView.tsx",
         "src/bootstrap/WidgetWrapper.tsx",
         "src/bootstrap/ssr/render.tsx",
-        "src/bootstrap/widget-ssr-component.tsx",
     ],
     runtime: [
         "src/bootstrap/config/Config.ts",
@@ -41,7 +40,6 @@ const requiredFiles = {
         "src/bootstrap/view/WidgetView.tsx",
         "src/bootstrap/WidgetWrapper.tsx",
         "src/bootstrap/ssr/render.tsx",
-        "src/bootstrap/widget-ssr-component.tsx",
     ],
     "runtime-shadow": [
         "src/bootstrap/config/Config.ts",
@@ -68,6 +66,7 @@ const sharedFiles = [
     "api/package.ts",
 
     "src/bootstrap/view/Widget.tsx",
+    "src/bootstrap/ssr/WidgetComponent.tsx",
 
     "src/bootstrap/widget-root.tsx",
 
@@ -110,7 +109,7 @@ const widgetSpecificFiles = new Set([
     "src/bootstrap/WidgetWrapper.tsx",
     "src/bootstrap/ssr/render.tsx",
     "src/bootstrap/widget-root.tsx",
-    "src/bootstrap/widget-ssr-component.tsx",
+    "src/bootstrap/ssr/WidgetComponent.tsx",
     "src/activity/Context/ActivityContextProvider.tsx",
     "src/npm/main.tsx",
 ]);
@@ -224,6 +223,7 @@ export class WidgetStructureValidator {
             "src/Widget.tsx",
             "src/WidgetView.tsx",
             "src/ssr/render.tsx",
+            "src/bootstrap/widget-ssr-component.tsx",
         ];
         unexpected.push(
             ...removedPaths.filter(path => existsSync(resolve(widgetRoot, path))),
