@@ -13,9 +13,9 @@ For OpenAI workflows, also follow the [OpenAI API service skill](../openai-api-s
 
 Use `reactedge/operational-intelligence` → `packages/server-template/` for the
 Express structure and request tracing. Inspect the template and its status route
-alongside the installed APIs in `widgets-api/`. Existing service-specific code
-can supply domain conventions, but a route that bypasses the template is not
-a model for new routes.
+alongside the installed APIs in `widgets-api/`. The status route has no business domain.
+Compare the domain layout with `widgets-api/beachfinder/src/model/beachfinder/`
+or `widgets-api/vocabularytrainer/src/model/words/`.
 
 ## Before editing
 
@@ -34,6 +34,18 @@ a model for new routes.
 5. Run the MCP structure validator if available. Otherwise check the template
    files directly and report that the validator was unavailable.
 
+## Organize service code
+
+- Keep `src/index.ts` and `src/config.ts` at the source root. Put operator
+  commands in `src/cli/` and shared server infrastructure in `src/lib/`.
+- Group business rules, types, persistence and provider integrations by
+  responsibility under `src/model/<domain>/`. Use the singular `model`.
+  A small service can use one domain. Website Quote separates `quote/`,
+  `build/` and `publication/` so reviewers can follow each stage.
+- For existing services, trace a request from router to controller to model.
+  Check the source root for misplaced business logic. When moving modules,
+  update imports, asset paths relative to the module, CLI scripts and tests.
+
 ## Implement a route
 
 - Keep startup in `src/lib/server.ts`. In `src/lib/initilisers/index.ts`, set up
@@ -45,7 +57,7 @@ a model for new routes.
   `config.route.servicePrefix` and inject their dependencies. Follow
   `src/routes/status-router.ts` for `createRouteOperationMiddleware`.
 - Use typed handlers in `src/controller/` for validation, responses and error
-  handling. Keep business logic in the service layer. Follow
+  handling. Delegate business logic to the model. Follow
   `src/controller/status-handler.ts` for the child operation. Complete it on
   success and failure, including early exits. Keep credentials, private payloads
   and raw provider errors out of logs, spans and responses.
@@ -74,7 +86,7 @@ unchanged live state and the route span under its parent request span.
 
 ## Verification and report
 
-Repeat the structure check after implementation. Start the actual service
+Check the template files and domain layout again after implementation. Start the actual service
 with isolated test data, exercise its health and changed routes, and verify
 request and route tracing. Run applicable AGENTS.md checks. Report the service
 path, scaffold or existing-service comparison, validation results, route and

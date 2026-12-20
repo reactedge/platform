@@ -35,8 +35,9 @@ When available, inspect these files under `services/intent-engine/`:
   HTTPS URL, a timeout and an HTTP status check. Never accept a prompt URL
   from customer input. Validate the JSON before calling the model.
 - Website Quote uses one local, unversioned `cdn/website/prompt.json` under
-  `widgets-api/websitequote/`. In `src/builder.ts`, `instructions()` joins the
-  array and `prompt()` pairs it with the approved brief. In `src/build.ts`,
+  `widgets-api/websitequote/`. In `src/model/build/builder.ts`, `instructions()`
+  joins the array and `prompt()` pairs it with the approved brief.
+  In `src/model/build/build.ts`,
   `build()` saves a private snapshot, verifies it with `readPrompt()` and
   calls `generate()`. Only a validated plan reaches the renderer.
 - Test the connection with a mocked provider. Change an instruction in a
