@@ -145,7 +145,7 @@ test("validate_contract exposes the current public tool contract", () => {
     );
 });
 
-test("validate_contract loads the bootstrap schema before legacy schemas", async t => {
+test("validate_contract only loads the bootstrap config schema", async t => {
     const root = await mkdtemp(resolve(tmpdir(), "reactedge-contract-"));
     t.after(() => rm(root, {recursive: true, force: true}));
     t.mock.method(ReactEdgeRoot, "get", () => root);
@@ -156,7 +156,7 @@ test("validate_contract loads the bootstrap schema before legacy schemas", async
     const server = new RecordingServer();
     registerValidateContractTool(server.asMcpServer());
     const validate = () => getTool(server, "validate_contract").handler({widget: "sample", contract: {}});
-    assert.equal(textPayload(await validate()).valid, true);
+    assert.equal(textPayload(await validate()).error, "Unknown widget: sample");
     await writeFile(resolve(config, "ConfigSchema.ts"), `
         export const WidgetConfigSchema = {
             safeParse: () => ({success: false, error: {issues: [{path: ["integration", "requires"], message: "Required"}]}})

@@ -11,13 +11,11 @@ async function getWidgetSchema(widget: string) {
         throw new Error(`Invalid widget name: ${widget}`);
     }
 
-    const source = resolve(ReactEdgeRoot.get(), 'widgets', widget, 'src');
-    const schemaPath = [
-        resolve(source, 'bootstrap', 'config', 'ConfigSchema.ts'),
-        resolve(source, 'ConfigSchema.ts'),
-    ].find(path => existsSync(path));
+    const schemaPath = resolve(
+        ReactEdgeRoot.get(), 'widgets', widget, 'src', 'bootstrap', 'config', 'ConfigSchema.ts',
+    );
 
-    if (!schemaPath) {
+    if (!existsSync(schemaPath)) {
         throw new Error(`Unknown widget: ${widget}`);
     }
 
