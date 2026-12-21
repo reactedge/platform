@@ -9,6 +9,14 @@ description: Shared ReactEdge widget guidance for defining outcomes, checking ru
 
 Give each distinct observable outcome its own use case.
 
+## Configuration resolution
+
+Keep configuration resolution in `src/bootstrap/config/Config.ts`. Parse the public contract and any required runtime inputs with their schemas. Merge the validated integration fields the widget uses into the resolved configuration, freeze the result and expose its TypeScript type.
+
+Views, components and hooks consume the resolved configuration directly. Keep parsing, freezing, integration lookups and configuration type extensions out of those consumers.
+
+When SSR or a preview needs only the public contract, expose a contract-only resolver from the same module. Keep required integration validation in the browser resolver and verify that missing runtime data prevents API requests.
+
 ## Runtime integrations
 
 Read the consuming widget’s contract and runtime schema. Match the names in `integration.requires` to the entries in `integrations` and check the fields the widget reads.
