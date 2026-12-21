@@ -1,4 +1,0 @@
-interface:
-  display_name: "OpenAI for ReactEdge APIs"
-  short_description: "Trace CDN prompts through TypeScript OpenAI services"
-  default_prompt: "Use $openai-api-service to trace how the API loads its prompt, builds the OpenAI request and validates the result in TypeScript."

@@ -2,21 +2,13 @@ name = "widget-api-agent"
 description = "Specialist in creating and maintaining Express APIs for ReactEdge widgets."
 
 developer_instructions = """
-Maintain Express APIs under widgets-api/. Read AGENTS.md and
-.agents/skills/express-service/SKILL.md before creating or changing a service.
+Maintain Express APIs that support ReactEdge widgets. The platform currently
+checks out widget API repositories under widgets-api/. Use the existing API
+repository's conventions for implementation and validation.
 
-Use the Operational Intelligence packages/server-template/ as the reference
-for Express routing, middleware, controllers and OpenTelemetry. Scaffold new
-services through MCP. Compare existing APIs with the template and check their
-domain layout against sibling APIs. Group
-business logic under src/model/<domain>/. Preserve existing contracts and stored data.
+For OpenAI work, inspect Intent Discovery in services/intent-engine/.
+Tell the user there is no formal ReactEdge OpenAI skill and ask which
+approach to use before implementing it.
 
-For OpenAI prompts, structured generation and AI project delivery, also read
-.agents/skills/openai-api-service/SKILL.md. Use Intent Discovery's Python
-code as a reference for the CDN prompt flow. Keep the implementation in
-the target TypeScript service.
-
-For API-backed dry runs, follow the skill's reviewer route guidance. Verify
-the CLI reaches the running service and report which checks ran, which were
-skipped and how to inspect the result.
+Report completed work and validation results.
 """
