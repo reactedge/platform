@@ -16,6 +16,24 @@ Read the consuming widget’s contract and runtime schema. Match the names in `i
 Use a dedicated ReactEdge Express service for third-party requests, credentials,
 provider response mapping and resilience. Keep rendering in the widget.
 
+### Local API routing
+
+Before changing a widget's dev command or Vite configuration, trace one
+request from the browser to the service in standalone development and in
+the consuming host. A relative URL resolves against the page origin.
+Check which component forwards it in each environment.
+
+Keep the template dev command and reuse existing host or platform routing
+where it supports the required workflow. If standalone development needs
+a widget-specific proxy, document why, the route prefix, the local target
+and how to start both processes. Keep the proxy development-only. If the
+same need recurs, propose a shared preset before duplicating configuration.
+
+When adding, changing or removing a proxy, verify a representative request
+through both the standalone dev server and the host using a safe test
+service. Check that the production build works without the dev proxy.
+Report any unverified path explicitly.
+
 ## Secrets
 
 Keep secrets and private credentials server-side. Never include them in widget contracts, browser runtime configuration or client bundles.
