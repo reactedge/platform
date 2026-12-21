@@ -54,4 +54,8 @@ export interface ReactEdgeRuntimeIntegrations {
     readonly magentoGraphql?: {
         readonly api: string;
     };
+
+    readonly websiteQuoteApi?: {
+        readonly baseUrl: string;
+    };
 }
