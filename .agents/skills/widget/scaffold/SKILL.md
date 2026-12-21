@@ -7,7 +7,7 @@ description: Scaffold ReactEdge widgets through MCP and validate their template 
 
 ## Create a widget
 
-1. Use `packages/widget-template/` as the canonical widget template.
+1. Use `packages/widget-template/` as the canonical widget template. Keep every script name and command from `packages/widget-template/package.json.template` unchanged when adapting the widget.
 2. Discover the ReactEdge MCP widget creation operation and its schema. Use that operation to generate the requested widget variant.
 3. Validate the generated widget with the MCP widget structure validator. Resolve structural failures before adapting the scaffold.
 

@@ -383,3 +383,29 @@ test('existing stores require their own registry and new stores use the sample',
         rmSync(root, { recursive: true, force: true });
     }
 });
+
+test('Website Quote publishes only its configured public API base URL to the consuming widget', () => {
+    const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
+    try {
+        writeWorkspaceSample(root);
+        for (const dir of ['widgets/websitequote', 'widgets/usp', 'packages/widget-template/runtime']) {
+            mkdirSync(join(root, dir, 'public'), { recursive: true });
+        }
+        writeFileSync(join(root, '.env.fr'), 'SITEURL=https://example.org\n');
+        const config = { ...readConfiguration(root, 'fr'), targetRoot: join(root, 'site') };
+        assert.equal(config.websiteQuoteApiBaseUrl, 'http://127.0.0.1:8096');
+        const websiteQuoteApiBaseUrl = 'https://quotes.example.org/api///';
+        const preview = applyConfiguration(root, { ...config, websiteQuoteApiBaseUrl });
+        assert.ok(preview.changed.includes('widgets/websitequote/public/reactedge-runtime.json'));
+        const runtime = (dir: string) => JSON.parse(readFileSync(join(root, dir, 'public/reactedge-runtime.json'), 'utf8'));
+        assert.deepEqual(runtime('widgets/websitequote').integrations.websiteQuoteApi, { baseUrl: 'https://quotes.example.org/api' });
+        assert.equal(runtime('widgets/usp').integrations.websiteQuoteApi, undefined);
+        assert.equal(runtime('packages/widget-template/runtime').integrations.websiteQuoteApi, undefined);
+        assert.equal(readConfiguration(root, 'fr').websiteQuoteApiBaseUrl, websiteQuoteApiBaseUrl);
+        for (const url of ['ftp://example.org', 'https://user:pass@example.org', 'https://example.org?token=x', 'https://example.org#x']) {
+            assert.throws(() => previewConfiguration(root, { ...config, websiteQuoteApiBaseUrl: url }), /Website Quote API URL/);
+        }
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+});

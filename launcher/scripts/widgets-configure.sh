@@ -160,6 +160,22 @@ NODE
     exit 1
 fi
 
+prompt \
+    "Website Quote API base URL" \
+    WEBSITEQUOTE_API_BASE_URL \
+    "http://127.0.0.1:8096"
+
+WEBSITEQUOTE_API_JSON=$(node --experimental-strip-types --input-type=module - \
+    "$ROOT/launcher/control-panel/configuration.ts" "$WEBSITEQUOTE_API_BASE_URL" <<'NODE'
+const { websiteQuoteApi } = await import(process.argv[2]);
+try {
+    process.stdout.write(JSON.stringify(websiteQuoteApi(process.argv[3])));
+} catch (error) {
+    console.error(error.message);
+    process.exit(1);
+}
+NODE
+)
 
 REACTEDGE_ROOT="$(dirname "$TARGET_ROOT")/reactedge"
 
@@ -356,12 +372,18 @@ for dir in "$ROOT"/widgets/*; do
     \"vocabularytrainerApi\": $VOCABULARYTRAINER_API_JSON"
         fi
 
+        WEBSITEQUOTE_API_CONFIG=""
+        if [[ "$WIDGET_NAME" == "websitequote" ]]; then
+            WEBSITEQUOTE_API_CONFIG=",
+    \"websiteQuoteApi\": $WEBSITEQUOTE_API_JSON"
+        fi
+
         cat > "$dir/public/reactedge-runtime.json" <<EOF
 {
   "integrations": {
     "magentoGraphql": {
       "api": "$SITEURL/graphql"
-    }$CMSBLOCK_API_CONFIG$VOCABULARYTRAINER_API_CONFIG$INTENT_API_CONFIG$GOOGLE_API_CONFIG$CLOUDFLARE_TURNSTILE_CONFIG
+    }$CMSBLOCK_API_CONFIG$VOCABULARYTRAINER_API_CONFIG$WEBSITEQUOTE_API_CONFIG$INTENT_API_CONFIG$GOOGLE_API_CONFIG$CLOUDFLARE_TURNSTILE_CONFIG
   },
   "context": {
     "storeCode": "$STORE_CODE",
@@ -416,6 +438,7 @@ INTENT_DISCOVERY_ENABLED=$INTENT_DISCOVERY_ENABLED
 CMSBLOCK_ENABLED=$CMSBLOCK_ENABLED
 CMSBLOCK_API_BASE_URL="$CMSBLOCK_API_BASE_URL"
 VOCABULARYTRAINER_API_BASE_URL='$VOCABULARYTRAINER_API_BASE_URL'
+WEBSITEQUOTE_API_BASE_URL='$WEBSITEQUOTE_API_BASE_URL'
 SELLER_LISTING_ENABLED=$SELLER_LISTING_ENABLED
 DEFAULT_SELLER_ID="${DEFAULT_SELLER_ID:-}"
 CLOUDFLARE_TURNSTILE_ENABLED=$CLOUDFLARE_TURNSTILE_ENABLED

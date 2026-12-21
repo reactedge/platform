@@ -12,11 +12,7 @@ async function getWidgetSchema(widget: string) {
     }
 
     const schemaPath = resolve(
-        ReactEdgeRoot.get(),
-        'widgets',
-        widget,
-        'src',
-        'ConfigSchema.ts',
+        ReactEdgeRoot.get(), 'widgets', widget, 'src', 'bootstrap', 'config', 'ConfigSchema.ts',
     );
 
     if (!existsSync(schemaPath)) {

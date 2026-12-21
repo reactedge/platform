@@ -22,6 +22,7 @@ async function buildPreview(build, out) {
   // A second library build keeps browser-only mounting code out of the preview.
   await build({
     configFile: false,
+    resolve: { alias: { "@reactedge": resolve(import.meta.dirname, "..") } },
     publicDir: false,
     build: {
       outDir: out,

@@ -145,6 +145,26 @@ test("validate_contract exposes the current public tool contract", () => {
     );
 });
 
+test("validate_contract only loads the bootstrap config schema", async t => {
+    const root = await mkdtemp(resolve(tmpdir(), "reactedge-contract-"));
+    t.after(() => rm(root, {recursive: true, force: true}));
+    t.mock.method(ReactEdgeRoot, "get", () => root);
+    const source = resolve(root, "widgets", "sample", "src");
+    const config = resolve(source, "bootstrap", "config");
+    await mkdir(config, {recursive: true});
+    await writeFile(resolve(source, "ConfigSchema.ts"), "export const WidgetConfigSchema = {safeParse: () => ({success: true})};");
+    const server = new RecordingServer();
+    registerValidateContractTool(server.asMcpServer());
+    const validate = () => getTool(server, "validate_contract").handler({widget: "sample", contract: {}});
+    assert.equal(textPayload(await validate()).error, "Unknown widget: sample");
+    await writeFile(resolve(config, "ConfigSchema.ts"), `
+        export const WidgetConfigSchema = {
+            safeParse: () => ({success: false, error: {issues: [{path: ["integration", "requires"], message: "Required"}]}})
+        };
+    `);
+    assert.deepEqual(textPayload(await validate()).issues, [{path: "integration.requires", message: "Required"}]);
+});
+
 test("validate_contract rejects path traversal as a controlled MCP error", async () => {
     const server = new RecordingServer();
     registerValidateContractTool(server.asMcpServer());

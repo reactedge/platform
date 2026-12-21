@@ -9,7 +9,9 @@
     "build:ssr": "vite build -c vite.npm.config.ts",
     "analyze": "ANALYZE=true vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:package": "node ../../packages/widget-build/shared-resources/widget-preset/packageWidget.mjs",
+    "test:package": "npm run build:package && node scripts/test-package.mjs"
   },
   "dependencies": {
     "zod": "^4.4.3"

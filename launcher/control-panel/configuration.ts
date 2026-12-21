@@ -17,6 +17,7 @@ const defaults = {
     cmsblockEnabled: false,
     cmsblockApiBaseUrl: 'http://127.0.0.1:4191',
     vocabularytrainerApiBaseUrl: 'http://localhost:8000',
+    websiteQuoteApiBaseUrl: 'http://127.0.0.1:8096',
     sellerListingEnabled: false,
     defaultSellerId: 'default-seller',
     turnstileEnabled: false,
@@ -90,6 +91,7 @@ export function readConfiguration(root: string, storeCode: string, includeStoreE
         cmsblockEnabled: enabled('CMSBLOCK_ENABLED', false),
         cmsblockApiBaseUrl: env.CMSBLOCK_API_BASE_URL || defaults.cmsblockApiBaseUrl,
         vocabularytrainerApiBaseUrl: env.VOCABULARYTRAINER_API_BASE_URL || defaults.vocabularytrainerApiBaseUrl,
+        websiteQuoteApiBaseUrl: env.WEBSITEQUOTE_API_BASE_URL || defaults.websiteQuoteApiBaseUrl,
         sellerListingEnabled: enabled('SELLER_LISTING_ENABLED', false),
         defaultSellerId: env.DEFAULT_SELLER_ID || defaults.defaultSellerId,
         turnstileEnabled: enabled('CLOUDFLARE_TURNSTILE_ENABLED', false),
@@ -132,7 +134,11 @@ export function retainAdvancedSsrSettings(root: string, input: unknown): unknown
 
 function configurationFields(input: unknown): Configuration {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Expected a configuration object.');
-    const source = { vocabularytrainerApiBaseUrl: defaults.vocabularytrainerApiBaseUrl, ...input } as Record<string, unknown>;
+    const source = {
+        vocabularytrainerApiBaseUrl: defaults.vocabularytrainerApiBaseUrl,
+        websiteQuoteApiBaseUrl: defaults.websiteQuoteApiBaseUrl,
+        ...input,
+    } as Record<string, unknown>;
     for (const key of Object.keys(defaults)) {
         const value = source[key];
         if (typeof value !== typeof defaults[key as keyof Configuration]) throw new Error(`Invalid ${key}.`);
@@ -156,7 +162,16 @@ function validateAdditionalHost(host: string): void {
     }
 }
 
+export function websiteQuoteApi(value: string) {
+    const invalid = new Error('Website Quote API URL must be an HTTP(S) base URL without credentials, query or fragment.');
+    if (!/^https?:\/\//i.test(value) || /[\s'?#]/.test(value) || !URL.canParse(value)) throw invalid;
+    const url = new URL(value);
+    if (url.username || url.password) throw invalid;
+    return { baseUrl: url.href.replace(/\/+$/, '') };
+}
+
 function validateServiceUrls(config: Configuration): void {
+    websiteQuoteApi(config.websiteQuoteApiBaseUrl);
     if (config.cmsblockEnabled && !config.cmsblockApiBaseUrl.trim()) {
         throw new Error('CMSBlock API URL is required when CMSBlock is enabled.');
     }
@@ -228,6 +243,7 @@ function runtimeGenerator(c: Configuration, siteUrl: string) {
 }
 
 function widgetIntegrations(c: Configuration, widgetName: string): Record<string, object> {
+    if (widgetName === 'websitequote') return { websiteQuoteApi: websiteQuoteApi(c.websiteQuoteApiBaseUrl) };
     if (widgetName === 'vocabularytrainer') {
         return { vocabularytrainerApi: { baseUrl: c.vocabularytrainerApiBaseUrl.trim().replace(/\/+$/, '') } };
     }
@@ -274,6 +290,7 @@ function storeEnvironment(c: Configuration, siteUrl: string, allowedHosts: strin
         CMSBLOCK_ENABLED: bool(c.cmsblockEnabled),
         CMSBLOCK_API_BASE_URL: c.cmsblockEnabled ? c.cmsblockApiBaseUrl : '',
         VOCABULARYTRAINER_API_BASE_URL: c.vocabularytrainerApiBaseUrl,
+        WEBSITEQUOTE_API_BASE_URL: c.websiteQuoteApiBaseUrl,
         ...capabilityEnvironment(c, bool),
         REACTEDGE_ENV: c.environment, OTEL_HOST: c.observabilityEnabled ? c.otelHost : '', ALLOWED_HOSTS: allowedHosts,
     };
