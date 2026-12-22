@@ -5,6 +5,8 @@ description: React component structure, JSX, props, hooks, controllers and local
 
 # Widget React
 
+When implementing or modifying widget translations, follow [translations](../translations/SKILL.md).
+
 ## Hooks
 
 Put feature hooks under `src/hooks/`, organised by responsibility or feature.
