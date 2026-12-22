@@ -7,6 +7,17 @@ description: Use when creating or updating ReactEdge widget configuration in Con
 
 Keep configuration resolution in `src/bootstrap/config/Config.ts`. Follow [contract](../contract/SKILL.md) for the public JSON files and schemas. Use `widgets/websitequote/src/bootstrap/` as the reference for the two entry points.
 
+## Configuration simplicity
+
+Preserve the validated public contract structure wherever possible.
+
+- Use schema-inferred configuration types.
+- Apply defaults and normalisation at schema level where appropriate.
+- Preserve the structure and naming of runtime integrations.
+- Avoid flattening, renaming or duplicating properties without a functional requirement.
+- Introduce custom resolution logic only when the component requires derived values or genuine transformations.
+- Share contract-derived transformations between preview and browser configuration.
+
 ## Preview
 
 In `view/WidgetView.tsx`, call `readPreviewConfig(contract)` and pass the result to the shared React component. Both [SSR and npm preview](../ssr/SKILL.md) must render from the public contract alone.
@@ -23,11 +34,11 @@ Validate the full contract, including any required integration declarations. Omi
 
 Call `readWidgetConfig` from the browser wrapper. Validate the contract and, for runtime and runtime-shadow widgets, parse the host runtime with `parseRuntimeConfig`. Resolve only the fields the widget consumes and freeze the result. Preserve activity logging and rethrow validation errors. A missing required integration must fail browser configuration even when the preview works.
 
-Share contract normalization and defaults between both readers. For widgets without runtime dependencies, use the same frozen result shape for both paths and preserve the existing browser signature.
+For widgets without runtime dependencies, use the same frozen result shape for both paths and preserve the existing browser signature.
 
 ## Shared view types
 
-When the browser adds fields, use WebsiteQuote’s pattern in `Config.ts`. Substitute the widget’s own runtime fields.
+When the browser adds fields, use WebsiteQuote’s union pattern in `Config.ts`. The flattened `quoteApiBaseUrl` field is specific to WebsiteQuote. Preserve each widget’s integration structure unless its component requires a different shape.
 
 ```ts
 type PreviewWidgetConfig = Readonly<WidgetConfig & {quoteApiBaseUrl?: never}>;
