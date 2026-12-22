@@ -71,3 +71,16 @@ Use one PR per item and record the result of the check.
     Verify with a fresh tagged install. Confirm HEAD matches the requested
     tag, then fetch and switch to an existing remote branch without manually
     changing the fetch configuration. Confirm the local branch tracks origin.
+
+## Widget testing
+
+11. **Add `mise run widget-ssr <widget>` for standalone SSR checks.**
+    Run the command from the platform root, for example
+    `mise run widget-ssr contactus`. Load the widget's `public/default.json`
+    and render both `renderHtml()` and the npm `WidgetComponent` in Node
+    without browser globals or runtime integrations.
+
+    Verify that both outputs contain meaningful, consistent contract content.
+    Exit with a non-zero status and identify the failing entry point if rendering
+    throws, returns empty markup or produces inconsistent content. Optionally
+    save the rendered HTML for visual inspection.
