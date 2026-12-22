@@ -21,7 +21,7 @@ Follow the mandatory root `AGENTS.md` standards.
 3. Invoke MCP to scaffold under `widgets-api/<api-service-name>`; verify the target and avoid overwriting unrelated files. Do not manually recreate the scaffold.
 4. Run an MCP service-structure validator if available. If not, inspect against the documented scaffold contract and explicitly report that MCP validation was unavailable.
 5. Implement service behavior while retaining the scaffold's route, middleware, error handling, configuration, and lifecycle separation.
-   During router setup, call `ratelimiter(limit, windowMs)` from `src/access/ratelimiter.ts` once per quota and reuse the returned middleware across all routes that share it.
+   Declare a traffic policy for every route and let shared middleware apply it outside the router.
 6. Follow existing `widgets-api/` patterns for logging, telemetry, health checks, shutdown, and dependency injection where applicable.
 7. Add typed request/response contracts, input validation, error handling, and tests without embedding credentials or environment-specific endpoints.
 8. Re-run MCP service-structure validation if available after implementation. Verify actual service startup, endpoint behavior, and global engineering standards.
