@@ -19,5 +19,5 @@ Check [runtime integrations](../common/SKILL.md#runtime-integrations). Use the s
 ## Validation
 
 - Confirm both files parse as JSON, conform to their applicable schemas and agree with the widget implementation.
-- Follow the templates’ `Config.ts` boundary. Treat the contract and runtime configuration as untrusted input. In `readWidgetConfig`, parse the applicable inputs before resolving and freezing the configuration exposed to React.
+- Treat the contract and runtime configuration as untrusted input. Follow [config](../config/SKILL.md) to validate, resolve and freeze preview and browser configuration in `Config.ts`.
 - The MCP `validate_contract` operation accepts `widget` and `contract` and checks the contract with `WidgetConfigSchema.safeParse`. Schema failures report issue paths and messages. A schema lookup error means the check could not run.
