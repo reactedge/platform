@@ -1,34 +1,27 @@
 import {useState} from "react";
-import type {WidgetConfig} from "../../bootstrap/config/Config.ts";
+import {letters, type Letter, type Puzzle} from "../../domain/daily.ts";
 import {useTranslationState} from "../../state/Translation/useTranslationState.ts";
 
-const choices = [
-    {letter: "A", answer: "To get all dressed up"},
-    {letter: "B", answer: "To arrive late"},
-    {letter: "C", answer: "To make a toast"},
-];
-
-export function PuzzleCard({config}: {config: WidgetConfig}) {
+export function PuzzleCard({title, puzzle}: {title: string; puzzle: Puzzle}) {
     const {t} = useTranslationState();
-    const [selected, setSelected] = useState<string>();
-    const correct = selected === "A";
+    const [selected, setSelected] = useState<Letter>();
+    const correct = selected === puzzle.correct;
     const result = correct ? "correct" : "incorrect";
-    const feedback = correct ? "Correct! It means to get all dressed up." : "Not quite. Try again.";
-    const title = t(config.data.title);
+    const feedback = correct ? puzzle.feedback : "Not quite. Try again.";
 
     return (
-        <article className="puzzle" aria-label={title}>
-            <h2>{title}</h2>
+        <article className="puzzle" aria-label={t(title)}>
+            <h2>{t(title)}</h2>
             <p className="idiom" lang="fr">
-                <span>{t("Se mettre sur son")}</span>{" "}<span>{t("trente-et-un")}</span>
+                <span>{t(puzzle.lines[0])}</span>{" "}<span>{t(puzzle.lines[1])}</span>
             </p>
             <p className="question">{t("What does it mean?")}</p>
             <ol className="choices">
-                {choices.map(({letter, answer}) => (
+                {letters.map(letter => (
                     <li key={letter}>
                         <button type="button" disabled={correct} onClick={() => setSelected(letter)}
                             data-result={selected === letter ? result : undefined}>
-                            <span className="prefix">{letter}.</span>{" "}<span className="answer">{t(answer)}</span>
+                            <span className="prefix">{letter}.</span>{" "}<span className="answer">{t(puzzle.choices[letter])}</span>
                         </button>
                     </li>
                 ))}

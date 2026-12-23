@@ -3,6 +3,13 @@ import contract from "../public/default.json" with {type: "json"};
 
 const labels = ["A. To get all dressed up", "B. To arrive late", "C. To make a toast"];
 
+// The first local date is still 23 December when UTC is already on the 24th.
+test.use({timezoneId: "America/Los_Angeles"});
+
+test.beforeEach(async ({page}) => {
+    await page.clock.install({time: new Date("2026-12-24T07:30:00Z")});
+});
+
 async function openPuzzle(page: Page, translations?: Record<string, string>) {
     if (translations) {
         await page.route("**/default.json*", route => route.fulfill({json: {...contract, translations}}));
@@ -27,6 +34,42 @@ test("Show the configured title, French idiom, question and three labelled answe
         return [image.naturalWidth, image.naturalHeight];
     });
     expect(dimensions).toEqual([1122, 1402]);
+});
+
+test("Rotate through four French idioms by local calendar date.", async ({page}) => {
+    await page.setViewportSize({width: 320, height: 640});
+    const {card, answers, feedback} = await openPuzzle(page);
+    const schedule = [
+        ["Se mettre sur son trente-et-un", "A. To get all dressed up"],
+        ["Donner sa langue au chat", "B. To give up guessing"],
+        ["Avoir le cœur sur la main", "C. To be generous"],
+        ["Tomber dans les pommes", "B. To faint"],
+    ] as const;
+    for (const [index, [idiom, meaning]] of schedule.entries()) {
+        await page.clock.setSystemTime(new Date(Date.UTC(2026, 11, 24 + index, 7, 30)));
+        await page.reload();
+        await expect(card.locator('[lang="fr"]')).toHaveText(idiom);
+        await expect(answers).toHaveCount(3);
+        expect(await card.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+        await card.getByRole("button", {name: meaning, exact: true}).click();
+        await expect(feedback).toContainText("Correct!");
+    }
+    await page.clock.fastForward("00:31:00");
+    await expect(answers).toHaveText(labels);
+});
+
+test("Reset the answer at local midnight and show the current puzzle when the page becomes visible again.", async ({page}) => {
+    const {card, answers, feedback} = await openPuzzle(page);
+    await answers.first().click();
+    await expect(answers.first()).toBeDisabled();
+    await page.clock.fastForward("00:31:00");
+    await expect(card.locator('[lang="fr"]')).toHaveText("Donner sa langue au chat");
+    await expect(feedback).toHaveText("Reply with A, B or C");
+    await expect(answers.first()).toBeEnabled();
+
+    await page.clock.setSystemTime(new Date("2026-12-26T20:00:00Z"));
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(card.locator('[lang="fr"]')).toHaveText("Tomber dans les pommes");
 });
 
 test("Invite visitors to try again after an incorrect answer.", async ({page}) => {

@@ -1,6 +1,6 @@
 # @reactedge/puzzleoftheday
 
-The widget displays a fixed French idiom and three possible meanings. Players
+The widget cycles through four French idioms, one per local calendar day. Players
 can retry until they choose the correct meaning. The stylesheet includes the
 background and decorative dividers. No API or runtime settings are required.
 
@@ -16,3 +16,6 @@ An optional top-level `translations` dictionary in the contract maps exact
 labels to replacements. For server rendering, import `WidgetComponent` from
 `@reactedge/puzzleoftheday/ssr` and render `<WidgetComponent contract={contract} />`.
 Pass `hydrate: true` to `Widget` on the same container.
+
+The server preview shows the first idiom. After hydration, the browser selects
+the puzzle for its local date and updates the poster at midnight.

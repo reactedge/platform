@@ -1,9 +1,11 @@
 {
   "id": "puzzleoftheday",
   "widget": "puzzleoftheday",
-  "description": "Choose the meaning of a French idiom from three possible answers.",
+  "description": "Choose the meaning of a daily French idiom from three possible answers.",
   "useCases": [
     "Show the configured title, French idiom, question and three labelled answers.",
+    "Rotate through four French idioms by local calendar date.",
+    "Reset the answer at local midnight and show the current puzzle when the page becomes visible again.",
     "Invite visitors to try again after an incorrect answer.",
     "Confirm the correct meaning while keeping all choices visible.",
     "Allow visitors to choose an answer with the keyboard.",
