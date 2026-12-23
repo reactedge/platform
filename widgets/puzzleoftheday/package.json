@@ -1,6 +1,6 @@
 {
   "name": "widget-puzzleoftheday",
-  "description": "A daily French word scramble with English clues and hints for ReactEdge.",
+  "description": "A French idiom puzzle with three interactive answers for ReactEdge.",
   "private": true,
   "version": "0.0.1",
   "type": "module",

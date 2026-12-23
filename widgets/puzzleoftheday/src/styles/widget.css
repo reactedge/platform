@@ -1,5 +1,4 @@
 @import "main.css";
-@import "header.css";
-@import "board.css";
-@import "actions.css";
+@import "idiom.css";
+@import "choices.css";
 @import "result.css";

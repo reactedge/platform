@@ -1,59 +1,32 @@
 .puzzle {
-    --ink: #172f59;
-    --blue: #224fbd;
-    --muted: #506583;
+    --wine: #66000a;
+    --green: #102704;
+    --rule: #81051c;
     container-type: inline-size;
-    isolation: isolate;
-    overflow: hidden;
-    box-sizing: border-box;
+    width: 100%;
     max-width: 680px;
     margin: 0 auto;
-    border-radius: 24px;
-    border: 1px solid #d5dfed;
-    box-shadow: 0 16px 40px -17px #21396736, 0 4px 10px -5px #21396715;
-    background: white;
-    color: var(--ink);
-    font: 16px/1.45 system-ui, sans-serif;
+    background: #fff1dc url("../../public/assets/puzzleoftheday/beret.png?inline") center / 100% 100% no-repeat;
+    color: var(--wine);
+    font: bold 1rem/1 "Times New Roman", "Liberation Serif", Times, serif;
     text-align: center;
     overflow-wrap: anywhere;
 }
 
-.puzzle :where(*, *::before, *::after) {
+.puzzle :is(p, h2, ol, li) {
     box-sizing: border-box;
-}
-
-.puzzle :is(p, h2, h3, ul, ol) {
     padding: 0;
     margin: 0;
-}
-
-.puzzle button {
-    appearance: none;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 0;
-    border: none;
-    border-radius: 10px;
-    background: transparent;
     color: inherit;
     font: inherit;
-    cursor: pointer;
-    touch-action: manipulation;
+    letter-spacing: normal;
+    text-transform: none;
 }
 
-.puzzle button:disabled {
-    cursor: default;
-}
-
-.puzzle button:focus-visible {
-    outline: 3px solid #b44018;
-    outline-offset: 3px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-    .puzzle button {
-        transition: transform 110ms, background-color 140ms, box-shadow 140ms;
-    }
+.puzzle h2 {
+    padding-top: 18.6cqi;
+    font-size: 8.45cqi;
+    -webkit-text-stroke: .11cqi;
+    line-height: 9.2cqi;
+    text-transform: uppercase;
 }

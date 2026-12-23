@@ -1,0 +1,44 @@
+.puzzle .idiom {
+    position: relative;
+    padding-block: 5.5cqi 5.8cqi;
+    color: var(--green);
+    font-size: 13.45cqi;
+    line-height: 11.7cqi;
+    font-style: italic;
+}
+
+.idiom span {
+    display: block;
+}
+
+.idiom span:first-child {
+    letter-spacing: -.54cqi;
+}
+
+.idiom::before, .idiom::after {
+    content: "";
+    position: absolute;
+    inset-inline: 9.5%;
+    height: 8.5cqi;
+    background:
+        url("./fleur.svg") center / auto 100% no-repeat,
+        linear-gradient(var(--rule), var(--rule)) left center / 44% .4cqi no-repeat,
+        linear-gradient(var(--rule), var(--rule)) right center / 44% .4cqi no-repeat;
+}
+
+.idiom::before {
+    inset-inline: 11%;
+    top: -.6cqi;
+    height: 7.8cqi;
+}
+
+.idiom::after {
+    bottom: -3.1cqi;
+}
+
+.puzzle .question {
+    padding-block: 2.5cqi 1.5cqi;
+    font-size: 8.4cqi;
+    -webkit-text-stroke: .08cqi;
+    line-height: 9.3cqi;
+}

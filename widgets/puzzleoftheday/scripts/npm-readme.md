@@ -1,7 +1,8 @@
 # @reactedge/puzzleoftheday
 
-The widget includes a fixed French word puzzle. It renders the clue and
-letter tiles immediately without requesting a puzzle or runtime settings.
+The widget displays a fixed French idiom and three possible meanings. Players
+can retry until they choose the correct meaning. The stylesheet includes the
+background and decorative dividers. No API or runtime settings are required.
 
 ```ts
 import { Widget } from "@reactedge/puzzleoftheday";

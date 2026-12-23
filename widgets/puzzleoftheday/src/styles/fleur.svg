@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 100" fill="#66000a">
+    <path d="M38 0C34 13 27 16 28 29S36 50 36 63H40C40 50 47 42 48 29S42 13 38 0Z"/>
+    <path id="petal" d="M33 63C31 42 20 31 8 37C-6 44 1 62 13 62C6 52 24 43 29 63ZM30 72C30 82 20 82 21 75C13 80 22 91 30 84C34 80 34 76 34 72Z"/>
+    <use href="#petal" transform="translate(76) scale(-1 1)"/>
+    <rect x="22" y="65" width="32" height="5" rx="2.5"/>
+    <path d="M36 72H40C40 81 43 85 46 86L38 100L30 86C33 85 36 81 36 72Z"/>
+</svg>

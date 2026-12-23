@@ -1,0 +1,63 @@
+.puzzle .choices {
+    margin: 0 auto;
+    width: 87%;
+    display: grid;
+    gap: 1.1cqi;
+    list-style: none;
+}
+
+.choices button {
+    appearance: none;
+    box-sizing: border-box;
+    display: flex;
+    align-items: baseline;
+    width: 100%;
+    min-height: 40px;
+    padding: 0 1.5cqi 0 7.4cqi;
+    gap: 2cqi;
+    background: transparent;
+    border: max(1.5px, .53cqi) solid var(--rule);
+    border-radius: 3.65cqi;
+    color: var(--green);
+    font: inherit;
+    font-size: 7.16cqi;
+    -webkit-text-stroke: .055cqi;
+    line-height: 10.95cqi;
+    text-align: left;
+    letter-spacing: normal;
+    text-transform: none;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.choices .prefix {
+    flex: 0 0 8cqi;
+    font-size: 8cqi;
+}
+
+.choices button:focus-visible {
+    outline: 3px solid var(--green);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .choices button:enabled:hover {
+        background-color: #74051b12;
+    }
+}
+
+.choices button:disabled {
+    opacity: 1;
+    cursor: default;
+}
+
+.choices button[data-result="incorrect"] {
+    background: #f7d9c8;
+    color: var(--wine);
+}
+
+.choices button[data-result="correct"] {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff6df;
+}
