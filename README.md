@@ -309,8 +309,9 @@ the directory on the server. Keep database credentials out of browser settings.
    speciality filters and search results. The widget fetches once on mount
    and filters locally. Seller Listing receives the search results as before.
 
-The widget's Vite development server includes the proxy for local testing.
-Start the Python API on port 8100 or set `MEMBER_API_ORIGIN` for the dev process.
+For local testing, serve the widget through a host that proxies `/api/members`
+as shown above, or set `DIRECTORY_API_URL` to an absolute public endpoint
+that allows requests from the Vite origin.
 The Python API supports only `tradehome` and `artmosaic`. Other directories
 need a compatible members endpoint before upgrading.
 
