@@ -91,32 +91,6 @@ test('Vocabulary Trainer API URL defaults for older stores and is scoped to its 
     }
 });
 
-test('Puzzle of the Day loads older stores, scopes the API to its widget and rejects unsafe URLs', () => {
-    const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
-    try {
-        writeWorkspaceSample(root);
-        for (const dir of ['widgets/puzzleoftheday', 'widgets/vocabularytrainer', 'packages/widget-template/runtime']) {
-            mkdirSync(join(root, dir, 'public'), { recursive: true });
-        }
-        writeFileSync(join(root, '.env.fr'), 'SITEURL=https://example.org\n');
-        const config = { ...readConfiguration(root, 'fr'), targetRoot: join(root, 'site') };
-        assert.equal(config.puzzleofthedayApiBaseUrl, 'http://localhost:8101');
-        const puzzleofthedayApiBaseUrl = 'https://games.example.org/api///';
-        const preview = applyConfiguration(root, { ...config, puzzleofthedayApiBaseUrl });
-        assert.ok(preview.changed.includes('widgets/puzzleoftheday/public/reactedge-runtime.json'));
-        const api = (dir: string) => JSON.parse(readFileSync(join(root, dir, 'public/reactedge-runtime.json'), 'utf8')).integrations.puzzleofthedayApi;
-        assert.deepEqual(api('widgets/puzzleoftheday'), { baseUrl: 'https://games.example.org/api' });
-        assert.equal(api('widgets/vocabularytrainer'), undefined);
-        assert.equal(api('packages/widget-template/runtime'), undefined);
-        assert.equal(readConfiguration(root, 'fr').puzzleofthedayApiBaseUrl, puzzleofthedayApiBaseUrl);
-        for (const url of ['ftp://example.org', 'https://user:pass@example.org', 'https://example.org?token=x', 'https://example.org#x']) {
-            assert.throws(() => previewConfiguration(root, { ...config, puzzleofthedayApiBaseUrl: url }), /Puzzle of the Day API URL/);
-        }
-    } finally {
-        rmSync(root, { recursive: true, force: true });
-    }
-});
-
 test('sites without a catalog do not require or write demo SKU and category', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
     const targetParent = mkdtempSync(join(tmpdir(), 'reactedge-target-'));

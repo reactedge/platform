@@ -1,21 +1,16 @@
 import type {WidgetActivity} from "@reactedge/framework/activity";
-import {parseConfig, type WidgetConfig as Contract} from "./ConfigSchema.ts";
-import {parseRuntimeConfig, type SchemaRuntimeConfig} from "./ConfigSchemaRuntime.ts";
+import {parseConfig} from "./ConfigSchema.ts";
 
 export const WIDGET_ID = "puzzleoftheday";
-export type PreviewWidgetConfig = Readonly<Contract & {integrations?: never}>;
-export type ResolvedWidgetConfig = Readonly<Contract & SchemaRuntimeConfig>;
-export type WidgetConfig = PreviewWidgetConfig | ResolvedWidgetConfig;
+export type WidgetConfig = Readonly<ReturnType<typeof parseConfig>>;
 
-export function readPreviewConfig(contract: unknown): PreviewWidgetConfig {
+export function readPreviewConfig(contract: unknown): WidgetConfig {
     return Object.freeze(parseConfig(contract));
 }
 
-export function readWidgetConfig(contract: unknown, runtime: unknown, activity?: WidgetActivity): ResolvedWidgetConfig {
+export function readWidgetConfig(contract: unknown, activity?: WidgetActivity): WidgetConfig {
     try {
-        const widget = parseConfig(contract);
-        const {integrations} = parseRuntimeConfig(runtime);
-        const config = Object.freeze({...widget, integrations});
+        const config = readPreviewConfig(contract);
         activity?.log("bootstrap", "Config resolved", config);
         return config;
     } catch (error) {

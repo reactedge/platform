@@ -1,11 +1,15 @@
 import {WidgetRoot} from "../widget-root.tsx";
 import {createRoot, hydrateRoot} from "react-dom/client";
-import type {RuntimeWidgetOptions} from "@reactedge/public-api/WidgetOptions.ts";
+import type {StaticWidgetOptions} from "@reactedge/public-api/WidgetOptions.ts";
 
-export function Widget(options: RuntimeWidgetOptions) {
-    const {container, contract, bootstrap, runtime, hydrate = false} = options;
+export function Widget({
+       container,
+       contract,
+       bootstrap,
+       hydrate = false,
+   }: StaticWidgetOptions) {
     const element = (
-        <WidgetRoot contract={contract} bootstrap={bootstrap} runtime={runtime} />
+        <WidgetRoot contract={contract} bootstrap={bootstrap} />
     );
 
     if (hydrate) {

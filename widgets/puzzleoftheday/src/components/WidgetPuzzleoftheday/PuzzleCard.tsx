@@ -3,14 +3,13 @@ import {DAY_MS} from "../../domain/daily.ts";
 import {useLocalDay} from "../../hooks/useLocalDay.ts";
 import {useTranslationState} from "../../state/Translation/useTranslationState.ts";
 import {ParisSkyline} from "../ParisSkyline.tsx";
-import {DailyPuzzle} from "./DailyPuzzle.tsx";
+import {Game} from "./Game.tsx";
 
 export function PuzzleCard({config}: {config: WidgetConfig}) {
     const {t} = useTranslationState();
     const day = useLocalDay();
     const date = day === null ? null : new Date(day * DAY_MS);
     const dateKey = date?.toISOString().slice(0, 10);
-    const baseUrl = config.integrations?.puzzleofthedayApi.baseUrl;
     const title = t(config.data.title);
     return (
         <article className="puzzle" aria-label={title}>
@@ -24,7 +23,7 @@ export function PuzzleCard({config}: {config: WidgetConfig}) {
                 )}
                 <ParisSkyline />
             </header>
-            <DailyPuzzle key={`${dateKey}:${baseUrl}`} baseUrl={baseUrl} date={dateKey} day={day} />
+            <Game key={day} day={day} />
         </article>
     );
 }

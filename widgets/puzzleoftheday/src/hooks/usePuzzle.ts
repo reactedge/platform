@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {WIDGET_ID} from "../bootstrap/config/Config.ts";
-import {scramble} from "../domain/daily.ts";
+import {puzzle} from "../domain/daily.ts";
 
 const storageKey = `reactedge:${WIDGET_ID}:solved`;
 
@@ -20,11 +20,11 @@ function remember(identity: string) {
     }
 }
 
-export function usePuzzle(word: string, day: number) {
+export function usePuzzle(day: number | null) {
+    const {letters, word} = puzzle;
     const identity = `${day}:${word}`;
-    const letters = scramble(word, day);
     const [status, setStatus] = useState<"playing" | "incorrect" | "solved">(
-        () => isComplete(identity) ? "solved" : "playing",
+        () => day !== null && isComplete(identity) ? "solved" : "playing",
     );
     const [chosen, setChosen] = useState<number[]>([]);
     const [showHint, setShowHint] = useState(false);
@@ -39,7 +39,7 @@ export function usePuzzle(word: string, day: number) {
             setStatus("incorrect");
             return;
         }
-        remember(identity);
+        if (day !== null) remember(identity);
         setStatus("solved");
     }
 

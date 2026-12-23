@@ -1,14 +1,14 @@
 # Puzzle of the Day
 
-Run the [puzzle service](../../widgets-api/puzzleoftheday/README.md) on port 8101.
-From the platform root use `mise run configure` to set the service URL, then
-run `npm run dev` in this directory. Open the Vite URL on localhost.
+Run `npm run dev` in this directory to preview the widget. The built-in
+example asks for the French word for “Boat” (BATEAU). It runs without a
+puzzle service, runtime file or store configuration.
 
-Edit `public/default.json` to change the title or translations. The widget
-requests one word per local date. The browser remembers a win for the day
-when local storage is available. If the service fails, players can retry.
+Edit `public/default.json` to change the title or translations. The sample
+in `src/domain/daily.ts` stays the same each day. The browser remembers
+completion until local midnight when storage is available.
 
-See the [package guide](scripts/npm-readme.md) for the runtime, response and SSR examples.
+See the [package guide](scripts/npm-readme.md) for mounting and SSR examples.
 
 From the platform root run `mise run widget-test -- puzzleoftheday` for browser tests.
 From this directory run `npm run lint`, `npm run build`, `npm run test:package`

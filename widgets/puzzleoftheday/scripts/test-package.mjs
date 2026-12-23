@@ -17,4 +17,6 @@ const translations = { [contract.data.title]: "Jeu du jour" };
 const preview = renderToStaticMarkup(createElement(WidgetComponent, { contract: { ...contract, translations } }));
 assert.match(preview, /Jeu du jour/);
 assert.match(preview, /Arrange the letters to match the clue\./);
-assert.doesNotMatch(preview, /<button/);
+assert.match(preview, /Boat/);
+assert.match(preview, /Check answer/);
+assert.doesNotMatch(preview, /BATEAU|Loading/);

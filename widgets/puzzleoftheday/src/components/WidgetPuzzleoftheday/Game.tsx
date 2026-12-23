@@ -1,18 +1,17 @@
-import type {ReactNode} from "react";
-import type {Puzzle} from "../../domain/daily.ts";
+import {puzzle} from "../../domain/daily.ts";
 import {usePuzzle} from "../../hooks/usePuzzle.ts";
 import {useTranslationState} from "../../state/Translation/useTranslationState.ts";
 import {Board} from "./Game/Board.tsx";
 import {Success} from "./Game/Success.tsx";
 
-export function Game({puzzle, day, children}: {puzzle: Puzzle; day: number; children: ReactNode}) {
+export function Game({day}: {day: number | null}) {
     const {t} = useTranslationState();
-    const {letters, chosen, select, remove, status, undo, clear, hint, showHint, check} = usePuzzle(puzzle.word, day);
+    const {letters, chosen, select, remove, status, undo, clear, hint, showHint, check} = usePuzzle(day);
     const empty = chosen.length === 0;
     return (
-        status === "solved" ? <Success puzzle={puzzle} /> : (
+        status === "solved" ? <Success /> : (
             <>
-                {children}
+                <p className="instructions">{t("Arrange the letters to match the clue.")}</p>
                 <section className="game" aria-label={t("Daily puzzle")}>
                     <p className="clue"><span>{t("English clue")}</span><strong>{t(puzzle.clue)}</strong></p>
                     <Board letters={letters} chosen={chosen} select={select} remove={remove} />

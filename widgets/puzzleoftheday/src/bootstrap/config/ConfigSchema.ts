@@ -4,7 +4,6 @@ const text = z.string().trim().min(1);
 
 export const WidgetConfigSchema = z.strictObject({
     data: z.strictObject({title: text}),
-    integration: z.strictObject({requires: z.tuple([z.literal("puzzleofthedayApi")])}),
     translations: z.record(z.string(), text).optional(),
 });
 
