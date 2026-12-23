@@ -1,0 +1,103 @@
+.puzzle .instructions {
+    color: var(--muted);
+    padding: 26px 5% 0;
+    font-size: clamp(14px, 2.6cqi, 16px);
+}
+
+.game {
+    padding: 0 3% 30px;
+}
+
+.game .clue {
+    display: grid;
+    gap: 3px;
+    margin: 22px 0;
+}
+
+.clue span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .14em;
+    color: var(--blue);
+    text-transform: uppercase;
+}
+
+.clue span::before, .clue span::after {
+    content: "";
+    width: 30px;
+    height: 1px;
+    background: #c1d5fb;
+}
+
+.clue strong {
+    font: 700 clamp(30px, 6.4cqi, 42px)/1.2 Georgia, "Times New Roman", serif;
+    letter-spacing: -.025em;
+}
+
+.game :is(.slots, .bank) {
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    gap: clamp(4px, 1.4cqi, 10px);
+}
+
+.game :is(.slots, .bank) li {
+    flex: 0 1 56px;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+}
+
+.game .bank {
+    margin: clamp(20px, 5cqi, 32px) 0 22px;
+}
+
+.game :is(.tile, .slot) {
+    width: 100%;
+    height: clamp(44px, 10cqi, 60px);
+    font-size: clamp(20px, 5cqi, 28px);
+    font-weight: 700;
+    line-height: 1;
+    border-radius: clamp(6px, 2cqi, 11px);
+    position: relative;
+}
+
+.game .slot:disabled {
+    border: 2px dashed #b3c5df;
+    background: #f5f8fe;
+    opacity: 1;
+}
+
+.game .slot:enabled {
+    background: var(--blue);
+    box-shadow: 0 3px #153880;
+    color: white;
+}
+
+.game .tile:enabled {
+    border: 1px solid #e4b54e;
+    background: linear-gradient(#fff0b7, #ffdb77);
+    box-shadow: 0 4px #dca33b, inset 0 2px #fff6d7;
+    color: #1b3058;
+}
+
+.game .tile:disabled {
+    color: #8394af;
+    opacity: .46;
+    background: #e0e7f2;
+}
+
+@media (hover: hover) {
+    .game :is(.tile, .slot):enabled:hover {
+        transform: translateY(-2px);
+    }
+}
+
+.game :is(.tile, .slot):enabled:active {
+    transform: translateY(3px);
+    box-shadow: none;
+}

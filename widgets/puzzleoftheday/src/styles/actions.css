@@ -1,0 +1,80 @@
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(4px, 2cqi, 16px);
+    margin-bottom: 15px;
+}
+
+.actions button {
+    min-height: 44px;
+    padding: 0 clamp(5px, 2cqi, 14px);
+    font-size: 15px;
+    font-weight: 600;
+    color: #355380;
+}
+
+.actions button::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+}
+
+.actions .undo {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4 3 10l6 6M3 10h11q7 0 7 7v3'/%3E%3C/svg%3E");
+}
+
+.actions .clear {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' fill='none' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M9 4h13v16H9l-7-8zM11 9l6 6m0-6-6 6'/%3E%3C/svg%3E");
+}
+
+.actions .hint {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M9 17q0-2-2-4a7 7 0 1 1 10 0q-2 2-2 4zM10 21h4'/%3E%3C/svg%3E");
+    color: var(--blue);
+}
+
+.actions button:disabled {
+    color: #79869d;
+}
+
+.actions button:enabled:hover {
+    background: #edf4ff;
+}
+
+.game .hint-text {
+    margin: -4px auto 16px;
+    padding: 9px;
+    max-width: 410px;
+    border-radius: 10px;
+    background: #fff6cf;
+    font-size: 15px;
+}
+
+.game .check {
+    width: min(100%, 340px);
+    min-height: 52px;
+    border-radius: 30px;
+    padding: 10px;
+    background: var(--blue);
+    color: white;
+    font-weight: 700;
+    box-shadow: 0 3px #153880;
+}
+
+.game .check:hover:enabled {
+    background: #163d9f;
+}
+
+.game .check:disabled {
+    background: #e5ecf8;
+    color: #566a89;
+    box-shadow: none;
+}
+
+.game .feedback:not(:empty) {
+    margin-top: 16px;
+    color: #ac3527;
+    font-weight: 600;
+}

@@ -1,0 +1,26 @@
+{
+  "id": "puzzleoftheday",
+  "widget": "puzzleoftheday",
+  "description": "Solve a daily French word puzzle by arranging scrambled letters to match an English clue.",
+  "useCases": [
+    "Show a loading status while waiting for the configured puzzle service.",
+    "Allow visitors to retry when the puzzle service fails or returns invalid data.",
+    "Show the configured puzzle title, local date, daily clue and shuffled letters.",
+    "Fill answer slots with selected tiles, including repeated and accented letters.",
+    "Return a selected letter to the bank by choosing its answer slot.",
+    "Undo the last letter without clearing earlier selections.",
+    "Clear the entire answer to start again.",
+    "Reveal a hint for the current word on request.",
+    "Allow checking only a complete answer.",
+    "Explain an incorrect answer and allow another attempt.",
+    "Celebrate a correct answer with the word, meaning and an invitation to return tomorrow.",
+    "Remember a solved puzzle across visits on the same day when storage is available.",
+    "Keep the puzzle playable when browser storage is unavailable.",
+    "Request the new local date’s puzzle at midnight.",
+    "Support keyboard play with named controls.",
+    "Keep the puzzle usable in narrow spaces.",
+    "Show translated instructions and feedback with fallback text for missing translations."
+  ],
+  "signals": {"consumes": [], "emits": []},
+  "runtime": {"rendering": ["client", "ssr"]}
+}
