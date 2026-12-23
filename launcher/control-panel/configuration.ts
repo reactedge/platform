@@ -17,6 +17,7 @@ const defaults = {
     cmsblockEnabled: false,
     cmsblockApiBaseUrl: 'http://127.0.0.1:4191',
     vocabularytrainerApiBaseUrl: 'http://localhost:8000',
+    puzzleofthedayApiBaseUrl: 'http://localhost:8101',
     websiteQuoteApiBaseUrl: 'http://127.0.0.1:8096',
     sellerListingEnabled: false,
     defaultSellerId: 'default-seller',
@@ -91,6 +92,7 @@ export function readConfiguration(root: string, storeCode: string, includeStoreE
         cmsblockEnabled: enabled('CMSBLOCK_ENABLED', false),
         cmsblockApiBaseUrl: env.CMSBLOCK_API_BASE_URL || defaults.cmsblockApiBaseUrl,
         vocabularytrainerApiBaseUrl: env.VOCABULARYTRAINER_API_BASE_URL || defaults.vocabularytrainerApiBaseUrl,
+        puzzleofthedayApiBaseUrl: env.PUZZLEOFTHEDAY_API_BASE_URL || defaults.puzzleofthedayApiBaseUrl,
         websiteQuoteApiBaseUrl: env.WEBSITEQUOTE_API_BASE_URL || defaults.websiteQuoteApiBaseUrl,
         sellerListingEnabled: enabled('SELLER_LISTING_ENABLED', false),
         defaultSellerId: env.DEFAULT_SELLER_ID || defaults.defaultSellerId,
@@ -136,6 +138,7 @@ function configurationFields(input: unknown): Configuration {
     if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('Expected a configuration object.');
     const source = {
         vocabularytrainerApiBaseUrl: defaults.vocabularytrainerApiBaseUrl,
+        puzzleofthedayApiBaseUrl: defaults.puzzleofthedayApiBaseUrl,
         websiteQuoteApiBaseUrl: defaults.websiteQuoteApiBaseUrl,
         ...input,
     } as Record<string, unknown>;
@@ -162,16 +165,21 @@ function validateAdditionalHost(host: string): void {
     }
 }
 
-export function websiteQuoteApi(value: string) {
-    const invalid = new Error('Website Quote API URL must be an HTTP(S) base URL without credentials, query or fragment.');
+export function publicApiBase(name: string, value: string) {
+    const invalid = new Error(`${name} API URL must be an HTTP(S) base URL without credentials, query or fragment.`);
     if (!/^https?:\/\//i.test(value) || /[\s'?#]/.test(value) || !URL.canParse(value)) throw invalid;
     const url = new URL(value);
     if (url.username || url.password) throw invalid;
     return { baseUrl: url.href.replace(/\/+$/, '') };
 }
 
+export function websiteQuoteApi(value: string) {
+    return publicApiBase('Website Quote', value);
+}
+
 function validateServiceUrls(config: Configuration): void {
     websiteQuoteApi(config.websiteQuoteApiBaseUrl);
+    publicApiBase('Puzzle of the Day', config.puzzleofthedayApiBaseUrl);
     if (config.cmsblockEnabled && !config.cmsblockApiBaseUrl.trim()) {
         throw new Error('CMSBlock API URL is required when CMSBlock is enabled.');
     }
@@ -244,6 +252,9 @@ function runtimeGenerator(c: Configuration, siteUrl: string) {
 
 function widgetIntegrations(c: Configuration, widgetName: string): Record<string, object> {
     if (widgetName === 'websitequote') return { websiteQuoteApi: websiteQuoteApi(c.websiteQuoteApiBaseUrl) };
+    if (widgetName === 'puzzleoftheday') {
+        return { puzzleofthedayApi: publicApiBase('Puzzle of the Day', c.puzzleofthedayApiBaseUrl) };
+    }
     if (widgetName === 'vocabularytrainer') {
         return { vocabularytrainerApi: { baseUrl: c.vocabularytrainerApiBaseUrl.trim().replace(/\/+$/, '') } };
     }
@@ -290,6 +301,7 @@ function storeEnvironment(c: Configuration, siteUrl: string, allowedHosts: strin
         CMSBLOCK_ENABLED: bool(c.cmsblockEnabled),
         CMSBLOCK_API_BASE_URL: c.cmsblockEnabled ? c.cmsblockApiBaseUrl : '',
         VOCABULARYTRAINER_API_BASE_URL: c.vocabularytrainerApiBaseUrl,
+        PUZZLEOFTHEDAY_API_BASE_URL: c.puzzleofthedayApiBaseUrl,
         WEBSITEQUOTE_API_BASE_URL: c.websiteQuoteApiBaseUrl,
         ...capabilityEnvironment(c, bool),
         REACTEDGE_ENV: c.environment, OTEL_HOST: c.observabilityEnabled ? c.otelHost : '', ALLOWED_HOSTS: allowedHosts,

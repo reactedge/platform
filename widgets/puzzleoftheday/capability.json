@@ -4,7 +4,9 @@
   "description": "Choose the meaning of a daily French idiom from three possible answers.",
   "useCases": [
     "Show the configured title, French idiom, question and three labelled answers.",
-    "Rotate through four French idioms by local calendar date.",
+    "Request the puzzle for the visitor’s local calendar date from the configured service.",
+    "Show a loading status while waiting for the puzzle.",
+    "Allow visitors to retry if the puzzle request fails or returns invalid data.",
     "Reset the answer at local midnight and show the current puzzle when the page becomes visible again.",
     "Invite visitors to try again after an incorrect answer.",
     "Confirm the correct meaning while keeping all choices visible.",

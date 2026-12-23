@@ -3,41 +3,46 @@ import assert from "node:assert/strict";
 import contract from "../public/default.json" with {type: "json"};
 import {readPreviewConfig, readWidgetConfig} from "../src/bootstrap/config/Config.ts";
 import {renderHtml} from "../src/bootstrap/ssr/render.tsx";
-import {localDay, puzzleForDay} from "../src/domain/daily.ts";
+import {localDay, parsePuzzle} from "../src/domain/daily.ts";
 
-test("Browser and preview use the same validated contract without a runtime", () => {
-    for (const read of [readPreviewConfig, readWidgetConfig]) {
-        const config = read(contract);
-        assert.ok(Object.isFrozen(config));
-        assert.deepEqual(config, {data: contract.data});
-        assert.throws(() => read({data: {title: " "}}));
+test("The preview needs only the public contract and the browser validates the service URL", () => {
+    const preview = readPreviewConfig(contract);
+    const runtime = {integrations: {puzzleofthedayApi: {baseUrl: "https://example.org/api/"}, unrelated: {}}};
+    const config = readWidgetConfig(contract, runtime);
+    assert.ok(Object.isFrozen(preview));
+    assert.ok(Object.isFrozen(config));
+    assert.deepEqual(preview, contract);
+    assert.deepEqual(config, {...contract, integrations: {puzzleofthedayApi: {baseUrl: "https://example.org/api"}}});
+    assert.throws(() => readPreviewConfig({data: contract.data}));
+    assert.throws(() => readWidgetConfig({data: contract.data}, runtime));
+    assert.throws(() => readWidgetConfig(contract, {}));
+    for (const baseUrl of ["file:///tmp", "https://user@site.test", "https://site.test/?a=b", ""]) {
+        assert.throws(() => readWidgetConfig(contract, {integrations: {puzzleofthedayApi: {baseUrl}}}));
     }
 });
 
-test("SSR renders the localised idiom poster and all three choices", () => {
+test("SSR renders the translated title and loading status without a puzzle request", () => {
     const html = renderHtml({...contract, translations: {[contract.data.title]: "<Jeu du jour>"}});
     assert.match(html, /class="reactedge-puzzleoftheday"/);
     assert.match(html, /&lt;Jeu du jour&gt;/);
-    assert.match(html, /Se mettre sur son/);
-    assert.match(html, /trente-et-un/);
-    assert.match(html, /What does it mean\?/);
-    assert.equal(html.match(/<button /g)?.length, 3);
-    assert.match(html, /Reply with A, B or C/);
-    assert.doesNotMatch(html, /data-result/);
+    assert.match(html, /Loading today’s puzzle…/);
+    assert.doesNotMatch(html, /<button|puzzleofthedayApi|localhost/);
 });
 
-test("The four-day cycle wraps in both directions across calendar boundaries", () => {
-    const start = localDay(new Date(2026, 11, 23));
-    assert.equal(puzzleForDay(start).lines.join(" "), "Se mettre sur son trente-et-un");
-    assert.equal(puzzleForDay(start - 1), puzzleForDay(start + 3));
-    assert.equal(puzzleForDay(start + 4), puzzleForDay(start));
-    assert.equal(localDay(new Date(2027, 0, 1)) - start, 9);
-});
-
-test("The local calendar date changes once across daylight saving transitions", () => {
-    for (const [month, date] of [[2, 29], [9, 25]] as const) {
-        const day = localDay(new Date(2026, month, date));
-        assert.equal(localDay(new Date(2026, month, date, 23, 59)), day);
-        assert.equal(localDay(new Date(2026, month, date + 1)), day + 1);
+test("A puzzle needs both lines, all choices, the correct letter and feedback", () => {
+    const sample = {
+        lines: ["Tomber dans", "les pommes"],
+        choices: {A: "To go shopping", B: "To faint", C: "To pick apples"},
+        correct: "B", feedback: "Correct! It means to faint.",
+    };
+    assert.deepEqual(parsePuzzle(sample), sample);
+    for (const bad of [{lines: ["One"]}, {choices: {A: "One"}}, {correct: "D"}, {feedback: " "}]) {
+        assert.throws(() => parsePuzzle({...sample, ...bad}));
     }
+});
+
+test("The API date uses local calendar fields, including across year and daylight saving boundaries", () => {
+    assert.equal(localDay(new Date(2027, 0, 1)), "2027-01-01");
+    assert.equal(localDay(new Date(2026, 2, 29, 23, 59)), "2026-03-29");
+    assert.equal(localDay(new Date(2026, 9, 25, 0, 30)), "2026-10-25");
 });

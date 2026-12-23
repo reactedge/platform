@@ -22,12 +22,13 @@
 <body>
     <puzzleoftheday-widget></puzzleoftheday-widget>
     <script type="module">
-        import { mount } from './api/widget.tsx';
+        import { mount } from './api/runtime-widget.tsx';
         import { ResourceLoader } from "@reactedge/framework/contract";
 
         const loader = new ResourceLoader();
         const contract = await loader.loadContract("default.json");
-        mount(document.querySelector('puzzleoftheday-widget'), contract, {});
+        const runtime = await loader.loadRuntime();
+        mount(document.querySelector('puzzleoftheday-widget'), contract, {}, runtime);
     </script>
 </body>
 </html>

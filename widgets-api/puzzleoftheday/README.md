@@ -10,16 +10,22 @@ local calendar date to `GET /puzzle?date=YYYY-MM-DD`. For example,
 
 ```json
 {
-  "word": "bateau",
-  "clue": "Boat",
-  "hint": "The word ends with eau, the French word for water."
+  "lines": ["Se mettre sur son", "trente-et-un"],
+  "choices": {
+    "A": "To get all dressed up",
+    "B": "To arrive late",
+    "C": "To make a toast"
+  },
+  "correct": "A",
+  "feedback": "Correct! It means to get all dressed up."
 }
 ```
 
 Missing, repeated or invalid dates return HTTP 400 with
-`{"error":{"code":"invalid_date"}}`. The 21 entries in `src/model/puzzles.json`
-rotate in order from 1970-01-01. Use three to eight letters per French word
-and at least two distinct letters. Restart the service after editing the file.
+`{"error":{"code":"invalid_date"}}`. The four café idioms in
+`src/model/puzzle.ts` rotate in order from 2026-12-23 and repeat every four days.
+The widget checks the chosen letter against `correct` and shows the supplied
+feedback when the answer matches.
 
 Set `PORT` to change the local port. `FRONTEND_URL` accepts a comma-separated
 list of allowed browser origins and defaults to `http://localhost:5173`.

@@ -5,10 +5,11 @@ import {useActivityContext} from "../activity/Context/useActivityContext.ts";
 type Props = {
     contract: unknown;
     bootstrap: unknown;
+    runtime: unknown;
 };
 
-export function WidgetWrapper({contract}: Props) {
+export function WidgetWrapper({contract, runtime}: Props) {
     const activity = useActivityContext();
-    const config = readWidgetConfig(contract, activity);
+    const config = readWidgetConfig(contract, runtime, activity);
     return <WidgetPuzzleoftheday config={config} />;
 }

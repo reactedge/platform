@@ -21,6 +21,5 @@ function subscribe(refresh: () => void) {
 }
 
 export function useLocalDay() {
-    // Server rendering and initial hydration share the first example.
-    return useSyncExternalStore(subscribe, () => localDay(new Date()), () => 0);
+    return useSyncExternalStore<string | undefined>(subscribe, () => localDay(new Date()), () => undefined);
 }

@@ -4,12 +4,14 @@ import {WidgetWrapper} from "./WidgetWrapper.tsx";
 interface WidgetRootProps {
     contract: unknown;
     bootstrap: unknown;
+    runtime: unknown;
     hostElement?: HTMLElement;
 }
 
 export function WidgetRoot({
        contract,
        bootstrap,
+       runtime,
        hostElement,
    }: WidgetRootProps) {
     return (
@@ -17,7 +19,7 @@ export function WidgetRoot({
             <ActivityContextProvider
                 {...(hostElement ? { hostElement } : {})}
             >
-                <WidgetWrapper contract={contract} bootstrap={bootstrap} />
+                <WidgetWrapper contract={contract} bootstrap={bootstrap} runtime={runtime} />
             </ActivityContextProvider>
         </section>
     );

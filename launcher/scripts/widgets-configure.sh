@@ -165,17 +165,26 @@ prompt \
     WEBSITEQUOTE_API_BASE_URL \
     "http://127.0.0.1:8096"
 
-WEBSITEQUOTE_API_JSON=$(node --experimental-strip-types --input-type=module - \
-    "$ROOT/launcher/control-panel/configuration.ts" "$WEBSITEQUOTE_API_BASE_URL" <<'NODE'
-const { websiteQuoteApi } = await import(process.argv[2]);
+public_api_base() {
+    node --experimental-strip-types --input-type=module - \
+        "$ROOT/launcher/control-panel/configuration.ts" "$1" "$2" <<'NODE'
+const { publicApiBase } = await import(process.argv[2]);
 try {
-    process.stdout.write(JSON.stringify(websiteQuoteApi(process.argv[3])));
+    process.stdout.write(JSON.stringify(publicApiBase(process.argv[3], process.argv[4])));
 } catch (error) {
     console.error(error.message);
     process.exit(1);
 }
 NODE
-)
+}
+
+WEBSITEQUOTE_API_JSON=$(public_api_base "Website Quote" "$WEBSITEQUOTE_API_BASE_URL")
+
+PUZZLEOFTHEDAY_API_BASE_URL="${PUZZLEOFTHEDAY_API_BASE_URL:-http://localhost:8101}"
+if [[ -d "$ROOT/widgets/puzzleoftheday/public" ]]; then
+    prompt "Puzzle of the Day API base URL" PUZZLEOFTHEDAY_API_BASE_URL "$PUZZLEOFTHEDAY_API_BASE_URL"
+fi
+PUZZLEOFTHEDAY_API_JSON=$(public_api_base "Puzzle of the Day" "$PUZZLEOFTHEDAY_API_BASE_URL")
 
 REACTEDGE_ROOT="$(dirname "$TARGET_ROOT")/reactedge"
 
@@ -372,6 +381,12 @@ for dir in "$ROOT"/widgets/*; do
     \"vocabularytrainerApi\": $VOCABULARYTRAINER_API_JSON"
         fi
 
+        PUZZLEOFTHEDAY_API_CONFIG=""
+        if [[ "$WIDGET_NAME" == "puzzleoftheday" ]]; then
+            PUZZLEOFTHEDAY_API_CONFIG=",
+    \"puzzleofthedayApi\": $PUZZLEOFTHEDAY_API_JSON"
+        fi
+
         WEBSITEQUOTE_API_CONFIG=""
         if [[ "$WIDGET_NAME" == "websitequote" ]]; then
             WEBSITEQUOTE_API_CONFIG=",
@@ -383,7 +398,7 @@ for dir in "$ROOT"/widgets/*; do
   "integrations": {
     "magentoGraphql": {
       "api": "$SITEURL/graphql"
-    }$CMSBLOCK_API_CONFIG$VOCABULARYTRAINER_API_CONFIG$WEBSITEQUOTE_API_CONFIG$INTENT_API_CONFIG$GOOGLE_API_CONFIG$CLOUDFLARE_TURNSTILE_CONFIG
+    }$CMSBLOCK_API_CONFIG$VOCABULARYTRAINER_API_CONFIG$PUZZLEOFTHEDAY_API_CONFIG$WEBSITEQUOTE_API_CONFIG$INTENT_API_CONFIG$GOOGLE_API_CONFIG$CLOUDFLARE_TURNSTILE_CONFIG
   },
   "context": {
     "storeCode": "$STORE_CODE",
@@ -438,6 +453,7 @@ INTENT_DISCOVERY_ENABLED=$INTENT_DISCOVERY_ENABLED
 CMSBLOCK_ENABLED=$CMSBLOCK_ENABLED
 CMSBLOCK_API_BASE_URL="$CMSBLOCK_API_BASE_URL"
 VOCABULARYTRAINER_API_BASE_URL='$VOCABULARYTRAINER_API_BASE_URL'
+PUZZLEOFTHEDAY_API_BASE_URL='$PUZZLEOFTHEDAY_API_BASE_URL'
 WEBSITEQUOTE_API_BASE_URL='$WEBSITEQUOTE_API_BASE_URL'
 SELLER_LISTING_ENABLED=$SELLER_LISTING_ENABLED
 DEFAULT_SELLER_ID="${DEFAULT_SELLER_ID:-}"

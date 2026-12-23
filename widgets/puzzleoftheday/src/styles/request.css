@@ -1,0 +1,28 @@
+.puzzle .loading, .puzzle .failure {
+    display: grid;
+    min-height: 97cqi;
+    align-content: center;
+    justify-items: center;
+    gap: 5cqi;
+    padding-inline: 5cqi;
+    color: var(--green);
+    font-size: 7cqi;
+    line-height: 1.15;
+    font-style: italic;
+}
+
+.failure .retry {
+    min-height: 44px;
+    padding: 1.5cqi 7cqi;
+    border: 0;
+    border-radius: 3.65cqi;
+    background: var(--green);
+    color: #fff6df;
+    font: inherit;
+    cursor: pointer;
+}
+
+.failure .retry:focus-visible {
+    outline: 3px solid var(--wine);
+    outline-offset: 3px;
+}

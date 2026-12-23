@@ -2,7 +2,7 @@
   "name": "@reactedge/puzzleoftheday",
   "version": "0.1.0",
   "private": true,
-  "description": "Daily French word puzzle service",
+  "description": "Daily French idiom puzzle service",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",

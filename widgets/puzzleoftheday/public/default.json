@@ -1,3 +1,4 @@
 {
-  "data": {"title": "Puzzle of the Day"}
+  "data": {"title": "Puzzle of the Day"},
+  "integration": {"requires": ["puzzleofthedayApi"]}
 }

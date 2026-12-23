@@ -5,22 +5,24 @@ import express from 'express';
 import {initialiseApp} from '../src/lib/initilisers';
 import {config} from '../src/config';
 import {puzzleForDate} from '../src/model/puzzle';
-import puzzles from '../src/model/puzzles.json' with {type: 'json'};
 
-test('The catalogue contains playable French words with clues and hints', () => {
-    assert.equal(puzzles.length, 21);
-    for (const {word, clue, hint} of puzzles) {
-        assert.match(word.toUpperCase(), /^[A-ZÀÂÆÇÉÈÊËÎÏÔŒÙÛÜŸ]{3,8}$/u);
-        assert.ok(new Set(word).size > 1);
-        assert.ok(clue.trim() && hint.trim());
+test('The four café idioms rotate in order and wrap before and after the first day', () => {
+    const expected = [
+        ['2026-12-22', 'Tomber dans les pommes', 'B', 'To faint'],
+        ['2026-12-23', 'Se mettre sur son trente-et-un', 'A', 'To get all dressed up'],
+        ['2026-12-24', 'Donner sa langue au chat', 'B', 'To give up guessing'],
+        ['2026-12-25', 'Avoir le cœur sur la main', 'C', 'To be generous'],
+        ['2026-12-26', 'Tomber dans les pommes', 'B', 'To faint'],
+        ['2026-12-27', 'Se mettre sur son trente-et-un', 'A', 'To get all dressed up'],
+    ];
+    for (const [date, idiom, correct, meaning] of expected) {
+        const puzzle = puzzleForDate(date);
+        assert.ok(puzzle);
+        assert.equal(puzzle.lines.join(' '), idiom);
+        assert.equal(puzzle.correct, correct);
+        assert.equal(puzzle.choices[puzzle.correct], meaning);
+        assert.equal(puzzle.feedback, 'Correct! It means ' + meaning.toLowerCase() + '.');
     }
-});
-
-test('Calendar days rotate in order and wrap, including before 1970', () => {
-    assert.deepEqual(puzzleForDate('1969-12-31'), puzzles.at(-1));
-    assert.deepEqual(puzzleForDate('1970-01-01'), puzzles[0]);
-    assert.deepEqual(puzzleForDate('1970-01-02'), puzzles[1]);
-    assert.deepEqual(puzzleForDate('1970-01-22'), puzzles[0]);
 });
 
 test('HTTP service serves the same puzzle all day and rejects invalid dates', async context => {
@@ -44,7 +46,9 @@ test('HTTP service serves the same puzzle all day and rejects invalid dates', as
     assert.ok(first.headers.has('x-ratelimit-limit'));
     const repeat = await fetch(url, {headers: {origin: 'https://other.example'}});
     assert.equal(repeat.headers.get('access-control-allow-origin'), null);
-    assert.deepEqual(await repeat.json(), await first.json());
+    const result = await first.json();
+    assert.deepEqual(result, puzzleForDate('2024-02-29'));
+    assert.deepEqual(await repeat.json(), result);
 
     for (const query of ['', 'date=tomorrow', 'date=2025-02-29', 'date=2024-02-01&date=2024-02-02']) {
         const response = await fetch(base + '/puzzle?' + query);
