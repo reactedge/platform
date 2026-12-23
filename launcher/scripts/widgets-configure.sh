@@ -222,6 +222,27 @@ prompt \
     INTENT_DISCOVERY_ENABLED \
     "0"
 
+prompt "Enable Seller Finder directory API (0 or 1)" DIRECTORY_API_ENABLED "0"
+if [[ "$DIRECTORY_API_ENABLED" == "1" ]]; then
+    prompt "Public members path or URL (e.g. /api/members?directory=tradehome)" DIRECTORY_API_URL ""
+    DIRECTORY_API_JSON=$(node --experimental-strip-types --input-type=module - \
+        "$ROOT/launcher/control-panel/configuration.ts" "$DIRECTORY_API_URL" <<'NODE'
+const { directoryApi } = await import(process.argv[2]);
+try {
+    process.stdout.write(JSON.stringify(directoryApi(process.argv[3])));
+} catch (error) {
+    console.error(error.message);
+    process.exit(1);
+}
+NODE
+)
+elif [[ "$DIRECTORY_API_ENABLED" == "0" ]]; then
+    DIRECTORY_API_URL=""
+else
+    echo "Choose 0 or 1 for the directory API." >&2
+    exit 1
+fi
+
 prompt \
     "Enable Seller Listing (0 or 1)" \
     SELLER_LISTING_ENABLED \
@@ -245,18 +266,34 @@ fi
     prompt "Cloudflare Turnstile Key" CLOUDFLARE_TURNSTILE_SITE_KEY ""
   fi
 
-echo "Google Reviews"
-echo "--------------"
-echo "Display Google customer reviews."
+echo "Google Maps and Reviews"
+echo "-----------------------"
+if [[ "$DIRECTORY_API_ENABLED" == "1" ]]; then
+    echo "Google Maps is required for Seller Finder."
+    GOOGLE_MAPS_ENABLED=1
+else
+    prompt "Enable Google Maps (0 or 1)" GOOGLE_MAPS_ENABLED "0"
+    [[ "$GOOGLE_MAPS_ENABLED" =~ ^[01]$ ]] || { echo "Choose 0 or 1 for Google Maps." >&2; exit 1; }
+fi
 
 prompt \
     "Enable Google Reviews (0 or 1)" \
     GOOGLE_REVIEWS_ENABLED \
     "0"
 
+if [[ "$GOOGLE_MAPS_ENABLED" == "1" || "$GOOGLE_REVIEWS_ENABLED" == "1" ]]; then
+    prompt "Google Maps API Key" GOOGLE_MAPS_API_KEY ""
+    if [[ -z "${GOOGLE_MAPS_API_KEY//[[:space:]]/}" ]]; then
+        echo "Google Maps API key is required for maps or reviews." >&2
+        exit 1
+    fi
+fi
 if [ "$GOOGLE_REVIEWS_ENABLED" = "1" ]; then
-  prompt "Google Maps API Key" GOOGLE_MAPS_API_KEY ""
   prompt "Google Place ID" GOOGLE_PLACE_ID ""
+fi
+if [[ "${GOOGLE_MAPS_API_KEY:-}${GOOGLE_PLACE_ID:-}" == *"'"* ]]; then
+    echo "Google API keys and place IDs cannot contain apostrophes." >&2
+    exit 1
 fi
 
 echo
@@ -319,14 +356,15 @@ else
     INTENT_API_CONFIG=""
 fi
 
-if [ "$GOOGLE_REVIEWS_ENABLED" == "1" ]; then
-    GOOGLE_API_CONFIG=',
-    "googleMaps": {
-      "apiKey": "'"$GOOGLE_MAPS_API_KEY"'",
-      "placeId": "'"$GOOGLE_PLACE_ID"'"
-    }'
-else
-    GOOGLE_API_CONFIG=""
+GOOGLE_API_CONFIG=""
+if [[ "$GOOGLE_MAPS_ENABLED" == "1" || "$GOOGLE_REVIEWS_ENABLED" == "1" ]]; then
+    GOOGLE_API_JSON=$(node - "$GOOGLE_MAPS_API_KEY" "$GOOGLE_REVIEWS_ENABLED" "${GOOGLE_PLACE_ID:-}" <<'NODE'
+const [, , apiKey, reviews, placeId] = process.argv;
+process.stdout.write(JSON.stringify({ apiKey, ...(reviews === '1' ? { placeId } : {}) }));
+NODE
+)
+    GOOGLE_API_CONFIG=",
+    \"googleMaps\": $GOOGLE_API_JSON"
 fi
 
 if [ "$CLOUDFLARE_TURNSTILE_ENABLED" == "1" ]; then
@@ -378,12 +416,18 @@ for dir in "$ROOT"/widgets/*; do
     \"websiteQuoteApi\": $WEBSITEQUOTE_API_JSON"
         fi
 
+        DIRECTORY_API_CONFIG=""
+        if [[ "$WIDGET_NAME" == "sellerfinder" && "$DIRECTORY_API_ENABLED" == "1" ]]; then
+            DIRECTORY_API_CONFIG=",
+    \"directoryApi\": $DIRECTORY_API_JSON"
+        fi
+
         cat > "$dir/public/reactedge-runtime.json" <<EOF
 {
   "integrations": {
     "magentoGraphql": {
       "api": "$SITEURL/graphql"
-    }$CMSBLOCK_API_CONFIG$VOCABULARYTRAINER_API_CONFIG$WEBSITEQUOTE_API_CONFIG$INTENT_API_CONFIG$GOOGLE_API_CONFIG$CLOUDFLARE_TURNSTILE_CONFIG
+    }$CMSBLOCK_API_CONFIG$VOCABULARYTRAINER_API_CONFIG$WEBSITEQUOTE_API_CONFIG$DIRECTORY_API_CONFIG$INTENT_API_CONFIG$GOOGLE_API_CONFIG$CLOUDFLARE_TURNSTILE_CONFIG
   },
   "context": {
     "storeCode": "$STORE_CODE",
@@ -439,13 +483,16 @@ CMSBLOCK_ENABLED=$CMSBLOCK_ENABLED
 CMSBLOCK_API_BASE_URL="$CMSBLOCK_API_BASE_URL"
 VOCABULARYTRAINER_API_BASE_URL='$VOCABULARYTRAINER_API_BASE_URL'
 WEBSITEQUOTE_API_BASE_URL='$WEBSITEQUOTE_API_BASE_URL'
+DIRECTORY_API_ENABLED=$DIRECTORY_API_ENABLED
+DIRECTORY_API_URL='$DIRECTORY_API_URL'
 SELLER_LISTING_ENABLED=$SELLER_LISTING_ENABLED
 DEFAULT_SELLER_ID="${DEFAULT_SELLER_ID:-}"
 CLOUDFLARE_TURNSTILE_ENABLED=$CLOUDFLARE_TURNSTILE_ENABLED
 CLOUDFLARE_TURNSTILE_SITE_KEY=$CLOUDFLARE_TURNSTILE_SITE_KEY
 GOOGLE_REVIEWS_ENABLED=$GOOGLE_REVIEWS_ENABLED
-GOOGLE_MAPS_API_KEY="${GOOGLE_MAPS_API_KEY:-}"
-GOOGLE_PLACE_ID="${GOOGLE_PLACE_ID:-}"
+GOOGLE_MAPS_ENABLED=$GOOGLE_MAPS_ENABLED
+GOOGLE_MAPS_API_KEY='${GOOGLE_MAPS_API_KEY:-}'
+GOOGLE_PLACE_ID='${GOOGLE_PLACE_ID:-}'
 REACTEDGE_ENV=$REACTEDGE_ENV
 OTEL_HOST="${OTEL_HOST:-}"
 EOF

@@ -18,6 +18,8 @@ const defaults = {
     cmsblockApiBaseUrl: 'http://127.0.0.1:4191',
     vocabularytrainerApiBaseUrl: 'http://localhost:8000',
     websiteQuoteApiBaseUrl: 'http://127.0.0.1:8096',
+    directoryApiEnabled: false,
+    directoryApiUrl: '',
     sellerListingEnabled: false,
     defaultSellerId: 'default-seller',
     turnstileEnabled: false,
@@ -92,6 +94,8 @@ export function readConfiguration(root: string, storeCode: string, includeStoreE
         cmsblockApiBaseUrl: env.CMSBLOCK_API_BASE_URL || defaults.cmsblockApiBaseUrl,
         vocabularytrainerApiBaseUrl: env.VOCABULARYTRAINER_API_BASE_URL || defaults.vocabularytrainerApiBaseUrl,
         websiteQuoteApiBaseUrl: env.WEBSITEQUOTE_API_BASE_URL || defaults.websiteQuoteApiBaseUrl,
+        directoryApiEnabled: enabled('DIRECTORY_API_ENABLED', false),
+        directoryApiUrl: env.DIRECTORY_API_URL || defaults.directoryApiUrl,
         sellerListingEnabled: enabled('SELLER_LISTING_ENABLED', false),
         defaultSellerId: env.DEFAULT_SELLER_ID || defaults.defaultSellerId,
         turnstileEnabled: enabled('CLOUDFLARE_TURNSTILE_ENABLED', false),
@@ -137,6 +141,8 @@ function configurationFields(input: unknown): Configuration {
     const source = {
         vocabularytrainerApiBaseUrl: defaults.vocabularytrainerApiBaseUrl,
         websiteQuoteApiBaseUrl: defaults.websiteQuoteApiBaseUrl,
+        directoryApiEnabled: defaults.directoryApiEnabled,
+        directoryApiUrl: defaults.directoryApiUrl,
         ...input,
     } as Record<string, unknown>;
     for (const key of Object.keys(defaults)) {
@@ -168,6 +174,24 @@ export function websiteQuoteApi(value: string) {
     const url = new URL(value);
     if (url.username || url.password) throw invalid;
     return { baseUrl: url.href.replace(/\/+$/, '') };
+}
+
+export function directoryApi(value: string) {
+    const invalid = new Error('Directory API URL must be a root-relative path or HTTP(S) URL without credentials or fragment.');
+    if (!/^(?:https?:\/\/[^/]|\/(?!\/))/i.test(value) || /[\s'\\#]/.test(value)) throw invalid;
+    const base = 'https://example.invalid';
+    if (!URL.canParse(value, base)) throw invalid;
+    const url = new URL(value, base);
+    if (url.username || url.password) throw invalid;
+    return { url: value };
+}
+
+function validateDirectory(config: Configuration) {
+    if (!config.directoryApiEnabled) return;
+    directoryApi(config.directoryApiUrl);
+    if (!(config.googleMapsEnabled || config.googleReviewsEnabled) || !config.googleMapsApiKey.trim()) {
+        throw new Error('Enable Google Maps and provide an API key for Seller Finder.');
+    }
 }
 
 function validateServiceUrls(config: Configuration): void {
@@ -206,6 +230,7 @@ export function validateConfiguration(input: unknown): Configuration {
     validatePlatform(config);
     config.additionalHosts.split(',').map(value => value.trim()).filter(Boolean).forEach(validateAdditionalHost);
     validateServiceUrls(config);
+    validateDirectory(config);
     validateCapabilitySettings(config);
     return config;
 }
@@ -243,6 +268,7 @@ function runtimeGenerator(c: Configuration, siteUrl: string) {
 }
 
 function widgetIntegrations(c: Configuration, widgetName: string): Record<string, object> {
+    if (widgetName === 'sellerfinder' && c.directoryApiEnabled) return { directoryApi: directoryApi(c.directoryApiUrl) };
     if (widgetName === 'websitequote') return { websiteQuoteApi: websiteQuoteApi(c.websiteQuoteApiBaseUrl) };
     if (widgetName === 'vocabularytrainer') {
         return { vocabularytrainerApi: { baseUrl: c.vocabularytrainerApiBaseUrl.trim().replace(/\/+$/, '') } };
@@ -291,6 +317,8 @@ function storeEnvironment(c: Configuration, siteUrl: string, allowedHosts: strin
         CMSBLOCK_API_BASE_URL: c.cmsblockEnabled ? c.cmsblockApiBaseUrl : '',
         VOCABULARYTRAINER_API_BASE_URL: c.vocabularytrainerApiBaseUrl,
         WEBSITEQUOTE_API_BASE_URL: c.websiteQuoteApiBaseUrl,
+        DIRECTORY_API_ENABLED: bool(c.directoryApiEnabled),
+        DIRECTORY_API_URL: c.directoryApiEnabled ? c.directoryApiUrl : '',
         ...capabilityEnvironment(c, bool),
         REACTEDGE_ENV: c.environment, OTEL_HOST: c.observabilityEnabled ? c.otelHost : '', ALLOWED_HOSTS: allowedHosts,
     };

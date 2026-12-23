@@ -409,3 +409,50 @@ test('Website Quote publishes only its configured public API base URL to the con
         rmSync(root, { recursive: true, force: true });
     }
 });
+
+test('Seller Finder publishes only its store directory endpoint and reloads the enabled and disabled settings', () => {
+    const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
+    try {
+        writeWorkspaceSample(root);
+        for (const dir of ['widgets/sellerfinder', 'widgets/sellerlisting', 'packages/widget-template/runtime']) {
+            mkdirSync(join(root, dir, 'public'), { recursive: true });
+        }
+        writeFileSync(join(root, '.env.fr'), 'SITEURL=https://example.org\n');
+        const config = { ...readConfiguration(root, 'fr'), targetRoot: join(root, 'site') };
+        assert.equal(config.directoryApiEnabled, false);
+        assert.equal(config.directoryApiUrl, '');
+        const directory = (dir: string) => JSON.parse(readFileSync(join(root, dir, 'public/reactedge-runtime.json'), 'utf8')).integrations.directoryApi;
+        for (const directoryApiUrl of ['/api/members?directory=tradehome', 'https://example.org/api/members?directory=artmosaic']) {
+            const enabled = { ...config, directoryApiEnabled: true, directoryApiUrl, googleMapsEnabled: true, googleMapsApiKey: 'maps' };
+            assert.ok(previewConfiguration(root, enabled).changed.includes('widgets/sellerfinder/public/reactedge-runtime.json'));
+            applyConfiguration(root, enabled);
+            assert.deepEqual(directory('widgets/sellerfinder'), { url: directoryApiUrl });
+            assert.equal(directory('widgets/sellerlisting'), undefined);
+            assert.equal(directory('packages/widget-template/runtime'), undefined);
+            const saved = readConfiguration(root, 'fr');
+            assert.equal(saved.directoryApiEnabled, true);
+            assert.equal(saved.directoryApiUrl, directoryApiUrl);
+            assert.deepEqual(previewConfiguration(root, saved).changed, []);
+        }
+        applyConfiguration(root, config);
+        assert.equal(directory('widgets/sellerfinder'), undefined);
+        assert.equal(readConfiguration(root, 'fr').directoryApiEnabled, false);
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+});
+
+test('the directory API requires a public endpoint and Google Maps', () => {
+    const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
+    try {
+        writeWorkspaceSample(root);
+        const config = { ...readConfiguration(root, 'fr'), directoryApiEnabled: true };
+        for (const directoryApiUrl of ['', '//external', '/\\external', 'ftp://example.org', 'https://user:pass@example.org',
+            'https://', 'relative', '/api#fragment', '/api with spaces']) {
+            assert.throws(() => previewConfiguration(root, { ...config, directoryApiUrl }), /Directory API URL/);
+        }
+        assert.throws(() => previewConfiguration(root, { ...config, directoryApiUrl: '/api/members' }), /Google Maps/);
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+});

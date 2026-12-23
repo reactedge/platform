@@ -42,6 +42,11 @@ export interface ReactEdgeRuntimeIntegrations {
         readonly siteKey: string;
     };
 
+    readonly directoryApi?: {
+        /** Public members endpoint for this store, including any directory query. */
+        readonly url: string;
+    };
+
     readonly googleMaps?: {
         readonly apiKey: string;
         readonly placeId?: string;

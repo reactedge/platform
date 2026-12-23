@@ -274,6 +274,48 @@ previously published files outside the selected store untouched.
 
 ## 8. Configure integrations
 
+### Seller Finder
+
+Seller Finder loads members from the [Python Members API](https://github.com/digitalrisedorset/directory-data/tree/dfb4d158afa4fb11c51c0fa9d6b86c2bea2f3e07/api).
+Keep the API private. Expose a same-origin GET route on the store that forwards
+to the configured service prefix and `/members`. For example, on a Tradehome
+host with the API on loopback and no service prefix, add this location to
+the store's Nginx server block.
+
+```nginx
+location = /api/members {
+    limit_except GET { deny all; }
+    proxy_pass_request_headers off;
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+    proxy_pass http://127.0.0.1:8100/members?directory=tradehome;
+}
+```
+
+Use `artmosaic` for the artist directory. The fixed upstream query selects
+the directory on the server. Keep database credentials out of browser settings.
+
+1. Enable the Seller Finder directory API and Google Maps in `mise run configure`
+   or `mise run configure:ui`. Supply the Maps key and the public URL
+   `/api/members?directory=tradehome` or `/api/members?directory=artmosaic`.
+   The store settings are `DIRECTORY_API_ENABLED=1` and `DIRECTORY_API_URL`.
+   Leave the integration disabled for stores without Seller Finder.
+2. Remove `data.sellers` from each Seller Finder contract, including aliases.
+   Set `integration.requires` to `["googleMaps", "directoryApi"]`. Keep the map
+   settings and translations. Hosts mounting the npm package directly should
+   pass the endpoint as `runtime.integrations.directoryApi.url` alongside
+   `googleMaps.apiKey` and pass the same contract to the preview and browser.
+3. Check that the public route returns a JSON array, then verify the map,
+   speciality filters and search results. The widget fetches once on mount
+   and filters locally. Seller Listing receives the search results as before.
+
+The widget's Vite development server includes the proxy for local testing.
+Start the Python API on port 8100 or set `MEMBER_API_ORIGIN` for the dev process.
+The Python API supports only `tradehome` and `artmosaic`. Other directories
+need a compatible members endpoint before upgrading.
+
+### Server-side rendering
+
 Enable server-side rendering:
 
 ```bash
