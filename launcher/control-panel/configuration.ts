@@ -18,6 +18,7 @@ const defaults = {
     cmsblockApiBaseUrl: 'http://127.0.0.1:4191',
     vocabularytrainerApiBaseUrl: 'http://localhost:8000',
     puzzleofthedayApiBaseUrl: 'http://localhost:8101',
+    sellerFinderDirectoryUrl: '/api/members?directory=artmosaic',
     websiteQuoteApiBaseUrl: 'http://127.0.0.1:8096',
     sellerListingEnabled: false,
     defaultSellerId: 'default-seller',
@@ -93,6 +94,7 @@ export function readConfiguration(root: string, storeCode: string, includeStoreE
         cmsblockApiBaseUrl: env.CMSBLOCK_API_BASE_URL || defaults.cmsblockApiBaseUrl,
         vocabularytrainerApiBaseUrl: env.VOCABULARYTRAINER_API_BASE_URL || defaults.vocabularytrainerApiBaseUrl,
         puzzleofthedayApiBaseUrl: env.PUZZLEOFTHEDAY_API_BASE_URL || defaults.puzzleofthedayApiBaseUrl,
+        sellerFinderDirectoryUrl: env.SELLERFINDER_DIRECTORY_URL || defaults.sellerFinderDirectoryUrl,
         websiteQuoteApiBaseUrl: env.WEBSITEQUOTE_API_BASE_URL || defaults.websiteQuoteApiBaseUrl,
         sellerListingEnabled: enabled('SELLER_LISTING_ENABLED', false),
         defaultSellerId: env.DEFAULT_SELLER_ID || defaults.defaultSellerId,
@@ -139,6 +141,7 @@ function configurationFields(input: unknown): Configuration {
     const source = {
         vocabularytrainerApiBaseUrl: defaults.vocabularytrainerApiBaseUrl,
         puzzleofthedayApiBaseUrl: defaults.puzzleofthedayApiBaseUrl,
+        sellerFinderDirectoryUrl: defaults.sellerFinderDirectoryUrl,
         websiteQuoteApiBaseUrl: defaults.websiteQuoteApiBaseUrl,
         ...input,
     } as Record<string, unknown>;
@@ -173,11 +176,21 @@ export function publicApiBase(name: string, value: string) {
     return { baseUrl: url.href.replace(/\/+$/, '') };
 }
 
+export function directoryApi(value: string) {
+    const invalid = new Error('Seller Finder directory URL must be a public HTTP(S) URL or root-relative path without credentials or fragments.');
+    const base = 'https://example.org';
+    if (!/^(?:https?:\/\/[^/]|\/(?!\/))/i.test(value) || /[\\\s'#]/.test(value) || !URL.canParse(value, base)) throw invalid;
+    const url = new URL(value, base);
+    if (url.username || url.password) throw invalid;
+    return { url: value };
+}
+
 export function websiteQuoteApi(value: string) {
     return publicApiBase('Website Quote', value);
 }
 
 function validateServiceUrls(config: Configuration): void {
+    directoryApi(config.sellerFinderDirectoryUrl);
     websiteQuoteApi(config.websiteQuoteApiBaseUrl);
     publicApiBase('Puzzle of the Day', config.puzzleofthedayApiBaseUrl);
     if (config.cmsblockEnabled && !config.cmsblockApiBaseUrl.trim()) {
@@ -251,6 +264,7 @@ function runtimeGenerator(c: Configuration, siteUrl: string) {
 }
 
 function widgetIntegrations(c: Configuration, widgetName: string): Record<string, object> {
+    if (widgetName === 'sellerfinder') return { directoryApi: directoryApi(c.sellerFinderDirectoryUrl) };
     if (widgetName === 'websitequote') return { websiteQuoteApi: websiteQuoteApi(c.websiteQuoteApiBaseUrl) };
     if (widgetName === 'puzzleoftheday') {
         return { puzzleofthedayApi: publicApiBase('Puzzle of the Day', c.puzzleofthedayApiBaseUrl) };
@@ -302,6 +316,7 @@ function storeEnvironment(c: Configuration, siteUrl: string, allowedHosts: strin
         CMSBLOCK_API_BASE_URL: c.cmsblockEnabled ? c.cmsblockApiBaseUrl : '',
         VOCABULARYTRAINER_API_BASE_URL: c.vocabularytrainerApiBaseUrl,
         PUZZLEOFTHEDAY_API_BASE_URL: c.puzzleofthedayApiBaseUrl,
+        SELLERFINDER_DIRECTORY_URL: c.sellerFinderDirectoryUrl,
         WEBSITEQUOTE_API_BASE_URL: c.websiteQuoteApiBaseUrl,
         ...capabilityEnvironment(c, bool),
         REACTEDGE_ENV: c.environment, OTEL_HOST: c.observabilityEnabled ? c.otelHost : '', ALLOWED_HOSTS: allowedHosts,

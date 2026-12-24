@@ -165,12 +165,14 @@ prompt \
     WEBSITEQUOTE_API_BASE_URL \
     "http://127.0.0.1:8096"
 
-public_api_base() {
+public_api_json() {
     node --experimental-strip-types --input-type=module - \
         "$ROOT/launcher/control-panel/configuration.ts" "$1" "$2" <<'NODE'
-const { publicApiBase } = await import(process.argv[2]);
+const { publicApiBase, directoryApi } = await import(process.argv[2]);
 try {
-    process.stdout.write(JSON.stringify(publicApiBase(process.argv[3], process.argv[4])));
+    const [, , , name, value] = process.argv;
+    const api = name === 'Seller Finder' ? directoryApi(value) : publicApiBase(name, value);
+    process.stdout.write(JSON.stringify(api));
 } catch (error) {
     console.error(error.message);
     process.exit(1);
@@ -178,13 +180,19 @@ try {
 NODE
 }
 
-WEBSITEQUOTE_API_JSON=$(public_api_base "Website Quote" "$WEBSITEQUOTE_API_BASE_URL")
+WEBSITEQUOTE_API_JSON=$(public_api_json "Website Quote" "$WEBSITEQUOTE_API_BASE_URL")
 
 PUZZLEOFTHEDAY_API_BASE_URL="${PUZZLEOFTHEDAY_API_BASE_URL:-http://localhost:8101}"
 if [[ -d "$ROOT/widgets/puzzleoftheday/public" ]]; then
     prompt "Puzzle of the Day API base URL" PUZZLEOFTHEDAY_API_BASE_URL "$PUZZLEOFTHEDAY_API_BASE_URL"
 fi
-PUZZLEOFTHEDAY_API_JSON=$(public_api_base "Puzzle of the Day" "$PUZZLEOFTHEDAY_API_BASE_URL")
+PUZZLEOFTHEDAY_API_JSON=$(public_api_json "Puzzle of the Day" "$PUZZLEOFTHEDAY_API_BASE_URL")
+
+SELLERFINDER_DIRECTORY_URL="${SELLERFINDER_DIRECTORY_URL:-/api/members?directory=artmosaic}"
+if [[ -d "$ROOT/widgets/sellerfinder/public" ]]; then
+    prompt "Seller Finder public directory URL (include the directory query)" SELLERFINDER_DIRECTORY_URL "$SELLERFINDER_DIRECTORY_URL"
+fi
+DIRECTORY_API_JSON=$(public_api_json "Seller Finder" "$SELLERFINDER_DIRECTORY_URL")
 
 REACTEDGE_ROOT="$(dirname "$TARGET_ROOT")/reactedge"
 
@@ -263,8 +271,15 @@ prompt \
     GOOGLE_REVIEWS_ENABLED \
     "0"
 
+GOOGLE_MAPS_ENABLED="${GOOGLE_MAPS_ENABLED:-0}"
+if [[ -d "$ROOT/widgets/sellerfinder/public" && "$GOOGLE_REVIEWS_ENABLED" != "1" ]]; then
+    prompt "Enable Google Maps for Seller Finder (0 or 1)" GOOGLE_MAPS_ENABLED "0"
+fi
+if [[ "$GOOGLE_REVIEWS_ENABLED" == "1" || "$GOOGLE_MAPS_ENABLED" == "1" ]]; then
+    prompt "Google Maps API Key" GOOGLE_MAPS_API_KEY ""
+    [[ -n "$GOOGLE_MAPS_API_KEY" ]] || { echo "Google Maps API key is required."; exit 1; }
+fi
 if [ "$GOOGLE_REVIEWS_ENABLED" = "1" ]; then
-  prompt "Google Maps API Key" GOOGLE_MAPS_API_KEY ""
   prompt "Google Place ID" GOOGLE_PLACE_ID ""
 fi
 
@@ -334,6 +349,11 @@ if [ "$GOOGLE_REVIEWS_ENABLED" == "1" ]; then
       "apiKey": "'"$GOOGLE_MAPS_API_KEY"'",
       "placeId": "'"$GOOGLE_PLACE_ID"'"
     }'
+elif [[ "$GOOGLE_MAPS_ENABLED" == "1" ]]; then
+    GOOGLE_API_CONFIG=',
+    "googleMaps": {
+      "apiKey": "'"$GOOGLE_MAPS_API_KEY"'"
+    }'
 else
     GOOGLE_API_CONFIG=""
 fi
@@ -387,6 +407,12 @@ for dir in "$ROOT"/widgets/*; do
     \"puzzleofthedayApi\": $PUZZLEOFTHEDAY_API_JSON"
         fi
 
+        DIRECTORY_API_CONFIG=""
+        if [[ "$WIDGET_NAME" == "sellerfinder" ]]; then
+            DIRECTORY_API_CONFIG=",
+    \"directoryApi\": $DIRECTORY_API_JSON"
+        fi
+
         WEBSITEQUOTE_API_CONFIG=""
         if [[ "$WIDGET_NAME" == "websitequote" ]]; then
             WEBSITEQUOTE_API_CONFIG=",
@@ -398,7 +424,7 @@ for dir in "$ROOT"/widgets/*; do
   "integrations": {
     "magentoGraphql": {
       "api": "$SITEURL/graphql"
-    }$CMSBLOCK_API_CONFIG$VOCABULARYTRAINER_API_CONFIG$PUZZLEOFTHEDAY_API_CONFIG$WEBSITEQUOTE_API_CONFIG$INTENT_API_CONFIG$GOOGLE_API_CONFIG$CLOUDFLARE_TURNSTILE_CONFIG
+    }$CMSBLOCK_API_CONFIG$VOCABULARYTRAINER_API_CONFIG$PUZZLEOFTHEDAY_API_CONFIG$WEBSITEQUOTE_API_CONFIG$DIRECTORY_API_CONFIG$INTENT_API_CONFIG$GOOGLE_API_CONFIG$CLOUDFLARE_TURNSTILE_CONFIG
   },
   "context": {
     "storeCode": "$STORE_CODE",
@@ -454,11 +480,13 @@ CMSBLOCK_ENABLED=$CMSBLOCK_ENABLED
 CMSBLOCK_API_BASE_URL="$CMSBLOCK_API_BASE_URL"
 VOCABULARYTRAINER_API_BASE_URL='$VOCABULARYTRAINER_API_BASE_URL'
 PUZZLEOFTHEDAY_API_BASE_URL='$PUZZLEOFTHEDAY_API_BASE_URL'
+SELLERFINDER_DIRECTORY_URL='$SELLERFINDER_DIRECTORY_URL'
 WEBSITEQUOTE_API_BASE_URL='$WEBSITEQUOTE_API_BASE_URL'
 SELLER_LISTING_ENABLED=$SELLER_LISTING_ENABLED
 DEFAULT_SELLER_ID="${DEFAULT_SELLER_ID:-}"
 CLOUDFLARE_TURNSTILE_ENABLED=$CLOUDFLARE_TURNSTILE_ENABLED
 CLOUDFLARE_TURNSTILE_SITE_KEY=$CLOUDFLARE_TURNSTILE_SITE_KEY
+GOOGLE_MAPS_ENABLED=$GOOGLE_MAPS_ENABLED
 GOOGLE_REVIEWS_ENABLED=$GOOGLE_REVIEWS_ENABLED
 GOOGLE_MAPS_API_KEY="${GOOGLE_MAPS_API_KEY:-}"
 GOOGLE_PLACE_ID="${GOOGLE_PLACE_ID:-}"

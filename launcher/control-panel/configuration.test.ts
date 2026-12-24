@@ -435,3 +435,29 @@ test('Website Quote publishes only its configured public API base URL to the con
         rmSync(root, { recursive: true, force: true });
     }
 });
+
+test('Seller Finder keeps the public directory query and scopes the endpoint to its own runtime', () => {
+    const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
+    try {
+        writeWorkspaceSample(root);
+        for (const dir of ['widgets/sellerfinder', 'widgets/usp', 'packages/widget-template/runtime']) {
+            mkdirSync(join(root, dir, 'public'), { recursive: true });
+        }
+        writeFileSync(join(root, '.env.fr'), 'SITEURL=https://example.org\n');
+        const config = { ...readConfiguration(root, 'fr'), targetRoot: join(root, 'site') };
+        assert.equal(config.sellerFinderDirectoryUrl, '/api/members?directory=artmosaic');
+        const api = (dir: string) => JSON.parse(readFileSync(join(root, dir, 'public/reactedge-runtime.json'), 'utf8')).integrations.directoryApi;
+        for (const url of [config.sellerFinderDirectoryUrl, 'https://example.org/api/members?directory=tradehome']) {
+            applyConfiguration(root, { ...config, sellerFinderDirectoryUrl: url });
+            assert.deepEqual(api('widgets/sellerfinder'), { url });
+            assert.equal(api('widgets/usp'), undefined);
+            assert.equal(api('packages/widget-template/runtime'), undefined);
+            assert.equal(readConfiguration(root, 'fr').sellerFinderDirectoryUrl, url);
+        }
+        for (const url of ['//example.org', 'ftp://example.org', 'https://user:pass@example.org', '/members#x', '/\\example.org']) {
+            assert.throws(() => previewConfiguration(root, { ...config, sellerFinderDirectoryUrl: url }), /Seller Finder directory URL/);
+        }
+    } finally {
+        rmSync(root, { recursive: true, force: true });
+    }
+});
