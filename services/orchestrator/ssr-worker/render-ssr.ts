@@ -49,9 +49,9 @@ const run = async () => {
     if (loadRuntime) runtime = await loadRuntime();
 
     // Widgets that own their SSR data source can build a fresh bootstrap from
-    // the resolved runtime. Other widgets continue to use queue-provided data.
+    // the runtime and selected contract. Other widgets use queue-provided data.
     const resolvedBootstrap = buildBootstrap
-        ? await buildBootstrap(runtime)
+        ? await buildBootstrap(runtime, config)
         : bootstrap;
 
     const finalHtml = renderHtml(config, runtime, resolvedBootstrap);

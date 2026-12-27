@@ -53,7 +53,7 @@ app.post('/render', async (req, res) => {
 
         const bootstrap =
             buildBootstrap
-                ? await buildBootstrap(payload.runtimeConfig)
+                ? await buildBootstrap(payload.runtimeConfig, payload.contract)
                 : undefined;
 
         ssrOperation.logRenderingStarted();
