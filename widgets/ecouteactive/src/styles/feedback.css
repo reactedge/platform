@@ -1,0 +1,9 @@
+.feedback, .exercise [role="alert"] {
+    padding: 16px 20px;
+    margin-top: 20px;
+    border-radius: 12px;
+    background: #f3f1ff;
+}
+.feedback h3 { margin: 0; color: var(--purple); }
+.feedback ul { margin: 6px 0 0; padding-left: 22px; }
+.exercise [role="alert"] { color: #972e14; background: #fff1eb; }

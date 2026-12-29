@@ -1,0 +1,38 @@
+.story {
+    margin: 24px 0;
+    padding: 16px clamp(16px, 4cqi, 30px) 25px;
+    color: white;
+    background:
+        radial-gradient(circle at 85% 130%, #bf9fee30 0 23%, transparent 23.2%),
+        radial-gradient(circle at 102% 100%, #bca6f332 0 21%, transparent 21.2%),
+        linear-gradient(110deg, #292753 10%, #443788 95%);
+    border-radius: 17px;
+}
+.story small {
+    text-transform: uppercase;
+    color: #ffda95;
+    font-size: .76rem;
+    font-weight: 750;
+    letter-spacing: .12em;
+}
+.story button {
+    padding: 7px 10px;
+    color: inherit;
+    background: #ffffff12;
+    font-size: .85rem;
+    gap: 5px;
+}
+.story button:hover { background: #ffffff30; }
+.story h3 {
+    margin: 10px 0 12px;
+    font: 600 clamp(1.45rem, 4.3cqi, 2rem)/1.2 Georgia, serif;
+    color: white;
+}
+.story blockquote {
+    white-space: pre-line;
+    margin: 0;
+    padding: 0 0 0 16px;
+    border-left: 2px solid #ffda95;
+    font-size: clamp(1rem, 2.45cqi, 1.1rem);
+    line-height: 1.65;
+}

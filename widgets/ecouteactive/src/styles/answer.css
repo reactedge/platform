@@ -1,0 +1,43 @@
+.exercise .answer { width: 100%; }
+.answer legend {
+    font-size: 1.12rem;
+    font-weight: 700;
+    padding: 0;
+    margin-bottom: 4px;
+}
+.answer label:has(input), .answer textarea {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+.answer label:has(input):hover { border-color: #9e93dc; }
+.answer input {
+    margin: 0;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--purple);
+}
+.answer label:has(:checked) {
+    border-color: var(--purple);
+    background: #f3f1ff;
+    color: #372b89;
+}
+.answer textarea {
+    display: block;
+    font: inherit;
+    color: inherit;
+    width: 100%;
+    resize: vertical;
+    cursor: text;
+}
+.answer small {
+    display: block;
+    text-align: right;
+    color: #65647b;
+}

@@ -1,0 +1,78 @@
+.exercise {
+    --ink: #242342;
+    --purple: #5543b6;
+    --line: #dfdfea;
+    container-type: inline-size;
+    box-sizing: border-box;
+    margin: 1.5rem auto;
+    max-width: 52rem;
+    padding: clamp(12px, 3vw, 32px);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: white;
+    color: var(--ink);
+    box-shadow: 0 12px 45px #2823590d;
+    font: 1rem/1.5 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+}
+.exercise * {
+    box-sizing: border-box;
+}
+.exercise :is(header, footer) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.exercise h2 {
+    margin: 0;
+    font: 750 1.65rem/1.25 system-ui, sans-serif;
+    letter-spacing: -.04em;
+}
+.exercise fieldset {
+    padding: 0;
+    margin: 0;
+    border: 0;
+    min-inline-size: 0;
+}
+.exercise button {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 12px;
+    font: 650 .93rem/1.4 system-ui, sans-serif;
+    cursor: pointer;
+}
+.exercise button span {
+    font-size: 1.35rem;
+    line-height: 1;
+}
+.exercise :focus-visible {
+    outline: 3px solid #ca7724;
+    outline-offset: 3px;
+}
+.exercise footer {
+    margin-top: 20px;
+}
+.exercise footer small {
+    flex: 1 1 200px;
+    max-width: 36ch;
+    color: #65647b;
+}
+.exercise button[type="submit"] {
+    padding: 13px 20px;
+    color: white;
+    background: var(--purple);
+}
+.exercise button[type="submit"]:hover:enabled { background: #403295; }
+.exercise button:disabled {
+    background: #e6e5f1;
+    color: #64617f;
+    cursor: default;
+}
+@container (width < 440px) {
+    .exercise footer > * { width: 100%; }
+}
