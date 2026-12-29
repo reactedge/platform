@@ -1,5 +1,0 @@
-{
-  "integrations": {
-    "ecouteApi": {"baseUrl": "http://localhost:8035"}
-  }
-}

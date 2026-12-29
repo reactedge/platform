@@ -117,26 +117,26 @@ test('Puzzle of the Day loads older stores, scopes the API to its widget and rej
     }
 });
 
-test('Écoute active loads older stores, scopes the API to its widget and rejects unsafe URLs', () => {
+test('Listen Intent loads older stores, scopes the API to its widget and rejects unsafe URLs', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
     try {
         writeWorkspaceSample(root);
-        for (const dir of ['widgets/ecouteactive', 'widgets/vocabularytrainer', 'packages/widget-template/runtime']) {
+        for (const dir of ['widgets/learntolisten', 'widgets/vocabularytrainer', 'packages/widget-template/runtime']) {
             mkdirSync(join(root, dir, 'public'), { recursive: true });
         }
         writeFileSync(join(root, '.env.fr'), 'SITEURL=https://example.org\n');
         const config = { ...readConfiguration(root, 'fr'), targetRoot: join(root, 'site') };
-        assert.equal(config.ecouteApiBaseUrl, 'http://localhost:8035');
-        const ecouteApiBaseUrl = 'https://games.example.org/api///';
-        const preview = applyConfiguration(root, { ...config, ecouteApiBaseUrl });
-        assert.ok(preview.changed.includes('widgets/ecouteactive/public/reactedge-runtime.json'));
-        const api = (dir: string) => JSON.parse(readFileSync(join(root, dir, 'public/reactedge-runtime.json'), 'utf8')).integrations.ecouteApi;
-        assert.deepEqual(api('widgets/ecouteactive'), { baseUrl: 'https://games.example.org/api' });
+        assert.equal(config.listenintentApiBaseUrl, 'http://localhost:8035');
+        const listenintentApiBaseUrl = 'https://games.example.org/api///';
+        const preview = applyConfiguration(root, { ...config, listenintentApiBaseUrl });
+        assert.ok(preview.changed.includes('widgets/learntolisten/public/reactedge-runtime.json'));
+        const api = (dir: string) => JSON.parse(readFileSync(join(root, dir, 'public/reactedge-runtime.json'), 'utf8')).integrations.listenintentApi;
+        assert.deepEqual(api('widgets/learntolisten'), { baseUrl: 'https://games.example.org/api' });
         assert.equal(api('widgets/vocabularytrainer'), undefined);
         assert.equal(api('packages/widget-template/runtime'), undefined);
-        assert.equal(readConfiguration(root, 'fr').ecouteApiBaseUrl, ecouteApiBaseUrl);
+        assert.equal(readConfiguration(root, 'fr').listenintentApiBaseUrl, listenintentApiBaseUrl);
         for (const url of ['ftp://example.org', 'https://user:pass@example.org', 'https://example.org?token=x', 'https://example.org#x']) {
-            assert.throws(() => previewConfiguration(root, { ...config, ecouteApiBaseUrl: url }), /Écoute active API URL/);
+            assert.throws(() => previewConfiguration(root, { ...config, listenintentApiBaseUrl: url }), /Listen Intent API URL/);
         }
     } finally {
         rmSync(root, { recursive: true, force: true });

@@ -1,0 +1,5 @@
+{
+  "data": {"title": "Écoute active"},
+  "integration": {"requires": ["listenintentApi"]},
+  "translations": {}
+}

@@ -1,0 +1,5 @@
+{
+  "integrations": {
+    "listenintentApi": {"baseUrl": "http://localhost:8035"}
+  }
+}
