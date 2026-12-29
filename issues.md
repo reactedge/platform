@@ -71,3 +71,14 @@ Use one PR per item and record the result of the check.
     Verify with a fresh tagged install. Confirm HEAD matches the requested
     tag, then fetch and switch to an existing remote branch without manually
     changing the fetch configuration. Confirm the local branch tracks origin.
+
+## Widget lifecycle
+
+11. **Assess whether hosts need an explicit unmount API.** The
+    [Listen Intent review](https://github.com/reactedge/widget-listenintent/pull/2#discussion_r5088931865)
+    deferred this question. Repeated mounts reuse the React root, and React
+    removes the visibility listeners on unmount. Removing a container from
+    the DOM alone does not unmount React. Check whether a host discards or
+    reuses containers and needs to release resources explicitly. If a real
+    use case requires it, agree on a shared browser and npm lifecycle contract
+    and test cleanup, repeated teardown and remounting across instances.
