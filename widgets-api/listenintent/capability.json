@@ -1,0 +1,55 @@
+{
+  "description": "Evaluate a learner’s response to a short French story and return feedback on active listening.",
+  "operations": [
+    {
+      "operation": "listenintent.status",
+      "method": "GET",
+      "path": "/listenintent/status",
+      "capabilities": [
+        {
+          "behavior": "Return a status of ok when the service is running without requesting an evaluation.",
+          "tests": []
+        }
+      ]
+    },
+    {
+      "operation": "listenintent.evaluate",
+      "method": "POST",
+      "path": "/v1/listenintent/evaluate",
+      "capabilities": [
+        {
+          "behavior": "At beginner level, assess whether the selected answer identifies a central difficulty in the story.",
+          "tests": ["evaluates the story and answer for beginner"]
+        },
+        {
+          "behavior": "At intermediate level, assess whether the learner describes the main difficulty in their own words.",
+          "tests": ["evaluates the story and answer for intermediate"]
+        },
+        {
+          "behavior": "At advanced level, assess whether an open question or empathetic restatement invites clarification without offering advice.",
+          "tests": ["evaluates the story and answer for advanced"]
+        },
+        {
+          "behavior": "Return one to three difficulties in painPoints, a boolean accepted verdict and French feedback even when the answer is unsuccessful.",
+          "tests": ["returns coaching even for an unsuccessful attempt"]
+        },
+        {
+          "behavior": "Return HTTP 422 before evaluation if the level, story or answer is invalid or the request includes extra fields.",
+          "tests": ["rejects invalid input without calling the provider"]
+        },
+        {
+          "behavior": "Return HTTP 503 when the evaluation API key is missing.",
+          "tests": ["missing key disables evaluation"]
+        },
+        {
+          "behavior": "Return HTTP 502 without exposing provider details when evaluation fails or the result is invalid.",
+          "tests": ["provider failures and invalid output fail without exposing details"]
+        },
+        {
+          "behavior": "Allow browser preflight requests for JSON submissions from configured origins.",
+          "tests": ["permits JSON requests from the configured origin"]
+        }
+      ]
+    }
+  ]
+}
