@@ -96,22 +96,13 @@ const variantFiles = {
 } as const;
 
 const widgetSpecificFiles = new Set([
-    "api/package.ts",
-    "api/widget.tsx",
-    "api/runtime-widget.tsx",
-    "api/runtime-shadow-widget.tsx",
-    "vite.npm.config.ts",
     "src/bootstrap/config/Config.ts",
     "src/bootstrap/config/ConfigSchema.ts",
     "src/bootstrap/config/ConfigSchemaRuntime.ts",
-    "src/bootstrap/view/Widget.tsx",
     "src/bootstrap/view/WidgetView.tsx",
     "src/bootstrap/WidgetWrapper.tsx",
     "src/bootstrap/ssr/render.tsx",
-    "src/bootstrap/widget-root.tsx",
     "src/bootstrap/ssr/WidgetComponent.tsx",
-    "src/activity/Context/ActivityContextProvider.tsx",
-    "src/npm/main.tsx",
 ]);
 
 export interface WidgetStructureValidationResult {

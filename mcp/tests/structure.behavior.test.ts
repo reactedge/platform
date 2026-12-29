@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+    appendFile,
     cp,
     mkdtemp,
     mkdir,
@@ -110,6 +111,33 @@ async function validate(widget: string): Promise<Record<string, unknown>> {
 }
 
 for (const variant of ["standard", "runtime", "runtime-shadow"] as const) {
+    test(`validate_structure protects ${variant} entrypoints and bootstrap files`, async () => {
+        await withTemporaryReactEdgeRoot(async root => {
+            const widget = `fixture-${variant}-protected`;
+            const widgetRoot = await createWidgetFixture(root, variant, widget);
+            await appendFile(resolve(widgetRoot, "src/bootstrap/config/Config.ts"), "\n// Local configuration\n");
+            assert.equal((await validate(widget)).valid, true);
+
+            const entry = variant === "standard" ? "widget" : `${variant}-widget`;
+            const protectedFiles = [
+                "api/package.ts",
+                `api/${entry}.tsx`,
+                "vite.npm.config.ts",
+                "src/bootstrap/view/Widget.tsx",
+                "src/bootstrap/widget-root.tsx",
+                "src/activity/Context/ActivityContextProvider.tsx",
+            ];
+            for (const file of protectedFiles) {
+                await appendFile(resolve(widgetRoot, file), "\n// Modified template\n");
+            }
+
+            const result = await validate(widget);
+            assert.equal(result.valid, false);
+            assert.ok(Array.isArray(result.modified));
+            assert.deepEqual(result.modified.sort(), protectedFiles.sort());
+        });
+    });
+
     test(`validate_structure accepts an untouched ${variant} widget`, async () => {
         await withTemporaryReactEdgeRoot(async root => {
             const widget = `fixture-${variant}`;
