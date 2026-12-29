@@ -1,7 +1,7 @@
 import {expect, test, type Page} from "@playwright/test";
 import contract from "../public/default.json" with {type: "json"};
 
-const service = "https://example.test/intent";
+const service = "https://example.test/practice";
 const endpoint = service + "/v1/ecoute/evaluate";
 const evaluation = {
     accepted: true,
@@ -13,7 +13,7 @@ const question = "Comment ces changements vous affectent-ils ?";
 
 test.beforeEach(async ({page}) => {
     await page.route("**/reactedge-runtime.json*", route => route.fulfill({
-        json: {integrations: {intentApi: {baseUrl: service + "/"}}}
+        json: {integrations: {ecouteApi: {baseUrl: service + "/"}}}
     }));
     await page.route(endpoint, route => route.fulfill({json: evaluation}));
 });

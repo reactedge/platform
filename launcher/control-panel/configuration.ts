@@ -18,6 +18,7 @@ const defaults = {
     cmsblockApiBaseUrl: 'http://127.0.0.1:4191',
     vocabularytrainerApiBaseUrl: 'http://localhost:8000',
     puzzleofthedayApiBaseUrl: 'http://localhost:8101',
+    ecouteApiBaseUrl: 'http://localhost:8035',
     sellerFinderDirectoryUrl: '/api/members?directory=artmosaic',
     websiteQuoteApiBaseUrl: 'http://127.0.0.1:8096',
     sellerListingEnabled: false,
@@ -94,6 +95,7 @@ export function readConfiguration(root: string, storeCode: string, includeStoreE
         cmsblockApiBaseUrl: env.CMSBLOCK_API_BASE_URL || defaults.cmsblockApiBaseUrl,
         vocabularytrainerApiBaseUrl: env.VOCABULARYTRAINER_API_BASE_URL || defaults.vocabularytrainerApiBaseUrl,
         puzzleofthedayApiBaseUrl: env.PUZZLEOFTHEDAY_API_BASE_URL || defaults.puzzleofthedayApiBaseUrl,
+        ecouteApiBaseUrl: env.ECOUTE_API_BASE_URL || defaults.ecouteApiBaseUrl,
         sellerFinderDirectoryUrl: env.SELLERFINDER_DIRECTORY_URL || defaults.sellerFinderDirectoryUrl,
         websiteQuoteApiBaseUrl: env.WEBSITEQUOTE_API_BASE_URL || defaults.websiteQuoteApiBaseUrl,
         sellerListingEnabled: enabled('SELLER_LISTING_ENABLED', false),
@@ -141,6 +143,7 @@ function configurationFields(input: unknown): Configuration {
     const source = {
         vocabularytrainerApiBaseUrl: defaults.vocabularytrainerApiBaseUrl,
         puzzleofthedayApiBaseUrl: defaults.puzzleofthedayApiBaseUrl,
+        ecouteApiBaseUrl: defaults.ecouteApiBaseUrl,
         sellerFinderDirectoryUrl: defaults.sellerFinderDirectoryUrl,
         websiteQuoteApiBaseUrl: defaults.websiteQuoteApiBaseUrl,
         ...input,
@@ -193,6 +196,7 @@ function validateServiceUrls(config: Configuration): void {
     directoryApi(config.sellerFinderDirectoryUrl);
     websiteQuoteApi(config.websiteQuoteApiBaseUrl);
     publicApiBase('Puzzle of the Day', config.puzzleofthedayApiBaseUrl);
+    publicApiBase('Écoute active', config.ecouteApiBaseUrl);
     if (config.cmsblockEnabled && !config.cmsblockApiBaseUrl.trim()) {
         throw new Error('CMSBlock API URL is required when CMSBlock is enabled.');
     }
@@ -269,6 +273,9 @@ function widgetIntegrations(c: Configuration, widgetName: string): Record<string
     if (widgetName === 'puzzleoftheday') {
         return { puzzleofthedayApi: publicApiBase('Puzzle of the Day', c.puzzleofthedayApiBaseUrl) };
     }
+    if (widgetName === 'ecouteactive') {
+        return { ecouteApi: publicApiBase('Écoute active', c.ecouteApiBaseUrl) };
+    }
     if (widgetName === 'vocabularytrainer') {
         return { vocabularytrainerApi: { baseUrl: c.vocabularytrainerApiBaseUrl.trim().replace(/\/+$/, '') } };
     }
@@ -316,6 +323,7 @@ function storeEnvironment(c: Configuration, siteUrl: string, allowedHosts: strin
         CMSBLOCK_API_BASE_URL: c.cmsblockEnabled ? c.cmsblockApiBaseUrl : '',
         VOCABULARYTRAINER_API_BASE_URL: c.vocabularytrainerApiBaseUrl,
         PUZZLEOFTHEDAY_API_BASE_URL: c.puzzleofthedayApiBaseUrl,
+        ECOUTE_API_BASE_URL: c.ecouteApiBaseUrl,
         SELLERFINDER_DIRECTORY_URL: c.sellerFinderDirectoryUrl,
         WEBSITEQUOTE_API_BASE_URL: c.websiteQuoteApiBaseUrl,
         ...capabilityEnvironment(c, bool),

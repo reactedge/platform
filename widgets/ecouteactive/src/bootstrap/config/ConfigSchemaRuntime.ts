@@ -8,7 +8,7 @@ const baseUrl = z.url({protocol: /^https?$/})
     .transform(value => value.replace(/\/+$/, ""));
 
 export const SchemaRuntimeConfig = z.object({
-    integrations: z.object({intentApi: z.object({baseUrl})})
+    integrations: z.object({ecouteApi: z.object({baseUrl})})
 });
 
 export type SchemaRuntimeConfig = z.infer<typeof SchemaRuntimeConfig>;

@@ -7,8 +7,8 @@ import contract from "../public/default.json" with {type: "json"};
 import {readPreviewConfig, readWidgetConfig} from "../src/bootstrap/config/Config.ts";
 import {renderHtml} from "../src/bootstrap/ssr/render.tsx";
 
-const baseUrl = "https://example.test/intent";
-const runtime = {integrations: {intentApi: {baseUrl: baseUrl + "/"}, other: {}}};
+const baseUrl = "https://example.test/practice";
+const runtime = {integrations: {ecouteApi: {baseUrl: baseUrl + "/"}, other: {}}};
 
 test("Preview and browser validate the contract, with the service URL confined to the browser", () => {
     const preview = readPreviewConfig(contract);
@@ -16,13 +16,13 @@ test("Preview and browser validate the contract, with the service URL confined t
     assert.ok(Object.isFrozen(preview));
     assert.ok(Object.isFrozen(resolved));
     assert.ok(!("integrations" in preview));
-    assert.deepEqual(resolved.integrations, {intentApi: {baseUrl}});
+    assert.deepEqual(resolved.integrations, {ecouteApi: {baseUrl}});
     const invalid = {...contract, integration: {requires: []}};
     assert.throws(() => readPreviewConfig(invalid));
     assert.throws(() => readWidgetConfig(invalid, runtime));
     assert.throws(() => readWidgetConfig(contract, {integrations: {}}));
     for (const url of ["", "file:///tmp", "https://name:secret@example.test", baseUrl + "?query=x"]) {
-        assert.throws(() => readWidgetConfig(contract, {integrations: {intentApi: {baseUrl: url}}}));
+        assert.throws(() => readWidgetConfig(contract, {integrations: {ecouteApi: {baseUrl: url}}}));
     }
 });
 
@@ -33,6 +33,6 @@ test("Server rendering and npm preview translate the title and retain French fal
         assert.match(html, /reactedge-ecouteactive/);
         assert.match(html, /Listening &lt;practice&gt;/);
         assert.match(html, /Débutant/);
-        assert.doesNotMatch(html, /localhost|intentApi/);
+        assert.doesNotMatch(html, /localhost|ecouteApi/);
     }
 });

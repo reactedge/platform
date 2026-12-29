@@ -8,7 +8,7 @@ import {Feedback} from "./Exercise/Feedback.tsx";
 
 export function Exercise({config}: {config: WidgetViewConfig}) {
     const {t} = useTranslationState();
-    const {index, story, level, changeLevel, nextStory, answer, edit, submit, result} = useExercise(config.integrations?.intentApi.baseUrl);
+    const {index, story, level, changeLevel, nextStory, answer, edit, submit, result} = useExercise(config.integrations?.ecouteApi.baseUrl);
     const pending = result.status === "pending";
     const action = result.status === "error" ? "Réessayer" : "Analyser ma réponse";
 

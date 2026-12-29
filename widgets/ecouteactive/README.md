@@ -15,23 +15,28 @@ An instruction such as « Demandez un planning fixe » jumps to advice.
 
 ## Run locally
 
-Use the platform [Intent Engine](../../services/intent-engine/README.md) with
-`OPENAI_API_KEY` set in the server environment. From `services/intent-engine`,
-run `FRONTEND_URL=http://localhost:5173 docker compose up --build`.
-From this widget directory run `npm ci --workspaces=false` and `npm run dev`.
-Open the Vite URL and use the exact same origin in `FRONTEND_URL`.
+Start the [Écoute active API](../../widgets-api/ecouteactive/README.md)
+from `widgets-api/ecouteactive` with `npm ci` and `npm start`. Set
+`OPENAI_API_KEY` only in the server environment. In another terminal,
+run `npm ci --workspaces=false` and `npm run dev` from this widget
+directory and open the Vite URL (normally `http://localhost:5173`). If Vite
+uses another port, set the API’s
+`FRONTEND_URL` to the exact Vite origin and restart the API.
+
+Set the public base URL in the Écoute active field of `mise run configure:ui`
+or the matching prompt in `mise run configure`. Both save `ECOUTE_API_BASE_URL`
+for the store. Keep the OpenAI key out of these settings.
 
 The browser host supplies this runtime configuration in
 `public/reactedge-runtime.json` for local development.
 
 ```json
-{"integrations":{"intentApi":{"baseUrl":"http://localhost:8000"}}}
+{"integrations":{"ecouteApi":{"baseUrl":"http://localhost:8035"}}}
 ```
 
 Submitting sends the displayed story, level and answer to
-`POST /v1/ecoute/evaluate`. Intent Engine forwards the exercise to its
-configured model. Use fictional examples and keep personal information out
-of answers. The SSR and npm previews need only the public contract.
+`POST /v1/ecoute/evaluate`. The API sends the exercise to OpenAI. Use fictional
+examples and keep personal information out of answers. The SSR and npm previews need only the public contract.
 
 ## Verify
 
