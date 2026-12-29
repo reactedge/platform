@@ -20,6 +20,13 @@ element when the host reveals or hides it. Each notification produces one
 `reactedge:activity` event on `window` with `detail.phase` set to `visibility`
 and `detail.message` set to the notification name.
 
+Calling `mount` again on the same element updates that instance. Call
+`window.ReactEdge_listenintent.unmount(element)` before removing it to release
+the React root and its listeners. Hiding the game alone keeps it mounted.
+
+The widget records these events locally through ReactEdge activity. The host
+controls analytics consent and whether to enable telemetry collection.
+
 ## Run locally
 
 Check out this widget at `widgets/listenintent` inside a ReactEdge platform

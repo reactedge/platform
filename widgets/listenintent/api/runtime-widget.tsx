@@ -5,8 +5,7 @@ import type { WidgetApi } from "@reactedge/public-api/widget";
 import type {ReactEdgeRuntimeConfig} from "@reactedge/public-api/runtime.ts";
 
 import {ElementHostProvider} from "@reactedge/framework/host.ts";
-import {createRoot} from "react-dom/client";
-import {WidgetRoot} from "../src/bootstrap/widget-root.tsx";
+import {Widget, unmount} from "../src/bootstrap/view/Widget.tsx";
 
 const mount = (
     el: HTMLElement,
@@ -14,24 +13,17 @@ const mount = (
     bootstrap: unknown,
     runtime: ReactEdgeRuntimeConfig
 ) => {
-    const hostProvider = new ElementHostProvider(WIDGET_ID)
-
-    createRoot(hostProvider.getMountedHost(el)).render(
-        <WidgetRoot
-            hostElement={el}
-            contract={contract}
-            bootstrap={bootstrap}
-            runtime={runtime}
-        />
-    )
+    const hostProvider = new ElementHostProvider(WIDGET_ID);
+    Widget({container: hostProvider.getMountedHost(el), contract, bootstrap, runtime});
 };
 
-const api: WidgetApi = {
+const api: WidgetApi & {unmount: typeof unmount} = {
     mount,
+    unmount,
 };
 
 if (typeof window !== "undefined") {
     window[`ReactEdge_${WIDGET_ID}`] = api;
 }
 
-export { mount };
+export { mount, unmount };

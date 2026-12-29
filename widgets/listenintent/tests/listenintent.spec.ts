@@ -1,4 +1,4 @@
-import {expect, test, type Page} from "@playwright/test";
+import {expect, test, type Locator, type Page} from "@playwright/test";
 import contract from "../public/default.json" with {type: "json"};
 
 const service = "https://example.test/practice";
@@ -185,23 +185,82 @@ test("Read translated interface labels with French fallback.", async ({page}) =>
     expect((await request).postDataJSON()).toMatchObject({level: "intermediate", answer: description});
 });
 
-async function expectVisibilityActivity(page: Page, signal: "game-seen" | "game-hidden") {
-    const {root, story} = await open(page);
-    await expect(story).toBeVisible();
+type VisibilitySignal = "game-seen" | "game-hidden";
+type Entry = "runtime" | "package";
+
+interface RuntimeApi {
+    mount(host: HTMLElement, config: unknown, bootstrap: undefined, runtime: unknown): void;
+    unmount(host: HTMLElement): void;
+}
+
+async function renderHost(host: Locator, entry: Entry, title: string | null) {
+    await host.evaluate(async (container, options) => {
+        if (!(container instanceof HTMLElement)) throw new Error("Missing host");
+        const {entry, title, contract, service} = options;
+        const config = {...contract, data: {title}};
+        const runtime = {integrations: {listenintentApi: {baseUrl: service}}};
+        if (entry === "package") {
+            const path = "/api/package.ts";
+            const api = await import(path);
+            if (title === null) api.unmount(container);
+            else api.Widget({container, contract: config, bootstrap: undefined, runtime});
+        } else {
+            const api = (window as typeof window & {ReactEdge_listenintent: RuntimeApi}).ReactEdge_listenintent;
+            if (title === null) api.unmount(container);
+            else api.mount(container, config, undefined, runtime);
+        }
+    }, {entry, title, contract, service});
+    if (title === null) await expect(host).toBeEmpty();
+    else await expect(host.getByRole("heading", {name: title, exact: true})).toBeVisible();
+}
+
+async function checkActivity(root: Locator, signal: VisibilitySignal, instance: string | null) {
     const activities = await root.evaluate((host, type) => {
         const records: unknown[] = [];
         const record = (event: Event) => records.push((event as CustomEvent<unknown>).detail);
         window.addEventListener("reactedge:activity", record);
-        host.querySelector("blockquote")!.dispatchEvent(new CustomEvent(type, {bubbles: true}));
+        host.querySelector("blockquote")?.dispatchEvent(new CustomEvent(type, {bubbles: true}));
         const descendantCount = records.length;
         host.dispatchEvent(new CustomEvent(type));
         window.removeEventListener("reactedge:activity", record);
         return {descendantCount, records};
     }, signal);
     expect(activities.descendantCount).toBe(0);
-    expect(activities.records).toEqual([expect.objectContaining({
-        widget: "listenintent", instance: "listenintent", phase: "visibility", message: signal
+    expect(activities.records).toEqual(instance === null ? [] : [expect.objectContaining({
+        widget: "listenintent", instance, phase: "visibility", message: signal
     })]);
+}
+
+async function expectVisibilityActivity(page: Page, signal: VisibilitySignal) {
+    const {root, story} = await open(page);
+    await expect(story).toBeVisible();
+    const primaryInstance = await root.getAttribute("data-instance") ?? "listenintent";
+    await checkActivity(root, signal, primaryInstance);
+    const {project, config} = test.info();
+    if (project.name !== "local" && !config.configFile?.endsWith("playwright.dev.config.ts")) return;
+
+    for (const entry of ["runtime", "package"] as const) {
+        await test.step(`Verify ${entry} mount, update, unmount and remount`, async () => {
+            await page.evaluate(instance => {
+                const host = document.createElement("section");
+                host.dataset.instance = instance;
+                document.body.append(host);
+            }, entry);
+            const other = page.locator(`[data-instance="${entry}"]`);
+            await renderHost(other, entry, "Première écoute");
+            await checkActivity(other, signal, entry);
+            await renderHost(other, entry, "Deuxième écoute");
+            await checkActivity(other, signal, entry);
+            await checkActivity(root, signal, primaryInstance);
+            await renderHost(other, entry, null);
+            await renderHost(other, entry, null);
+            await checkActivity(other, signal, null);
+            await checkActivity(root, signal, primaryInstance);
+            await renderHost(other, entry, "Nouvelle écoute");
+            await checkActivity(other, signal, entry);
+            await renderHost(other, entry, null);
+        });
+    }
 }
 
 test("Record an activity when the host notifies the widget that the game has been revealed.", async ({page}) => {

@@ -7,3 +7,4 @@ export interface WidgetOptions {
 }
 
 export declare function Widget(options: WidgetOptions): void;
+export declare function unmount(container: HTMLElement): void;
