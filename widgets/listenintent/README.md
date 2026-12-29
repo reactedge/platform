@@ -13,6 +13,13 @@ For example, if a speaker cannot plan childcare because shifts change at short
 notice, try « Comment ces changements affectent-ils votre vie de famille ? »
 An instruction such as « Demandez un planning fixe » jumps to advice.
 
+## Game visibility
+
+Dispatch a `game-seen` or `game-hidden` event on the mounted `<listenintent-widget>`
+element when the host reveals or hides it. Each notification produces one
+`reactedge:activity` event on `window` with `detail.phase` set to `visibility`
+and `detail.message` set to the notification name.
+
 ## Run locally
 
 Check out this widget at `widgets/listenintent` inside a ReactEdge platform

@@ -184,3 +184,30 @@ test("Read translated interface labels with French fallback.", async ({page}) =>
     await expect(root).toContainText("Well spotted!");
     expect((await request).postDataJSON()).toMatchObject({level: "intermediate", answer: description});
 });
+
+async function expectVisibilityActivity(page: Page, signal: "game-seen" | "game-hidden") {
+    const {root, story} = await open(page);
+    await expect(story).toBeVisible();
+    const activities = await root.evaluate((host, type) => {
+        const records: unknown[] = [];
+        const record = (event: Event) => records.push((event as CustomEvent<unknown>).detail);
+        window.addEventListener("reactedge:activity", record);
+        host.querySelector("blockquote")!.dispatchEvent(new CustomEvent(type, {bubbles: true}));
+        const descendantCount = records.length;
+        host.dispatchEvent(new CustomEvent(type));
+        window.removeEventListener("reactedge:activity", record);
+        return {descendantCount, records};
+    }, signal);
+    expect(activities.descendantCount).toBe(0);
+    expect(activities.records).toEqual([expect.objectContaining({
+        widget: "listenintent", instance: "listenintent", phase: "visibility", message: signal
+    })]);
+}
+
+test("Record an activity when the host notifies the widget that the game has been revealed.", async ({page}) => {
+    await test.step("records activity when game-seen is received", () => expectVisibilityActivity(page, "game-seen"));
+});
+
+test("Record an activity when the host notifies the widget that the game has been hidden.", async ({page}) => {
+    await test.step("records activity when game-hidden is received", () => expectVisibilityActivity(page, "game-hidden"));
+});

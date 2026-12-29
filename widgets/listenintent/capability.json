@@ -14,8 +14,10 @@
     "Retry a failed evaluation without losing the answer.",
     "See an error if required runtime configuration is missing.",
     "Use the exercise with a keyboard and on narrow screens.",
-    "Read translated interface labels with French fallback."
+    "Read translated interface labels with French fallback.",
+    "Record an activity when the host notifies the widget that the game has been revealed.",
+    "Record an activity when the host notifies the widget that the game has been hidden."
   ],
-  "signals": {"consumes": [], "emits": []},
+  "signals": {"consumes": ["game-seen", "game-hidden"], "emits": []},
   "runtime": {"rendering": ["client", "ssr"]}
 }
