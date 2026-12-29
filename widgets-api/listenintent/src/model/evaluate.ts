@@ -1,4 +1,5 @@
 import {config} from '../config';
+import type { Operation } from '../observability/operation';
 import {evaluationSchema, type Evaluation, type Exercise} from './exercise';
 
 const criteria = {
@@ -18,7 +19,13 @@ function instructions(level: Exercise['level']): string {
     ].join('\n');
 }
 
-export async function evaluate(exercise: Exercise, request = fetch): Promise<Evaluation> {
+function recordTokens(provider: Operation, key: string, count: unknown) {
+    if (typeof count === 'number' && Number.isSafeInteger(count) && count >= 0) {
+        provider.setAttribute(key, count);
+    }
+}
+
+export async function evaluate(exercise: Exercise, request = fetch, provider?: Operation): Promise<Evaluation> {
     const response = await request('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         signal: AbortSignal.timeout(20_000),
@@ -38,6 +45,10 @@ export async function evaluate(exercise: Exercise, request = fetch): Promise<Eva
     });
     if (!response.ok) throw new Error('Evaluation unavailable');
     const result = await response.json();
+    if (provider && result?.usage) {
+        recordTokens(provider, 'gen_ai.usage.input_tokens', result.usage.prompt_tokens);
+        recordTokens(provider, 'gen_ai.usage.output_tokens', result.usage.completion_tokens);
+    }
     const content = result.choices[0].message.content;
     return evaluationSchema.parse(JSON.parse(content));
 }
