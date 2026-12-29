@@ -19,6 +19,9 @@ When SSR or a preview needs only the public contract, expose a contract-only res
 
 ## Runtime integrations
 
+For host events and cross-widget signals, follow [events-binding](../events-binding/SKILL.md).
+Keep widget-specific behaviour out of shared template files and the entire `src/activity/` folder.
+
 Read the consuming widget’s contract and runtime schema. Match the names in `integration.requires` to the entries in `integrations` and check the fields the widget reads.
 
 Use a dedicated ReactEdge Express service for third-party requests, credentials,
