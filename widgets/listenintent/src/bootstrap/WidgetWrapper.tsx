@@ -1,7 +1,7 @@
 import {useActivityContext} from "../activity/Context/useActivityContext.ts";
 import {readWidgetConfig} from "./config/Config.ts";
 import {WidgetConfigSchema} from "./config/ConfigSchema.ts";
-import {WidgetLearntolisten} from "../components/WidgetLearntolisten.tsx";
+import {WidgetListenintent} from "../components/WidgetListenintent.tsx";
 import {TranslationStateProvider} from "../state/Translation/TranslationStateProvider.tsx";
 import {ConfigurationError} from "./WidgetWrapper/ConfigurationError.tsx";
 
@@ -16,7 +16,7 @@ export default function WidgetWrapper({contract, runtime}: Props) {
         // Keep the contract's dictionary available when only the runtime failed.
     }
 
-    return config ? <WidgetLearntolisten config={config} /> : (
+    return config ? <WidgetListenintent config={config} /> : (
         <TranslationStateProvider translations={WidgetConfigSchema.safeParse(contract).data?.translations ?? {}}>
             <ConfigurationError />
         </TranslationStateProvider>

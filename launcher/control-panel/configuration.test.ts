@@ -121,7 +121,7 @@ test('Listen Intent loads older stores, scopes the API to its widget and rejects
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
     try {
         writeWorkspaceSample(root);
-        for (const dir of ['widgets/learntolisten', 'widgets/vocabularytrainer', 'packages/widget-template/runtime']) {
+        for (const dir of ['widgets/listenintent', 'widgets/vocabularytrainer', 'packages/widget-template/runtime']) {
             mkdirSync(join(root, dir, 'public'), { recursive: true });
         }
         writeFileSync(join(root, '.env.fr'), 'SITEURL=https://example.org\n');
@@ -129,9 +129,9 @@ test('Listen Intent loads older stores, scopes the API to its widget and rejects
         assert.equal(config.listenintentApiBaseUrl, 'http://localhost:8035');
         const listenintentApiBaseUrl = 'https://games.example.org/api///';
         const preview = applyConfiguration(root, { ...config, listenintentApiBaseUrl });
-        assert.ok(preview.changed.includes('widgets/learntolisten/public/reactedge-runtime.json'));
+        assert.ok(preview.changed.includes('widgets/listenintent/public/reactedge-runtime.json'));
         const api = (dir: string) => JSON.parse(readFileSync(join(root, dir, 'public/reactedge-runtime.json'), 'utf8')).integrations.listenintentApi;
-        assert.deepEqual(api('widgets/learntolisten'), { baseUrl: 'https://games.example.org/api' });
+        assert.deepEqual(api('widgets/listenintent'), { baseUrl: 'https://games.example.org/api' });
         assert.equal(api('widgets/vocabularytrainer'), undefined);
         assert.equal(api('packages/widget-template/runtime'), undefined);
         assert.equal(readConfiguration(root, 'fr').listenintentApiBaseUrl, listenintentApiBaseUrl);

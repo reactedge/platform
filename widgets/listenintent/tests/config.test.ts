@@ -30,7 +30,7 @@ test("Server rendering and npm preview translate the title and retain French fal
     const translated = {...contract, translations: {[contract.data.title]: "Listening <practice>"}};
     const preview = renderToString(createElement(WidgetComponent, {contract: translated}));
     for (const html of [renderHtml(translated), preview]) {
-        assert.match(html, /reactedge-learntolisten/);
+        assert.match(html, /reactedge-listenintent/);
         assert.match(html, /Listening &lt;practice&gt;/);
         assert.match(html, /Débutant/);
         assert.doesNotMatch(html, /localhost|listenintentApi/);

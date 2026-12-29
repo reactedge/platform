@@ -20,7 +20,7 @@ test.beforeEach(async ({page}) => {
 
 async function open(page: Page) {
     await page.goto("/?reactedge_debug=eager");
-    const root = page.locator("learntolisten-widget");
+    const root = page.locator("listenintent-widget");
     return {
         root,
         story: root.locator("blockquote"),

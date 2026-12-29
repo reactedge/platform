@@ -15,13 +15,27 @@ An instruction such as « Demandez un planning fixe » jumps to advice.
 
 ## Run locally
 
-Start [api-listenintent](../../widgets-api/listenintent/README.md)
-from `widgets-api/listenintent` with `npm ci` and `npm start`. Set
-`OPENAI_API_KEY` only in the server environment. In another terminal,
-run `npm ci --workspaces=false` and `npm run dev` from this widget
-directory and open the Vite URL (normally `http://localhost:5173`). If Vite
-uses another port, set the API’s
-`FRONTEND_URL` to the exact Vite origin and restart the API.
+Check out this widget at `widgets/listenintent` inside a ReactEdge platform
+checkout with its dependencies installed. The build loads shared presets from
+`../../packages/widget-build`.
+
+Follow the README in `py-api-listenintent` to start the Python FastAPI engine on
+`http://localhost:8035`. Set `OPENAI_API_KEY` only in the engine’s environment.
+Allow the Vite origin (normally `http://localhost:5173`) in the engine’s CORS
+configuration.
+
+From the platform root, start the widget in another terminal.
+
+```sh
+cd widgets/listenintent
+npm ci --workspaces=false
+npm run dev
+```
+
+Open the URL Vite prints. If the port changes, update the allowed origin in
+the engine.
+
+## Configure the API
 
 Set the public base URL in the **Listen Intent API base URL** field of `mise run configure:ui`
 or the matching prompt in `mise run configure`. Both save `LISTENINTENT_API_BASE_URL`
@@ -40,7 +54,7 @@ examples and keep personal information out of answers. The SSR and npm previews 
 
 ## Verify
 
-From the platform root run `mise run widget-test -- learntolisten` for Chromium.
+From the platform root run `mise run widget-test -- listenintent` for Chromium.
 The browser suite intercepts evaluation requests and needs no API key.
 From the widget directory run `TSX_TSCONFIG_PATH=tsconfig.app.json node --import tsx --test tests/*.test.ts`
 for configuration and preview tests.

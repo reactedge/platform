@@ -2,7 +2,7 @@ import type {WidgetActivity} from "@reactedge/framework/activity";
 import {parseConfig, type SchemaWidgetConfig} from "./ConfigSchema.ts";
 import {parseRuntimeConfig, type SchemaRuntimeConfig} from "./ConfigSchemaRuntime.ts";
 
-export const WIDGET_ID = "learntolisten";
+export const WIDGET_ID = "listenintent";
 type PreviewWidgetConfig = Readonly<SchemaWidgetConfig & {integrations?: never}>;
 export type ResolvedWidgetConfig = Readonly<SchemaWidgetConfig & SchemaRuntimeConfig>;
 export type WidgetViewConfig = PreviewWidgetConfig | ResolvedWidgetConfig;

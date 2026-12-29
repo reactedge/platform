@@ -1,7 +1,7 @@
 # Listen Intent API
 
-The `api-listenintent` Express service for `widget-learntolisten` in
-`widgets/learntolisten` sends the French story and learner response to OpenAI Chat
+The `api-listenintent` Express service for `widget-listenintent` in
+`widgets/listenintent` sends the French story and learner response to OpenAI Chat
 Completions together. It asks for the main difficulties in the story, a verdict
 based on the selected level and short feedback in French. Avoid entering
 personal information. Model feedback may vary.

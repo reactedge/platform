@@ -189,7 +189,7 @@ fi
 PUZZLEOFTHEDAY_API_JSON=$(public_api_json "Puzzle of the Day" "$PUZZLEOFTHEDAY_API_BASE_URL")
 
 LISTENINTENT_API_BASE_URL="${LISTENINTENT_API_BASE_URL:-http://localhost:8035}"
-if [[ -d "$ROOT/widgets/learntolisten/public" ]]; then
+if [[ -d "$ROOT/widgets/listenintent/public" ]]; then
     prompt "Listen Intent API base URL" LISTENINTENT_API_BASE_URL "$LISTENINTENT_API_BASE_URL"
 fi
 LISTENINTENT_API_JSON=$(public_api_json "Listen Intent" "$LISTENINTENT_API_BASE_URL")
@@ -414,7 +414,7 @@ for dir in "$ROOT"/widgets/*; do
         fi
 
         LISTENINTENT_API_CONFIG=""
-        if [[ "$WIDGET_NAME" == "learntolisten" ]]; then
+        if [[ "$WIDGET_NAME" == "listenintent" ]]; then
             LISTENINTENT_API_CONFIG=",
     \"listenintentApi\": $LISTENINTENT_API_JSON"
         fi

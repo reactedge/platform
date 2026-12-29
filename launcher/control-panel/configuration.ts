@@ -273,7 +273,7 @@ function widgetIntegrations(c: Configuration, widgetName: string): Record<string
     if (widgetName === 'puzzleoftheday') {
         return { puzzleofthedayApi: publicApiBase('Puzzle of the Day', c.puzzleofthedayApiBaseUrl) };
     }
-    if (widgetName === 'learntolisten') {
+    if (widgetName === 'listenintent') {
         return { listenintentApi: publicApiBase('Listen Intent', c.listenintentApiBaseUrl) };
     }
     if (widgetName === 'vocabularytrainer') {

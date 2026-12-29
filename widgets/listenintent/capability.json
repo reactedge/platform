@@ -1,6 +1,6 @@
 {
-  "id": "learntolisten",
-  "widget": "learntolisten",
+  "id": "listenintent",
+  "widget": "listenintent",
   "description": "Practise active listening with short French stories and personalised AI feedback.",
   "useCases": [
     "Read a short first-person story in French.",

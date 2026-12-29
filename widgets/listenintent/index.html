@@ -7,7 +7,7 @@
 </head>
 <body>
 
-<learntolisten-widget></learntolisten-widget>
+<listenintent-widget></listenintent-widget>
 
 <script type="module">
     import { mount } from "./api/runtime-widget.tsx";
@@ -18,11 +18,11 @@
     const contract = await loader.loadContract("default.json");
     const runtime = await loader.loadRuntime();
 
-    const element = document.querySelector("learntolisten-widget");
+    const element = document.querySelector("listenintent-widget");
 
     if (!element) {
         throw new Error(
-            "learntolisten-widget element not found"
+            "listenintent-widget element not found"
         );
     }
 

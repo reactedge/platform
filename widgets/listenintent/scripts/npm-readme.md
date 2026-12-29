@@ -1,8 +1,8 @@
-# @reactedge/learntolisten
+# @reactedge/listenintent
 
-Import `Widget` from `@reactedge/learntolisten` to mount the widget.
-Import `WidgetComponent` from `@reactedge/learntolisten/ssr` for server rendering.
-Import `@reactedge/learntolisten/styles.css` for styling.
+Import `Widget` from `@reactedge/listenintent` to mount the widget.
+Import `WidgetComponent` from `@reactedge/listenintent/ssr` for server rendering.
+Import `@reactedge/listenintent/styles.css` for styling.
 
 Use the public contract in `public/default.json` with `integration.requires` set to
 `["listenintentApi"]`. For browser use supply `runtime.integrations.listenintentApi.baseUrl`
