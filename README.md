@@ -203,6 +203,29 @@ If the platform push fails, rerun the same command while the tag still points to
 `main` tip and the local widget version matches. The retry leaves the widget tag untouched.
 It checks an existing review branch and stops if the version conflicts.
 
+### Publish a widget to npm
+
+Build and test the npm package locally without publishing:
+
+```bash
+mise run widget-package -- websitequote
+```
+
+The generated package is in `widgets/websitequote/dist/npm/`. To rebuild, test and
+publish it to the public npm registry:
+
+```bash
+mise run widget-publish -- websitequote
+```
+
+Use the desired widget name and make sure its source `package.json` already has
+the intended, unpublished version and your npm account can publish to
+`@reactedge`. The command runs the same package tests before publishing and
+stops on failures. It publishes only the generated package, not the widget source,
+and does not bump the version, create tags or push Git changes; use
+`widget-update` separately for the GitHub release. npm rejects an existing
+package version. Use `widget-package` for local verification without publishing.
+
 ## 6. Launch a widget locally
 
 For example:
@@ -387,6 +410,8 @@ inspected before running them.
 | `REDIS_URL=redis://127.0.0.1:6380 mise run widgets-build-manifest` | Builds manifests and queues SSR jobs for widgets with SSR enabled |
 | `mise run widgets-deploy -- <store>` | Syncs the store workspace. With `PHP_ENV=0`, skips `registry.json`, `manifests/`, `ssr/` and `release/` and preserves existing target copies |
 | `mise run widget-test -- <widget>` | Runs tests for a selected widget |
+| `mise run widget-package -- <widget>` | Builds and tests the npm package locally without publishing |
+| `mise run widget-publish -- <widget>` | Builds, tests and publishes the generated package to npmjs.org |
 
 
 ## 13. MCP server
