@@ -116,6 +116,15 @@ cd "widgets/$usage_widget" || exit 1
 npm run test:package
 '''
 
+[tasks."widget-publish"]
+description = "Build, test and publish a widget npm package to npmjs.org"
+usage = 'arg "<widget>"'
+run = '''
+set -e
+mise run widget-package -- "$usage_widget"
+npm publish "./widgets/$usage_widget/dist/npm" --access public --ignore-scripts --workspaces=false --registry=https://registry.npmjs.org/
+'''
+
 [tasks."widgets-build-manifest"]
 description = "Build the ReactEdge deployment orchestrator"
 run = "./launcher/scripts/widgets-build-manifest.sh"
