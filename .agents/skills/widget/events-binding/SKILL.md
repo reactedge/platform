@@ -16,6 +16,12 @@ Declare each signal in the sender's `signals.emits` and the receiver's
 `signals.consumes`. Agree on the target, event name, `detail` shape, audience
 and what happens when either widget mounts first.
 
+Use lowercase words separated by dashes (kebab-case) for new host events,
+cross-widget signals and journey events. For example, use `form-visited`,
+`form-started` and `form-submitted`. For namespaced signals, keep the prefix
+and apply kebab-case after the colon, as in `reactedge:seller-results`.
+Use the same spelling in capabilities, publishers, listeners and tests.
+
 | Signal on `window` | Publisher | Consumer | `CustomEvent.detail` |
 | --- | --- | --- | --- |
 | `reactedge:seller-results` | Seller Finder | Seller Listing | `{ sellers }` |
