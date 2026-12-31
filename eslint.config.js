@@ -76,13 +76,4 @@ export default [
         }
     },
 
-    {
-        files: ["launcher/control-panel/**/*.js"],
-        languageOptions: {
-            globals: {
-                ...globals.browser
-            }
-        }
-    },
-
 ];

@@ -16,8 +16,6 @@ These mandatory rules apply to all platform changes, regardless of agent, skill,
     matching specialist when available, otherwise `widget-agent`.
   - Express service creation or maintenance under `widgets-api/`
     to `widget-api-agent`.
-  - Configuration dependencies and control panel maintenance
-    to `configure-agent`.
 - Provide delegated agents with the task scope, applicable
   skill references and acceptance criteria.
 - Delegated agents must follow applicable general and
