@@ -9,7 +9,6 @@ import {
     readConfiguration,
     readConfigurationTemplate,
     repositoryRoot,
-    retainAdvancedSsrSettings,
 } from './configuration.ts';
 
 const ui = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'index.html'), 'utf8');
@@ -89,10 +88,9 @@ function applySubmittedConfiguration(url: URL, submitted: Record<string, unknown
         send(404, {error: `Environment "${storeCode}" does not exist. Create it instead.`});
         return;
     }
-    const input = retainAdvancedSsrSettings(repositoryRoot, submitted);
     send(200, url.pathname === '/api/preview'
-        ? previewConfiguration(repositoryRoot, input)
-        : applyConfiguration(repositoryRoot, input));
+        ? previewConfiguration(repositoryRoot, submitted)
+        : applyConfiguration(repositoryRoot, submitted));
 }
 
 async function handleWriteApi(req: IncomingMessage, url: URL, send: SendResponse): Promise<boolean> {

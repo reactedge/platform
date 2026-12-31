@@ -26,8 +26,6 @@ const defaults = {
     googlePlaceId: '',
     sku: 'WJ12',
     category: 'tops-men',
-    ssrPort: '4000',
-    ssrBaseUrl: 'https://widgets-ssr.co.uk',
     environment: 'development',
 };
 
@@ -75,8 +73,6 @@ export function readConfiguration(root: string, storeCode: string, includeStoreE
         googlePlaceId: env.GOOGLE_PLACE_ID || '',
         sku: env.SKU || defaults.sku,
         category: env.CATEGORY || defaults.category,
-        ssrPort: env.SSR_PORT ?? defaults.ssrPort,
-        ssrBaseUrl: env.SSR_BASE_URL ?? defaults.ssrBaseUrl,
         environment: env.REACTEDGE_ENV || defaults.environment,
     };
 }
@@ -93,13 +89,6 @@ export function listEnvironments(root: string) {
             return { storeCode, siteUrl: readConfiguration(root, storeCode).siteUrl };
         })
         .sort((a, b) => a.storeCode.localeCompare(b.storeCode));
-}
-
-export function retainAdvancedSsrSettings(root: string, input: unknown): unknown {
-    if (!input || typeof input !== 'object' || Array.isArray(input)) return input;
-    const submitted = input as Record<string, unknown>;
-    const stored = readConfiguration(root, String(submitted.storeCode ?? ''));
-    return { ...submitted, ssrPort: stored.ssrPort, ssrBaseUrl: stored.ssrBaseUrl };
 }
 
 function configurationFields(input: unknown): Configuration {
@@ -219,10 +208,6 @@ function environmentFiles(root: string, c: Configuration, siteUrl: string) {
     const bool = (value: boolean) => value ? '1' : '0';
     const files = new Map<string, string>();
     files.set(join(root, `.env.${c.storeCode}`), envFile(storeEnvironment(c, siteUrl, bool)));
-    files.set(join(root, 'services/ssr/.env'), envFile({
-        SSR_PORT: c.ssrPort, ALLOW_SELF_SIGNED_SSL: c.environment === 'development' ? 'true' : 'false',
-        OTEL_HOST: c.observabilityEnabled ? c.otelHost : '',
-    }));
     files.set(join(root, `browser-mcp/.env.${c.storeCode}`), envFile({ SITEURL: siteUrl }));
     return files;
 }
@@ -231,7 +216,6 @@ function storeEnvironment(c: Configuration, siteUrl: string, bool: (value: boole
     return {
         STORE_CODE: c.storeCode, SITEURL: siteUrl,
         CATALOG_ENABLED: bool(c.hasCatalog),
-        SSR_PORT: c.ssrPort, SSR_BASE_URL: c.ssrBaseUrl,
         ...(c.hasCatalog ? { SKU: c.sku, CATEGORY: c.category } : {}),
         OBSERVABILITY_ENABLED: bool(c.observabilityEnabled),
         INTENT_DISCOVERY_ENABLED: bool(c.intentDiscoveryEnabled),
@@ -285,7 +269,7 @@ export function previewConfiguration(root: string, input: unknown) {
     return {
         changed,
         note: [
-            'Runtime JSON and services/ssr/.env are shared across stores; saving another store replaces them.',
+            'Saving another store replaces the shared widget runtime JSON.',
             ...(!plan.config.hasCatalog ? ['Catalog widgets still require SKU and catalog services.'] : []),
         ].join('\n'),
     };

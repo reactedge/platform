@@ -13,10 +13,6 @@ description = "Try the local configuration control panel"
 alias = "configure:ui"
 run = "node --experimental-strip-types launcher/control-panel/server.ts"
 
-[tasks."serve"]
-description = "Start the ReactEdge SSR service"
-run = "./launcher/scripts/widgets-serve.sh"
-
 [tasks."widget-dev"]
 description = "Run a widget in development mode"
 depends = ["widgets-clean"]

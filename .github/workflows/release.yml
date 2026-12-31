@@ -41,19 +41,11 @@ jobs:
             ./ \
             ${{ secrets.WIDGET_SSH_USER }}@${{ secrets.WIDGET_SSH_HOST }}:/var/www/reactedge_platform/
 
-      - name: Install and restart SSR
+      - name: Install platform dependencies
         run: |
           ssh ${{ secrets.WIDGET_SSH_USER }}@${{ secrets.WIDGET_SSH_HOST }} << 'EOF'
             set -e
 
             cd /var/www/reactedge_platform
             npm ci
-          
-            cd /var/www/reactedge_platform/services/ssr
-            npm ci
-          
-            pm2 restart widgets-ssr || \
-              pm2 start npm --name "widgets-ssr" -- run start
-          
-            pm2 save
           EOF

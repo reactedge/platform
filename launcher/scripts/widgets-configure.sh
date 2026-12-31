@@ -225,12 +225,6 @@ if [[ "$REACTEDGE_ENV" != "development" && "$REACTEDGE_ENV" != "production" ]]; 
     exit 1
 fi
 
-if [[ "$REACTEDGE_ENV" == "development" ]]; then
-        ALLOW_SELF_SIGNED_SSL=true
-    else
-        ALLOW_SELF_SIGNED_SSL=false
-    fi
-
 if [ "$INTENT_DISCOVERY_ENABLED" == "1" ]; then
     INTENT_API_CONFIG=',
     "intentApi": {
@@ -348,8 +342,6 @@ echo "✅ Configuration written to $CONFIG"
 cat > "$CONFIG" <<EOF
 STORE_CODE=$STORE_CODE
 SITEURL=$SITEURL
-SSR_PORT="${SSR_PORT:-4000}"
-SSR_BASE_URL="${SSR_BASE_URL:-}"
 SKU=$SKU
 CATEGORY=$CATEGORY
 INTENT_DISCOVERY_ENABLED=$INTENT_DISCOVERY_ENABLED
@@ -371,12 +363,6 @@ EOF
 set -a
 source "$CONFIG"
 set +a
-
-cat > "$ROOT/services/ssr/.env" <<EOF
-SSR_PORT=$SSR_PORT
-ALLOW_SELF_SIGNED_SSL=$ALLOW_SELF_SIGNED_SSL
-OTEL_HOST=$OTEL_HOST
-EOF
 
 cat > "$ROOT/browser-mcp/.env.${STORE_CODE}" <<EOF
 SITEURL=$SITEURL

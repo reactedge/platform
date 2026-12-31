@@ -74,9 +74,9 @@ no installed project dependencies. Open <http://127.0.0.1:4173> in your browser.
    Google API key. Reviews also need a Place ID.
 3. Click **Review changes** to inspect the files that will change.
 4. Click **Save configuration** to write `.env.<store-code>`, the browser MCP
-   environment, `services/ssr/.env` and the widget and template runtime JSON.
+   environment and the widget and template runtime JSON.
 
-Saving another environment replaces the shared runtime JSON and SSR settings.
+Saving another environment replaces the shared runtime JSON.
 
 To run the configuration tests:
 
@@ -249,17 +249,13 @@ Widget scripts keep the `widget-<name>@<version>.iife.js` filename. Use ordered
 Publish the runtime and its widgets together. When replacing a cached bundle
 at the same URL, invalidate that URL as part of the rollout.
 
-## 7. Configure integrations
+## 7. Preview widget rendering locally
 
-Enable server-side rendering:
+Run `mise run widget-ssr -- banner` to compare the widget’s server-rendered HTML
+with its npm package preview. This runs in Node using the widget’s default
+contract and requires no HTTP service.
 
-```bash
-bin/magento config:set reactedge/widgets_ssr/enabled 1
-```
-
----
-
-### 8. Enable widgets
+## 8. Enable widgets
 
 Enable the widgets you want to use:
 

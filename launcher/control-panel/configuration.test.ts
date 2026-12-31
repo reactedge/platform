@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { applyConfiguration, listEnvironments, previewConfiguration, readConfiguration, readConfigurationTemplate, repositoryRoot, retainAdvancedSsrSettings } from './configuration.ts';
+import { applyConfiguration, listEnvironments, previewConfiguration, readConfiguration, readConfigurationTemplate, repositoryRoot } from './configuration.ts';
 
 test('preview and save cover all configuration outputs without touching a real host', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
@@ -20,6 +20,7 @@ test('preview and save cover all configuration outputs without touching a real h
         const preview = previewConfiguration(root, config);
         assert.ok(preview.changed.includes('widgets/usp/public/reactedge-runtime.json'));
         assert.equal(preview.changed.includes('services/orchestrator/.env.fr'), false);
+        assert.equal(preview.changed.includes('services/ssr/.env'), false);
         assert.throws(() => readFileSync(join(root, '.env.fr')));
         applyConfiguration(root, config);
         assert.deepEqual(JSON.parse(readFileSync(join(root, 'widgets/usp/public/reactedge-runtime.json'), 'utf8')).integrations.googleMaps,
@@ -90,21 +91,19 @@ test('sites without a catalog do not require or write demo SKU and category', ()
     }
 });
 
-test('hidden SSR settings survive saving other fields', () => {
+test('saving a legacy environment drops retired SSR settings and leaves local service files untouched', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
     try {
         writeFileSync(join(root, '.env.site'), "SSR_PORT='4501'\nSSR_BASE_URL='https://legacy.example/ssr'\nSSR_ENABLED='1'\n");
-        const submitted: Record<string, unknown> = {
-            ...readConfiguration(root, 'site'), category: 'new-category',
-        };
-        delete submitted.ssrPort;
-        delete submitted.ssrBaseUrl;
-        applyConfiguration(root, retainAdvancedSsrSettings(root, submitted));
-        const env = readFileSync(join(root, '.env.site'), 'utf8');
-        assert.doesNotMatch(env, /SSR_ENABLED/);
-        assert.match(env, /SSR_PORT='4501'/);
-        assert.match(env, /SSR_BASE_URL='https:\/\/legacy.example\/ssr'/);
-        assert.match(readFileSync(join(root, 'services/ssr/.env'), 'utf8'), /SSR_PORT='4501'/);
+        const localEnv = join(root, 'services/ssr/.env');
+        mkdirSync(join(root, 'services/ssr'), { recursive: true });
+        writeFileSync(localEnv, 'existing local settings');
+        const config = readConfiguration(root, 'site');
+        assert.equal('ssrPort' in config, false);
+        assert.equal('ssrBaseUrl' in config, false);
+        applyConfiguration(root, { ...config, category: 'new-category' });
+        assert.doesNotMatch(readFileSync(join(root, '.env.site'), 'utf8'), /SSR_|ALLOW_SELF_SIGNED_SSL/);
+        assert.equal(readFileSync(localEnv, 'utf8'), 'existing local settings');
     } finally {
         rmSync(root, { recursive: true, force: true });
     }
