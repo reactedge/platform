@@ -105,6 +105,22 @@ arg "[store]"
 """
 run = './launcher/scripts/widget-build.sh "${usage_widget}" "${usage_store:-}"'
 
+[tasks."widget-ssr"]
+description = "Compare platform SSR and npm preview using the widget's default contract"
+usage = '''
+arg "<widget>"
+flag "--html" help="Save the platform HTML fragment to dist/ssr-preview.html"
+'''
+run = '''
+set -eu
+case "$usage_widget" in
+  ""|*[!a-z0-9-]*) echo "Invalid widget name" >&2; exit 1 ;;
+esac
+cd "widgets/$usage_widget"
+npm run build:package
+TSX_TSCONFIG_PATH=tsconfig.app.json node --import tsx ../../launcher/scripts/widget-ssr.mjs
+'''
+
 [tasks."widget-package"]
 description = "Build and test a widget npm package without publishing"
 usage = 'arg "<widget>"'
