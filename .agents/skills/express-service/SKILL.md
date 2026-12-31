@@ -7,6 +7,7 @@ description: Create an Express service under ReactEdge platform widgets-api/ usi
 
 Use when creating a new Express service in `reactedge/platform/widgets-api/`.
 Follow the mandatory root `AGENTS.md` standards.
+Apply the [shared API service guidance](../api-service/SKILL.md) when implementing the service.
 
 ## Sources of truth
 

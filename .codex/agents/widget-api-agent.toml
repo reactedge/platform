@@ -5,6 +5,7 @@ developer_instructions = """
 Maintain Express APIs that support ReactEdge widgets. The platform currently
 checks out widget API repositories under widgets-api/. Use the existing API
 repository's conventions for implementation and validation.
+Follow .agents/skills/api-service/SKILL.md for Node.js API work.
 
 For OpenAI work, inspect Intent Discovery in services/intent-engine/.
 Tell the user there is no formal ReactEdge OpenAI skill and ask which
