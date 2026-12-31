@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { ReactEdgeRoot } from "@reactedge/filesystem/reactedgeRoot";
 import type { McpServer } from "@modelcontextprotocol/server";
 
+import { registerListWidgetsTool } from "../tools/listWidgets";
 import { registerValidateContractTool } from "../tools/validateContract";
 import { registerValidateStructureTool } from "../tools/validateStructure";
 
@@ -59,6 +60,40 @@ function textPayload(result: unknown): Record<string, unknown> {
 
     return JSON.parse(content[0]!.text!);
 }
+
+test("list_widgets exposes the current public tool contract", () => {
+    const server = new RecordingServer();
+    registerListWidgetsTool(server.asMcpServer());
+
+    const tool = getTool(server, "list_widgets");
+
+    assert.equal(tool.config.title, "List ReactEdge widgets");
+    assert.equal(
+        tool.config.description,
+        "Lists the ReactEdge widgets available in the current repository.",
+    );
+    assert.deepEqual(tool.config.inputSchema, {});
+});
+
+test("list_widgets returns capabilities sorted by id", async t => {
+    const root = await mkdtemp(resolve(tmpdir(), "reactedge-list-widgets-"));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    t.mock.method(ReactEdgeRoot, "get", () => root);
+
+    const widgetsRoot = resolve(root, "widgets");
+    for (const widget of ["widget-z", "widget-a", "widget-empty"]) {
+        await mkdir(resolve(widgetsRoot, widget), { recursive: true });
+    }
+    await writeFile(resolve(widgetsRoot, "widget-z", "capability.json"), JSON.stringify({ id: "zebra" }));
+    await writeFile(resolve(widgetsRoot, "widget-a", "capability.json"), JSON.stringify({ id: "alpha" }));
+
+    const server = new RecordingServer();
+    registerListWidgetsTool(server.asMcpServer());
+    const payload = textPayload(await getTool(server, "list_widgets").handler({}));
+
+    assert.equal(payload.count, 2);
+    assert.deepEqual(payload.widgets, [{ id: "alpha" }, { id: "zebra" }]);
+});
 
 test("validate_contract exposes the current public tool contract", () => {
     const server = new RecordingServer();

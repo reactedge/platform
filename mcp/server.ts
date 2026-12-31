@@ -3,6 +3,7 @@ import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { registerValidateContractTool } from "./tools/validateContract";
 import { registerValidateStructureTool } from "./tools/validateStructure";
 import { registerCreateWidgetTool } from './tools/createWidget';
+import { registerListWidgetsTool } from './tools/listWidgets';
 
 function createServer() {
     const server = new McpServer({
@@ -12,6 +13,7 @@ function createServer() {
 
     registerValidateContractTool(server)
     registerValidateStructureTool(server)
+    registerListWidgetsTool(server);
     registerCreateWidgetTool(server);
 
     return server;
