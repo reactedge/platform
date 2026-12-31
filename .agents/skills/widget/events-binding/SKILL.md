@@ -31,6 +31,25 @@ Use namespaced `CustomEvent` signals on `window` for page-wide collaboration.
 Every listener in that window receives the broadcast. Preserve existing
 contracts and use an instance-specific target when only one widget should react.
 
+## Listen for incoming events
+
+Receive each host event or cross-widget signal with `addEventListener` on the
+target specified by its contract. Use `window` for page-wide broadcasts and
+the widget's mount element for events addressed to that instance.
+
+Register the listener once at the provider or feature boundary. In React,
+remove it during cleanup using the same target, event name and handler.
+Intent Discovery's `widgets/intentdiscovery/src/state/Intent/IntentStateProvider.tsx`
+uses this pattern inside `useEffect` for `reactedge:intent`.
+
+```ts
+window.addEventListener("reactedge:intent", handler);
+
+return () => {
+    window.removeEventListener("reactedge:intent", handler);
+};
+```
+
 ## Publish and replay state
 
 1. **Keep one publisher per mounted producer.** In Seller Finder,
