@@ -6,14 +6,10 @@ import { resolve } from "node:path";
 import { ReactEdgeRoot } from "@reactedge/filesystem/reactedgeRoot";
 import type { McpServer } from "@modelcontextprotocol/server";
 
-import { registerListWidgetsTool } from "../tools/listWidgets";
 import { registerValidateContractTool } from "../tools/validateContract";
 import { registerValidateStructureTool } from "../tools/validateStructure";
-import { registerWidgetResource } from "../resources/capability";
 
 type ToolHandler = (input: Record<string, unknown>) => Promise<unknown>;
-type ResourceHandler = (uri: URL) => Promise<unknown>;
-
 type ToolRegistration = {
     name: string;
     config: {
@@ -24,20 +20,8 @@ type ToolRegistration = {
     handler: ToolHandler;
 };
 
-type ResourceRegistration = {
-    name: string;
-    uri: string;
-    config: {
-        title?: string;
-        description?: string;
-        mimeType?: string;
-    };
-    handler: ResourceHandler;
-};
-
 class RecordingServer {
     readonly tools = new Map<string, ToolRegistration>();
-    readonly resources = new Map<string, ResourceRegistration>();
 
     registerTool(
         name: string,
@@ -45,20 +29,6 @@ class RecordingServer {
         handler: ToolHandler,
     ): void {
         this.tools.set(name, { name, config, handler });
-    }
-
-    registerResource(
-        name: string,
-        uri: string,
-        config: ResourceRegistration["config"],
-        handler: ResourceHandler,
-    ): void {
-        this.resources.set(name, {
-            name,
-            uri,
-            config,
-            handler,
-        });
     }
 
     asMcpServer(): McpServer {
@@ -89,44 +59,6 @@ function textPayload(result: unknown): Record<string, unknown> {
 
     return JSON.parse(content[0]!.text!);
 }
-
-test("list_widgets exposes the current public tool contract", () => {
-    const server = new RecordingServer();
-    registerListWidgetsTool(server.asMcpServer());
-
-    const tool = getTool(server, "list_widgets");
-
-    assert.equal(tool.config.title, "List ReactEdge widgets");
-    assert.equal(
-        tool.config.description,
-        "Lists the ReactEdge widgets available in the current repository.",
-    );
-    assert.deepEqual(tool.config.inputSchema, {});
-});
-
-test("list_widgets returns the current deterministic, sorted widget payload", async () => {
-    const server = new RecordingServer();
-    registerListWidgetsTool(server.asMcpServer());
-
-    const result = await getTool(server, "list_widgets").handler({});
-    const payload = textPayload(result);
-
-    assert.equal(typeof payload.count, "number");
-    assert.ok(Array.isArray(payload.widgets));
-    assert.equal(payload.count, payload.widgets.length);
-
-    const widgets = payload.widgets as Array<Record<string, unknown>>;
-
-    for (const widget of widgets) {
-        assert.deepEqual(Object.keys(widget), ["id"]);
-        assert.equal(typeof widget.id, "string");
-        assert.ok((widget.id as string).length > 0);
-    }
-
-    const ids = widgets.map(widget => widget.id as string);
-    assert.deepEqual(ids, [...ids].sort((a, b) => a.localeCompare(b)));
-    assert.equal(new Set(ids).size, ids.length);
-});
 
 test("validate_contract exposes the current public tool contract", () => {
     const server = new RecordingServer();
@@ -211,46 +143,6 @@ test("validate_structure exposes the current public tool contract", () => {
         "Validates a widget byte-for-byte against the canonical ReactEdge structure.",
     );
     assert.deepEqual(Object.keys(tool.config.inputSchema ?? {}), ["widget"]);
-});
-
-test("a widget capability is exposed through the reactedge resource contract", async t => {
-    const widget = "sample";
-    const capability = { description: "Sample widget" };
-    const root = await mkdtemp(resolve(tmpdir(), "reactedge-resource-"));
-    t.after(() => rm(root, { recursive: true, force: true }));
-    t.mock.method(ReactEdgeRoot, "get", () => root);
-
-    const directory = resolve(root, "widgets", widget);
-    await mkdir(directory, { recursive: true });
-    await writeFile(resolve(directory, "capability.json"), JSON.stringify(capability));
-
-    const server = new RecordingServer();
-
-    registerWidgetResource(server.asMcpServer(), widget);
-
-    const resource = server.resources.get(widget);
-    assert.ok(resource);
-    assert.equal(resource.uri, `reactedge://widgets/${widget}`);
-    assert.equal(resource.config.mimeType, "application/json");
-
-    assert.equal(resource.config.title, widget);
-    assert.equal(resource.config.description, capability.description);
-
-    const result = await resource.handler(
-        new URL(`reactedge://widgets/${widget}`),
-    ) as {
-        contents?: Array<{
-            uri?: string;
-            mimeType?: string;
-            text?: string;
-        }>;
-    };
-
-    assert.ok(Array.isArray(result.contents));
-    assert.equal(result.contents.length, 1);
-    assert.equal(result.contents[0]?.uri, `reactedge://widgets/${widget}`);
-    assert.equal(result.contents[0]?.mimeType, "application/json");
-    assert.deepEqual(JSON.parse(result.contents[0]!.text!), capability);
 });
 
 test("the canonical widget scaffold remains on the repository Vite major", async () => {

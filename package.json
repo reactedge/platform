@@ -37,7 +37,6 @@
   },
   "workspaces": [
     "mcp",
-    "services/orchestrator",
     "packages/*",
     "widgets/*",
     "tests/*"

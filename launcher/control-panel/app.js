@@ -73,7 +73,7 @@ form.addEventListener('submit', async event => {
   try {
     const preview = await request('/api/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
     reviewed = JSON.stringify(data);
-    result.textContent = `Store workspace: ${preview.workspace}\nTarget workspace: ${preview.targetWorkspace}\n\nWorkspace setup:\n${preview.workspaceSetup.join('\n') || 'No new workspace paths'}\n\nAllowed URL hosts:\n${preview.allowedHosts.map(entry => `  ${entry.host} — ${entry.reason}`).join('\n')}\n\nFiles to change (${preview.changed.length}):\n${preview.changed.join('\n') || 'None'}\n\n${preview.note}`;
+    result.textContent = `Allowed URL hosts:\n${preview.allowedHosts.map(entry => `  ${entry.host} — ${entry.reason}`).join('\n')}\n\nFiles to change (${preview.changed.length}):\n${preview.changed.join('\n') || 'None'}\n\n${preview.note}`;
     apply.style.display = 'inline-block';
   } catch (error) { result.textContent = error.message; }
 });
@@ -90,7 +90,7 @@ apply.addEventListener('click', async () => {
     } catch (error) { startStatus.textContent = `Saved, but the environment list could not refresh: ${error.message}`; }
     reviewed = '';
     apply.style.display = 'none';
-    result.textContent = `Saved ${saved.changed.length} files. Store workspace: ${saved.workspace}.`;
+    result.textContent = `Saved ${saved.changed.length} files.`;
   } catch (error) { result.textContent = error.message; }
 });
 refreshEnvironments().catch(error => { startStatus.textContent = error.message; });

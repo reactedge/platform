@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ $# -ne 2 ]]; then
-    echo "Usage: mise run widget-install <widget-name> <version>" >&2
+    echo "Usage: widget-install.sh <widget-name> <version>" >&2
     exit 2
 fi
 

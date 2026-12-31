@@ -160,7 +160,7 @@ async function cleanupGeneratedWidget(name: string): Promise<void> {
         force: true,
     });
 
-    await rm(resolve(repositoryRoot, "workspace", "default", "release", "source", name), {
+    await rm(resolve(repositoryRoot, "dist", "default", "release", "source", name), {
         recursive: true,
         force: true,
     });
@@ -168,7 +168,7 @@ async function cleanupGeneratedWidget(name: string): Promise<void> {
 
 for (const variant of ["standard", "runtime", "runtime-shadow"] as const) {
     test(
-        `create_widget produces a structurally valid and buildable ${variant} widget in the real workspace`,
+            `create_widget produces a structurally valid and buildable ${variant} widget`,
         { timeout: 120_000 },
         async () => {
             const suffix = `${process.pid}${Date.now()}`;
@@ -212,7 +212,7 @@ for (const variant of ["standard", "runtime", "runtime-shadow"] as const) {
                     timeout: 60_000,
                     env: { ...process.env, STORE_CODE: "default" },
                 });
-                const manifest = resolve(repositoryRoot, "workspace", "default", "release", "source", name,
+                const manifest = resolve(repositoryRoot, "dist", "default", "release", "source", name,
                     `widget-${name}.manifest.json`);
                 assert.equal(JSON.parse(await readFile(manifest, "utf8")).widget, name);
             } finally {

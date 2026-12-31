@@ -4,36 +4,34 @@ min_version = "2025.7.0"
 node = "22"
 python = "3.13"
 
-[tasks.configure]
-description = "Configure ReactEdge integrations"
-run = "bash launcher/scripts/widgets-configure.sh"
-
-[tasks."configure-ui"]
-description = "Try the local configuration control panel"
-alias = "configure:ui"
-run = "node --experimental-strip-types launcher/control-panel/server.ts"
-
-[tasks."serve"]
-description = "Expose the ReactEdge workspace over HTTP"
-run = "./launcher/scripts/widgets-serve.sh"
-
 [tasks."widget-dev"]
 description = "Run a widget in development mode"
 depends = ["widgets-clean"]
-run = "./launcher/scripts/widget-dev.sh {{arg(name='widget', required=true)}}"
+usage = 'arg "<widget>" help="Widget name"'
+run = './launcher/scripts/widget-dev.sh "${usage_widget}"'
 
 [tasks."widget-test"]
 description = "Test a widget locally"
 depends = ["widgets-clean"]
-run = "./launcher/scripts/widget-test.sh {{arg(name='widget', required=true)}} {{arg(name='debug', required=false)}}"
+usage = '''
+arg "<widget>" help="Widget name"
+arg "[debug]" help="Optional debug mode"
+'''
+run = './launcher/scripts/widget-test.sh "${usage_widget}" "${usage_debug:-}"'
 
 [tasks."widget-install"]
-description = "Install a widget repository at a specified version"
+description = "Install a widget repository at a version or latest stable tag"
 usage = '''
 arg "<widget-name>" help="Widget name"
-arg "<version>" help="Widget version tag (with or without a v prefix)"
+arg "[version]" help="Optional widget version tag (with or without a v prefix)"
 '''
-run = "./launcher/scripts/widget-install.sh {{ usage.widget_name }} {{ usage.version }}"
+run = '''
+set -eu
+if [ -n "${usage_version:-}" ]; then
+  exec ./launcher/scripts/widget-install.sh "${usage_widget_name?}" "${usage_version}"
+fi
+exec ./launcher/scripts/widgets-setup.sh "${usage_widget_name?}"
+'''
 
 [tasks."widgets-setup"]
 description = "Install selected widgets at their latest stable tag"
@@ -95,15 +93,8 @@ exec ./launcher/scripts/api-update.sh "${usage_api_name?}" "${usage_version?}"
 
 [tasks."widgets-clean"]
 description = "Kill all widget development servers"
+alias = "widget-clean"
 run = "./launcher/scripts/widgets-clean.sh"
-
-[tasks."widget-build"]
-description = "Compiles a widget"
-usage = """
-arg "<widget>"
-arg "[store]"
-"""
-run = './launcher/scripts/widget-build.sh "${usage_widget}" "${usage_store:-}"'
 
 [tasks."widget-ssr"]
 description = "Compare platform SSR and npm preview using the widget's default contract"
@@ -141,20 +132,8 @@ mise run widget-package -- "$usage_widget"
 npm publish "./widgets/$usage_widget/dist/npm" --access public --ignore-scripts --workspaces=false --registry=https://registry.npmjs.org/
 '''
 
-[tasks."widgets-build-manifest"]
-description = "Build the ReactEdge deployment orchestrator"
-run = "./launcher/scripts/widgets-build-manifest.sh"
-
-[tasks."widgets-deploy"]
-description = "Sync the store workspace and include registry.json, manifests, SSR and release sources for PHP hosts"
-usage = 'arg "[store]" default="default"'
-run = './launcher/scripts/widgets-deploy.sh "${usage_store}"'
-
-[tasks."widgets-test"]
-description = "Test the ReactEdge deployed widgets"
-run = "./launcher/scripts/widgets-test.sh"
-
 [tasks.complexity]
 description = "Check Lizard complexity for one widget: mise run complexity -- <widget>"
 tools = {uv = "latest", "pipx:lizard" = "1.24.1"}
-run = "./launcher/scripts/widget-complexity.sh {{arg(name='widget', required=true)}}"
+usage = 'arg "<widget>" help="Widget name"'
+run = './launcher/scripts/widget-complexity.sh "${usage_widget}"'

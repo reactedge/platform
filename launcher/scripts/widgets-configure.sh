@@ -44,7 +44,7 @@ STORE_CODE_INPUT="${STORE_CODE_INPUT:-default}"
 
 CONFIG="$ROOT/.env.${STORE_CODE_INPUT}"
 
-echo "Preparing ReactEdge workspace..."
+echo "Preparing ReactEdge configuration..."
 
 # Initialise root environment configuration.
 if [[ ! -f "$CONFIG" ]]; then
@@ -95,20 +95,6 @@ echo
 #STORE_CODE=${STORE_CODE:-default}
 #read -rp "Category [tops-men]: " CATEGORY
 #CATEGORY=${CATEGORY:-tops-men}
-
-# Initialise store workspace.
-STORE_WORKSPACE="$ROOT/workspace/$STORE_CODE"
-
-if [[ ! -d "$STORE_WORKSPACE" ]]; then
-    test -f "$ROOT/workspace.sample/default/registry.json" || { echo "Missing sample registry"; exit 1; }
-    mkdir -p "$STORE_WORKSPACE"
-    cp -R "$ROOT/workspace.sample/default/." "$STORE_WORKSPACE/"
-    echo "✓ Created workspace for store '$STORE_CODE' from workspace.sample"
-elif [[ ! -f "$STORE_WORKSPACE/registry.json" ]]; then
-    echo "Missing registry: $STORE_WORKSPACE/registry.json" >&2
-    exit 1
-fi
-mkdir -p "$STORE_WORKSPACE/release/source"
 
 prompt \
     "Platform root directory" \
@@ -176,25 +162,6 @@ try {
 }
 NODE
 )
-
-REACTEDGE_ROOT="$(dirname "$TARGET_ROOT")/reactedge"
-
-echo "Checking ReactEdge workspace: $REACTEDGE_ROOT"
-
-mkdir -p "$REACTEDGE_ROOT"
-
-touch "$REACTEDGE_ROOT/.reactedge-write-test" || {
-    echo
-    echo "Error: ReactEdge must be writable."
-    echo
-    echo "Expected layout:"
-    echo "  $(dirname "$TARGET_ROOT")/"
-    echo "  ├── magento/"
-    echo "  └── reactedge/"
-    exit 1
-}
-
-rm -f "$REACTEDGE_ROOT/.reactedge-write-test"
 
 echo
 echo "Optional Capabilities"
@@ -458,21 +425,6 @@ cat > "$ROOT/services/ssr/.env" <<EOF
 SSR_PORT=$SSR_PORT
 ALLOW_SELF_SIGNED_SSL=$ALLOW_SELF_SIGNED_SSL
 OTEL_HOST=$OTEL_HOST
-EOF
-
-cat > "$ROOT/services/orchestrator/.env.${STORE_CODE}" <<EOF
-STORE_CODE=$STORE_CODE
-SITEURL=$SITEURL
-TARGET_ROOT=$TARGET_ROOT
-SSR_ENABLED=$SSR_ENABLED
-PHP_ENV=$PHP_ENV
-ALLOWED_HOSTS=""
-EOF
-
-cat > "$ROOT/mcp/.env.${STORE_CODE}" <<EOF
-STORE_CODE=$STORE_CODE
-SITEURL=$SITEURL
-ALLOWED_HOSTS=""
 EOF
 
 cat > "$ROOT/browser-mcp/.env.${STORE_CODE}" <<EOF

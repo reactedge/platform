@@ -1,4 +1,4 @@
-import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -261,19 +261,6 @@ function environmentFiles(root: string, c: Configuration, siteUrl: string, allow
         SSR_PORT: c.ssrPort, ALLOW_SELF_SIGNED_SSL: c.environment === 'development' ? 'true' : 'false',
         OTEL_HOST: c.observabilityEnabled ? c.otelHost : '',
     }));
-    files.set(join(root, `services/orchestrator/.env.${c.storeCode}`), envFile({
-        STORE_CODE: c.storeCode, SITEURL: siteUrl, TARGET_ROOT: c.targetRoot, SSR_ENABLED: bool(c.ssrEnabled),
-        PHP_ENV: bool(c.phpEnv), ALLOWED_HOSTS: allowedHosts,
-    }));
-    files.set(join(root, `mcp/.env.${c.storeCode}`), envFile({
-        STORE_CODE: c.storeCode,
-        SITEURL: siteUrl,
-        PHP_ENV: bool(c.phpEnv),
-        ALLOWED_HOSTS: allowedHosts,
-        CLOUDFLARE_TURNSTILE_SITE_KEY: c.turnstileEnabled ? c.turnstileSiteKey : '',
-        GOOGLE_MAPS_API_KEY: c.googleMapsEnabled || c.googleReviewsEnabled ? c.googleMapsApiKey : '',
-        GOOGLE_PLACE_ID: c.googleReviewsEnabled ? c.googlePlaceId : '',
-    }));
     files.set(join(root, `browser-mcp/.env.${c.storeCode}`), envFile({ SITEURL: siteUrl }));
     return files;
 }
@@ -323,34 +310,23 @@ function addWidgetRuntimeFiles(root: string, files: Map<string, string>, runtime
 
 export function planConfiguration(root: string, input: unknown) {
     const c = validateConfiguration(input);
-    const workspaceRoot = join(root, 'workspace');
-    const storePath = join(workspaceRoot, c.storeCode);
-    const samplePath = join(root, 'workspace.sample');
-    const registry = join(existsSync(storePath) ? storePath : join(samplePath, 'default'), 'registry.json');
-    if (!existsSync(registry)) throw new Error(`Missing registry: ${registry}`);
     const siteUrl = c.siteUrl.replace(/\/+$/, '');
     const allowedHosts = allowedHostDetails(c).map(entry => entry.host).join(',');
     const files = environmentFiles(root, c, siteUrl, allowedHosts);
     addWidgetRuntimeFiles(root, files, runtimeGenerator(c, siteUrl));
-    return { config: c, files, workspaceRoot, storePath, samplePath, targetWorkspace: join(dirname(c.targetRoot), 'reactedge') };
+    return { config: c, files };
 }
 
 export function previewConfiguration(root: string, input: unknown) {
     const plan = planConfiguration(root, input);
     const changed = [...plan.files].filter(([path, content]) => !existsSync(path) || readFileSync(path, 'utf8') !== content)
         .map(([path]) => path.slice(root.length + 1));
-    const workspaceSetup = [
-        ...(!existsSync(plan.storePath) ? [`workspace/${plan.config.storeCode}/ from workspace.sample/default/`] : []),
-    ];
     return {
         changed,
-        workspaceSetup,
         allowedHosts: allowedHostDetails(plan.config),
-        workspace: existsSync(plan.storePath) ? 'existing' : 'create from sample',
-        targetWorkspace: plan.targetWorkspace,
         note: [
             'Runtime JSON and services/ssr/.env are shared across stores; saving another store replaces them.',
-            ...(!plan.config.hasCatalog ? ['Catalog widgets still require SKU and catalog services. Disable them in the registry before building.'] : []),
+            ...(!plan.config.hasCatalog ? ['Catalog widgets require SKU and catalog services.'] : []),
         ].join('\n'),
     };
 }
@@ -358,14 +334,6 @@ export function previewConfiguration(root: string, input: unknown) {
 export function applyConfiguration(root: string, input: unknown) {
     const plan = planConfiguration(root, input);
     const preview = previewConfiguration(root, input);
-    // Check the external target before writing configuration files.
-    mkdirSync(plan.targetWorkspace, { recursive: true });
-    const probe = join(plan.targetWorkspace, `.reactedge-write-test-${process.pid}`);
-    writeFileSync(probe, '');
-    rmSync(probe);
-    mkdirSync(plan.workspaceRoot, { recursive: true });
-    if (!existsSync(plan.storePath)) cpSync(join(plan.samplePath, 'default'), plan.storePath, { recursive: true });
-    mkdirSync(join(plan.storePath, 'release/source'), { recursive: true });
     for (const [path, content] of plan.files) {
         mkdirSync(dirname(path), { recursive: true });
         writeFileSync(path, content, { mode: path.endsWith('.json') ? 0o644 : 0o600 });
