@@ -6,7 +6,7 @@ WIDGET="${1:-}"
 
 if [ -z "$WIDGET" ]; then
   echo "Usage:"
-  echo "  mise run widget-build -- <widget>"
+  echo "  bash launcher/scripts/widget-build.sh <widget>"
   exit 1
 fi
 

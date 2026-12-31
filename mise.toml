@@ -4,15 +4,6 @@ min_version = "2025.7.0"
 node = "22"
 python = "3.13"
 
-[tasks.configure]
-description = "Configure ReactEdge integrations"
-run = "bash launcher/scripts/widgets-configure.sh"
-
-[tasks."configure-ui"]
-description = "Try the local configuration control panel"
-alias = "configure:ui"
-run = "node --experimental-strip-types launcher/control-panel/server.ts"
-
 [tasks."widget-dev"]
 description = "Run a widget in development mode"
 depends = ["widgets-clean"]
@@ -92,29 +83,6 @@ exec ./launcher/scripts/api-update.sh "${usage_api_name?}" "${usage_version?}"
 [tasks."widgets-clean"]
 description = "Kill all widget development servers"
 run = "./launcher/scripts/widgets-clean.sh"
-
-[tasks."widget-build"]
-description = "Compiles a widget"
-usage = """
-arg "<widget>"
-"""
-run = './launcher/scripts/widget-build.sh "${usage_widget}"'
-
-[tasks."widget-ssr"]
-description = "Compare platform SSR and npm preview using the widget's default contract"
-usage = '''
-arg "<widget>"
-flag "--html" help="Save the platform HTML fragment to dist/ssr-preview.html"
-'''
-run = '''
-set -eu
-case "$usage_widget" in
-  ""|*[!a-z0-9-]*) echo "Invalid widget name" >&2; exit 1 ;;
-esac
-cd "widgets/$usage_widget"
-npm run build:package
-TSX_TSCONFIG_PATH=tsconfig.app.json node --import tsx ../../launcher/scripts/widget-ssr.mjs
-'''
 
 [tasks."widget-package"]
 description = "Build and test a widget npm package without publishing"

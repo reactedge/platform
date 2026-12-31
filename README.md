@@ -60,11 +60,10 @@ npm ci
 From the repository root, start the local configuration UI:
 
 ```bash
-mise run configure:ui
+npm run configure:ui
 ```
 
-Or use `npm run configure:ui` if Node is already available. The UI itself needs
-no installed project dependencies. Open <http://127.0.0.1:4173> in your browser.
+The UI needs Node.js and runs without installed project dependencies. Open <http://127.0.0.1:4173> in your browser.
 
 1. On a fresh clone, select **Create new environment** and enter a store code.
    To edit an existing configuration, select it from the list and click
@@ -90,7 +89,7 @@ Keep using the existing interactive Bash setup while the browser workflow is
 being validated:
 
 ```bash
-mise run configure
+bash launcher/scripts/widgets-configure.sh
 ```
 
 ---
@@ -251,9 +250,14 @@ at the same URL, invalidate that URL as part of the rollout.
 
 ## 7. Preview widget rendering locally
 
-Run `mise run widget-ssr -- banner` to compare the widget’s server-rendered HTML
-with its npm package preview. This runs in Node using the widget’s default
-contract and requires no HTTP service.
+To compare a widget’s server-rendered HTML with its npm package preview,
+build the package and run the comparison from the widget directory.
+
+```bash
+cd widgets/banner
+npm run build:package
+TSX_TSCONFIG_PATH=tsconfig.app.json node --import tsx ../../launcher/scripts/widget-ssr.mjs
+```
 
 ## 8. Enable widgets
 
@@ -315,9 +319,7 @@ inspected before running them.
 
 | Command | Purpose |
 | --- | --- |
-| `mise run configure` | Generates the local ReactEdge configuration |
 | `mise run widget-dev -- <widget>` | Starts a widget locally with Vite |
-| `mise run widget-build -- <widget>` | Builds shared React and one widget |
 | `mise run widget-test -- <widget>` | Runs tests for a selected widget |
 | `mise run widget-package -- <widget>` | Builds and tests the npm package locally without publishing |
 | `mise run widget-publish -- <widget>` | Builds, tests and publishes the generated package to npmjs.org |

@@ -15,6 +15,6 @@ description: Server rendering, static views and rendering checks for ReactEdge w
 
 ## Local verification
 
-Run `mise run widget-ssr <widget>` from the platform root. The task rebuilds the npm package and renders `public/default.json` through the source `renderHtml` and packaged `WidgetComponent` in Node without runtime or bootstrap data. Both must produce non-empty HTML that matches after trimming outer whitespace. Keep widget-specific assertions for expected content.
+From the widget directory, run `npm run build:package` followed by `TSX_TSCONFIG_PATH=tsconfig.app.json node --import tsx ../../launcher/scripts/widget-ssr.mjs`. This renders `public/default.json` through the source `renderHtml` and packaged `WidgetComponent` without runtime or bootstrap data. Both must produce non-empty HTML that matches after trimming outer whitespace. Keep widget-specific assertions for expected content.
 
-Use `mise run widget-ssr contactus --html` to save the matching HTML fragment to `widgets/contactus/dist/ssr-preview.html`.
+Set `usage_html=true` on the comparison command to save the matching HTML fragment to `dist/ssr-preview.html` in the widget directory.
