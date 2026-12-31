@@ -3,14 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "configure:ui": "node --experimental-strip-types launcher/control-panel/server.ts",
-    "build:shared-react": "bash launcher/scripts/build-shared-react.sh",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc -b && npm run typecheck --workspace @reactedge/mcp",
     "test:mcp": "npm run test --workspace @reactedge/mcp",
-    "test:shared-react": "playwright test tests/shared-react.spec.ts",
-    "verify": "npm run lint && npm run typecheck && npm run build --workspaces",
     "postinstall": "playwright install chromium"
   },
   "devDependencies": {
