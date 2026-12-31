@@ -7,6 +7,19 @@ interface WidgetCapability {
     id: string;
 }
 
+export function listWidgetIds(root = ReactEdgeRoot.get()): string[] {
+    const widgetsRoot = resolve(root, 'widgets');
+    return readdirSync(widgetsRoot, { withFileTypes: true })
+        .filter(entry => entry.isDirectory())
+        .flatMap(entry => {
+            const capabilityPath = resolve(widgetsRoot, entry.name, 'capability.json');
+            if (!existsSync(capabilityPath)) return [];
+            const capability = JSON.parse(readFileSync(capabilityPath, 'utf8')) as WidgetCapability;
+            return [capability.id];
+        })
+        .sort((a, b) => a.localeCompare(b));
+}
+
 export function registerListWidgetsTool(server: McpServer) {
     server.registerTool(
         'list_widgets',
@@ -16,16 +29,7 @@ export function registerListWidgetsTool(server: McpServer) {
             inputSchema: {},
         },
         async () => {
-            const widgetsRoot = resolve(ReactEdgeRoot.get(), 'widgets');
-            const widgets = readdirSync(widgetsRoot, { withFileTypes: true })
-                .filter(entry => entry.isDirectory())
-                .flatMap(entry => {
-                    const capabilityPath = resolve(widgetsRoot, entry.name, 'capability.json');
-                    if (!existsSync(capabilityPath)) return [];
-                    const capability = JSON.parse(readFileSync(capabilityPath, 'utf8')) as WidgetCapability;
-                    return [{ id: capability.id }];
-                })
-                .sort((a, b) => a.id.localeCompare(b.id));
+            const widgets = listWidgetIds().map(id => ({ id }));
 
             return result({ count: widgets.length, widgets });
         },

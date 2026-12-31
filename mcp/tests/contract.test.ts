@@ -9,8 +9,10 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { registerListWidgetsTool } from "../tools/listWidgets";
 import { registerValidateContractTool } from "../tools/validateContract";
 import { registerValidateStructureTool } from "../tools/validateStructure";
+import { registerWidgetResource } from "../resources/capability";
 
 type ToolHandler = (input: Record<string, unknown>) => Promise<unknown>;
+type ResourceHandler = (uri: URL) => Promise<unknown>;
 type ToolRegistration = {
     name: string;
     config: {
@@ -20,9 +22,19 @@ type ToolRegistration = {
     };
     handler: ToolHandler;
 };
+type ResourceRegistration = {
+    uri: string;
+    config: {
+        title?: string;
+        description?: string;
+        mimeType?: string;
+    };
+    handler: ResourceHandler;
+};
 
 class RecordingServer {
     readonly tools = new Map<string, ToolRegistration>();
+    readonly resources = new Map<string, ResourceRegistration>();
 
     registerTool(
         name: string,
@@ -30,6 +42,15 @@ class RecordingServer {
         handler: ToolHandler,
     ): void {
         this.tools.set(name, { name, config, handler });
+    }
+
+    registerResource(
+        name: string,
+        uri: string,
+        config: ResourceRegistration["config"],
+        handler: ResourceHandler,
+    ): void {
+        this.resources.set(name, { uri, config, handler });
     }
 
     asMcpServer(): McpServer {
@@ -93,6 +114,37 @@ test("list_widgets returns capabilities sorted by id", async t => {
 
     assert.equal(payload.count, 2);
     assert.deepEqual(payload.widgets, [{ id: "alpha" }, { id: "zebra" }]);
+});
+
+test("widget capability is exposed as an MCP resource", async t => {
+    const root = await mkdtemp(resolve(tmpdir(), "reactedge-resource-"));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    t.mock.method(ReactEdgeRoot, "get", () => root);
+
+    const widget = "sample";
+    const capability = { title: "Sample", description: "Sample widget", id: widget };
+    const widgetRoot = resolve(root, "widgets", widget);
+    await mkdir(widgetRoot, { recursive: true });
+    await writeFile(resolve(widgetRoot, "capability.json"), JSON.stringify(capability));
+
+    const server = new RecordingServer();
+    registerWidgetResource(server.asMcpServer(), widget);
+
+    const resource = server.resources.get(widget);
+    assert.ok(resource);
+    assert.equal(resource.uri, `reactedge://widgets/${widget}`);
+    assert.equal(resource.config.title, capability.title);
+    assert.equal(resource.config.description, capability.description);
+    assert.equal(resource.config.mimeType, "application/json");
+
+    const result = await resource.handler(new URL(resource.uri)) as {
+        contents?: Array<{ uri?: string; mimeType?: string; text?: string }>;
+    };
+    assert.deepEqual(result.contents, [{
+        uri: resource.uri,
+        mimeType: "application/json",
+        text: JSON.stringify(capability, null, 2),
+    }]);
 });
 
 test("validate_contract exposes the current public tool contract", () => {
