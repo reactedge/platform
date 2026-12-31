@@ -1,6 +1,6 @@
 ---
 name: react
-description: React component structure, JSX, props, hooks, controllers and local state in ReactEdge widgets.
+description: Use when creating, changing or reviewing ReactEdge widget components, JSX, props, custom hooks, hook return values, controllers or local state.
 ---
 
 # Widget React
@@ -11,6 +11,15 @@ When implementing or modifying widget translations, follow [translations](../tra
 
 Put feature hooks under `src/hooks/`, organised by responsibility or feature.
 When hooks span multiple domains, use a separate folder for each domain.
+
+- Apply the six-value limit to custom hook returns, including controller hooks.
+  Count top-level object properties or tuple entries, even if a caller destructures only some of them.
+- Group related data and actions by responsibility. For example, return a typed
+  `story` object with the current story, its index and the action to advance it.
+  Keep retry identifiers, request handles and other internal state private.
+- If the result still needs more than six values, split independent responsibilities
+  into smaller hooks. Avoid wrapping unrelated values in one object to meet the limit.
+- When reviewing a hook, check its return shape and the components that consume it.
 
 ## Props
 
