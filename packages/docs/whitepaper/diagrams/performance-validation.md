@@ -1,7 +1,6 @@
                     ReactEdge capability
                             │
-                     Orchestrator
-                      configuration
+                    Host configuration
                        /          \
                       /            \
              Production          Validation

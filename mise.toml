@@ -14,7 +14,7 @@ alias = "configure:ui"
 run = "node --experimental-strip-types launcher/control-panel/server.ts"
 
 [tasks."serve"]
-description = "Expose the ReactEdge workspace over HTTP"
+description = "Start the ReactEdge SSR service"
 run = "./launcher/scripts/widgets-serve.sh"
 
 [tasks."widget-dev"]
@@ -101,9 +101,8 @@ run = "./launcher/scripts/widgets-clean.sh"
 description = "Compiles a widget"
 usage = """
 arg "<widget>"
-arg "[store]"
 """
-run = './launcher/scripts/widget-build.sh "${usage_widget}" "${usage_store:-}"'
+run = './launcher/scripts/widget-build.sh "${usage_widget}"'
 
 [tasks."widget-ssr"]
 description = "Compare platform SSR and npm preview using the widget's default contract"
@@ -140,19 +139,6 @@ set -e
 mise run widget-package -- "$usage_widget"
 npm publish "./widgets/$usage_widget/dist/npm" --access public --ignore-scripts --workspaces=false --registry=https://registry.npmjs.org/
 '''
-
-[tasks."widgets-build-manifest"]
-description = "Build the ReactEdge deployment orchestrator"
-run = "./launcher/scripts/widgets-build-manifest.sh"
-
-[tasks."widgets-deploy"]
-description = "Sync the store workspace and include registry.json, manifests, SSR and release sources for PHP hosts"
-usage = 'arg "[store]" default="default"'
-run = './launcher/scripts/widgets-deploy.sh "${usage_store}"'
-
-[tasks."widgets-test"]
-description = "Test the ReactEdge deployed widgets"
-run = "./launcher/scripts/widgets-test.sh"
 
 [tasks.complexity]
 description = "Check Lizard complexity for one widget: mise run complexity -- <widget>"

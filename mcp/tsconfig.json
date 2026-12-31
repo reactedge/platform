@@ -7,19 +7,16 @@
     "skipLibCheck": true,
     "noEmit": true,
     "types": ["node"],
-    "baseUrl": "..",
     "paths": {
       "@reactedge/*": [
-        "./packages/widget-build/shared-resources/*"
+        "../packages/widget-build/shared-resources/*"
       ]
     }
   },
   "include": [
     "server.ts",
-    "config.ts",
     "resources/**/*.ts",
     "tools/**/*.ts",
-    "types/**/*.ts",
     "tests/**/*.ts"
   ]
 }

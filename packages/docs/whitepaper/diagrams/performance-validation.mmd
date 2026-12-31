@@ -1,7 +1,7 @@
 flowchart TB
 
     Capability["ReactEdge capability"]
-    Orchestrator["Orchestrator<br/>configuration"]
+    Host["Host<br/>configuration"]
 
     Production["Production"]
     Validation["Validation"]
@@ -12,10 +12,10 @@ flowchart TB
     Performance["Page performance"]
     Deterministic["Deterministic UI"]
 
-    Capability --> Orchestrator
+    Capability --> Host
 
-    Orchestrator --> Production
-    Orchestrator --> Validation
+    Host --> Production
+    Host --> Validation
 
     Production --> Lazy
     Lazy --> Performance

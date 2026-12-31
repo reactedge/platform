@@ -25,15 +25,9 @@
       <label><span>Store code</span><input name="storeCode" required pattern="[A-Za-z0-9_-]+"></label>
       <label><span>Site URL</span><input name="siteUrl" type="url" required></label>
       <label class="inline"><input type="checkbox" name="hasCatalog">This website has a product catalog</label>
-      <label><span>Platform root directory</span><input name="targetRoot" required></label>
-      <label class="inline"><input type="checkbox" name="phpEnv">PHP host (for example Magento)</label>
       <label><span>Environment</span><select name="environment"><option>development</option><option>production</option></select></label>
-      <p id="automatic-hosts"></p>
-      <label><span>Additional contract URL domains (optional)</span><input name="additionalHosts" placeholder="cdn.example.com, partners.example.com"></label>
-      <small>Add domains used by absolute URLs in widget contracts, such as images hosted on a CDN or external links. Enter hostnames only.</small>
     </fieldset>
     <fieldset><legend>Capabilities</legend>
-      <label class="inline"><input type="checkbox" name="ssrEnabled">Generate SSR artefacts</label>
       <label class="inline"><input type="checkbox" name="observabilityEnabled">Observability</label>
       <div class="dependent" data-for="observabilityEnabled"><label><span>OpenTelemetry collector URL</span><input name="otelHost" type="url"></label></div>
       <label class="inline"><input type="checkbox" name="intentDiscoveryEnabled">Intent Discovery</label>

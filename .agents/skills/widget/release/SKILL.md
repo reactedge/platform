@@ -12,6 +12,5 @@ description: ReactEdge widget publishing, package consumer compatibility and dep
 
 ## Deployment
 
-- When a widget's contract references widget-owned public assets, use the deployable workspace asset path and coordinate the corresponding copies into
-  workspace.sample/default/assets/<widget-id>/. Validate both contract and asset copies before reporting the widget as deployable.
+- Verify widget-owned public assets against the URLs used by the target host.
 - If deployment occurs, apply the post-deployment MCP workspace validation rule in `AGENTS.md`.

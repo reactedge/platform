@@ -58,7 +58,7 @@ export const WIDGET_ID = '__WIDGET_NAME__';
  * required to render the captcha.
  *
  * @param contract - Widget contract supplied by the host platform.
- * @param runtime - Runtime services supplied by the orchestrator.
+ * @param runtime - Runtime services supplied by the host platform.
  * @param activity - Activity logger for bootstrap events.
  * @returns An immutable Contact Us configuration.
  * @throws When either configuration is invalid.

@@ -6,8 +6,6 @@ ROOT="$(git rev-parse --show-toplevel)"
 
 cd "$ROOT"
 
-# launcher/scripts/widgets-deploy.sh
-
 source .env
 
 (

@@ -73,6 +73,7 @@ app.post('/render', async (req, res) => {
         ssrOperation.logResponseSent()
     } catch (e) {
         ssrOperation.logFailedSsr(e)
+        res.status(500).send("Widget rendering failed");
     }
 });
 

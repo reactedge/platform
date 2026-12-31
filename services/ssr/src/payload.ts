@@ -1,41 +1,34 @@
-import fs from "fs/promises";
-import {ReactEdgeRoot} from "@reactedge/filesystem/reactedgeRoot";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { ReactEdgeRoot } from "@reactedge/filesystem/reactedgeRoot";
 
-
-async function fetchContract(widget: string, contract: string) {
-    const contractPath = `${ReactEdgeRoot.get()}/workspace/default/contracts/${widget}/${contract}`
-    const parsed = JSON.parse(
-        await fs.readFile(contractPath, 'utf8')
-    );
-
-    // eslint-disable-next-line no-console
-    console.log(`SSR built with contract path: ${contractPath}`)
-
-    return parsed;
+interface RenderRequest {
+    widget: string;
+    widgetId?: string;
+    contract?: unknown;
+    contractFile?: string;
+    runtimeConfig?: unknown;
+    ssrContext?: unknown;
 }
 
-export async function buildRenderPayload(
-    body
-) {
-    const {
-        widget,
-        widgetId,
-        contract,
-        contractFile,
-        runtimeConfig
-    } = body;
+async function fetchContract(widget: string, file = "default.json"): Promise<unknown> {
+    if (typeof file !== "string" || !/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.json$/.test(file)) {
+        throw new Error("Invalid widget contract filename");
+    }
+    const path = join(ReactEdgeRoot.get(), "widgets", widget, "public", file);
+    return JSON.parse(await readFile(path, "utf8"));
+}
 
-    const resolvedContract =
-        contract
-        ?? await fetchContract(
-            widget,
-            contractFile
-        );
+export async function buildRenderPayload(body: RenderRequest) {
+    const { widget, widgetId, contract, contractFile, runtimeConfig } = body;
+    if (typeof widget !== "string" || !/^[a-zA-Z0-9_-]+$/.test(widget)) {
+        throw new Error("Invalid widget name");
+    }
 
     return {
         widget,
         widgetId,
-        contract: resolvedContract,
+        contract: contract ?? await fetchContract(widget, contractFile),
         contractFile,
         runtimeConfig
     };

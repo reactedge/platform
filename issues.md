@@ -5,25 +5,6 @@ asked for smaller changes. Start with the confirmed import failure. For each
 other item, reproduce the problem or agree on the need before changing code.
 Use one PR per item and record the result of the check.
 
-## Deployed tests
-
-1. **Restore the interactive command.** Strict TypeScript reports TS2305 in
-   `services/orchestrator/test.ts`. It imports `selectTarget` and `selectWidgets`,
-   but the modules export `TargetSelector` and `WidgetSelector`. Fix only the
-   calls. Check that `mise run widgets-test` reaches both prompts and runs a
-   read-only suite against a test store.
-2. **Report failures to the shell.** `test-widget.ts` catches a failed suite
-   and logs it. The launcher can then print success. Run one failing suite
-   followed by a passing one. Both should run and the command should exit
-   nonzero. Repeat with both passing and expect zero.
-3. **Check the store URL.** A missing `SITEURL` can leave a previous shell
-   value in use. Select a test store with no URL while the shell points to
-   another local server. Verify that no request reaches that server.
-4. **Decide whether CI needs unattended selection.** The restored
-   `widgets-test.sh` supports debug mode and interactive selection. If needed,
-   try a store and two widget names without prompts. Check that an unknown
-   name stops the run and two instances of one widget run its suite once.
-
 ## Local tests
 
 5. **Check server readiness.** `widget-test.sh` starts the dev server in the

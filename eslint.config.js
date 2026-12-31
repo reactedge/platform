@@ -71,13 +71,6 @@ export default [
     },
 
     {
-        files: ["services/orchestrator/**/*.{ts,tsx}"],
-        rules: {
-            "no-console": "off",
-            complexity: ["warn", { max: 15 }]
-        }
-    },
-    {
         files: ["widgets/**/*.{ts,tsx}"],
         rules: {
             "no-console": "error"
@@ -93,10 +86,4 @@ export default [
         }
     },
 
-    {
-        files: ["services/orchestrator/**/*.{ts,tsx}"],
-        rules: {
-            complexity: ["warn", { max: 15 }]
-        }
-    }
 ];

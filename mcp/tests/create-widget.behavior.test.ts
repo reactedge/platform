@@ -160,7 +160,7 @@ async function cleanupGeneratedWidget(name: string): Promise<void> {
         force: true,
     });
 
-    await rm(resolve(repositoryRoot, "workspace", "default", "release", "source", name), {
+    await rm(resolve(repositoryRoot, "dist", name), {
         recursive: true,
         force: true,
     });
@@ -210,9 +210,9 @@ for (const variant of ["standard", "runtime", "runtime-shadow"] as const) {
                 await execFileAsync("npm", ["run", "build"], {
                     cwd: widgetRoot,
                     timeout: 60_000,
-                    env: { ...process.env, STORE_CODE: "default" },
+                    env: { ...process.env, REACTEDGE_RELEASE_SOURCE: resolve(repositoryRoot, "dist") },
                 });
-                const manifest = resolve(repositoryRoot, "workspace", "default", "release", "source", name,
+                const manifest = resolve(repositoryRoot, "dist", name,
                     `widget-${name}.manifest.json`);
                 assert.equal(JSON.parse(await readFile(manifest, "utf8")).widget, name);
             } finally {

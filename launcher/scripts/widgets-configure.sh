@@ -44,7 +44,7 @@ STORE_CODE_INPUT="${STORE_CODE_INPUT:-default}"
 
 CONFIG="$ROOT/.env.${STORE_CODE_INPUT}"
 
-echo "Preparing ReactEdge workspace..."
+echo "Preparing ReactEdge configuration..."
 
 # Initialise root environment configuration.
 if [[ ! -f "$CONFIG" ]]; then
@@ -77,50 +77,6 @@ prompt \
     SITEURL \
     "https://mageos-docker.magsite.co.uk"
 
-echo "========================================"
-echo "ReactEdge Configuration"
-echo "========================================"
-echo
-echo "Press ENTER to accept the default value."
-echo
-
-#read -rp "Cloudflare Turnstile Site Key (optional): " CLOUDFLARE_KEY
-#read -rp "Google Maps API Key (optional): " GOOGLE_MAPS_API_KEY
-#read -rp "Google Place ID (optional): " GOOGLE_PLACE_ID
-#read -rp "Magento GraphQL API [https://mageos-docker.magsite.co.uk/graphql]: " MAGENTO_GRAPHQL_API
-#MAGENTO_GRAPHQL_API=${MAGENTO_GRAPHQL_API:-https://mageos-docker.magsite.co.uk/graphql}
-#read -rp "Intent API Base URL [http://localhost:8000/v1]: " INTENT_API_BASE_URL
-#INTENT_API_BASE_URL=${INTENT_API_BASE_URL:-http://localhost:8000/v1}
-#read -rp "Store Code [default]: " STORE_CODE
-#STORE_CODE=${STORE_CODE:-default}
-#read -rp "Category [tops-men]: " CATEGORY
-#CATEGORY=${CATEGORY:-tops-men}
-
-# Initialise store workspace.
-STORE_WORKSPACE="$ROOT/workspace/$STORE_CODE"
-
-if [[ ! -d "$STORE_WORKSPACE" ]]; then
-    test -f "$ROOT/workspace.sample/default/registry.json" || { echo "Missing sample registry"; exit 1; }
-    mkdir -p "$STORE_WORKSPACE"
-    cp -R "$ROOT/workspace.sample/default/." "$STORE_WORKSPACE/"
-    echo "✓ Created workspace for store '$STORE_CODE' from workspace.sample"
-elif [[ ! -f "$STORE_WORKSPACE/registry.json" ]]; then
-    echo "Missing registry: $STORE_WORKSPACE/registry.json" >&2
-    exit 1
-fi
-mkdir -p "$STORE_WORKSPACE/release/source"
-
-prompt \
-    "Platform root directory" \
-    TARGET_ROOT \
-    "/var/www/docker_mageos/magento"
-
-prompt \
-    "Is the environment a PHP environment (eg: Magento) - (0 or 1)" \
-    PHP_ENV \
-    "1"
-
-echo
 echo "External Services"
 echo "-----------------"
 echo "Only configure the services required by the widgets you intend to use."
@@ -176,25 +132,6 @@ try {
 }
 NODE
 )
-
-REACTEDGE_ROOT="$(dirname "$TARGET_ROOT")/reactedge"
-
-echo "Checking ReactEdge workspace: $REACTEDGE_ROOT"
-
-mkdir -p "$REACTEDGE_ROOT"
-
-touch "$REACTEDGE_ROOT/.reactedge-write-test" || {
-    echo
-    echo "Error: ReactEdge must be writable."
-    echo
-    echo "Expected layout:"
-    echo "  $(dirname "$TARGET_ROOT")/"
-    echo "  ├── magento/"
-    echo "  └── reactedge/"
-    exit 1
-}
-
-rm -f "$REACTEDGE_ROOT/.reactedge-write-test"
 
 echo
 echo "Optional Capabilities"
@@ -273,22 +210,6 @@ prompt \
     "Demo category" \
     CATEGORY \
     "tops-men"
-
-echo
-echo "Server-Side Rendering (SSR)"
-echo "---------------------------"
-echo "Generate pre-rendered HTML alongside the npm packages."
-echo "Enable this for hosts that cannot render React on the server (e.g. PHP)."
-
-prompt \
-    "Generate SSR artefacts (0 or 1)" \
-    SSR_ENABLED \
-    "1"
-
-if [[ "$SSR_ENABLED" == "1" ]]; then
-    SSR_PORT="4000"
-    SSR_BASE_URL="https://widgets-ssr.co.uk"
-fi
 
 echo
 echo "Environment"
@@ -427,10 +348,7 @@ echo "✅ Configuration written to $CONFIG"
 cat > "$CONFIG" <<EOF
 STORE_CODE=$STORE_CODE
 SITEURL=$SITEURL
-PHP_ENV=$PHP_ENV
-TARGET_ROOT=$TARGET_ROOT
-SSR_ENABLED=$SSR_ENABLED
-SSR_PORT="${SSR_PORT:-}"
+SSR_PORT="${SSR_PORT:-4000}"
 SSR_BASE_URL="${SSR_BASE_URL:-}"
 SKU=$SKU
 CATEGORY=$CATEGORY
@@ -458,21 +376,6 @@ cat > "$ROOT/services/ssr/.env" <<EOF
 SSR_PORT=$SSR_PORT
 ALLOW_SELF_SIGNED_SSL=$ALLOW_SELF_SIGNED_SSL
 OTEL_HOST=$OTEL_HOST
-EOF
-
-cat > "$ROOT/services/orchestrator/.env.${STORE_CODE}" <<EOF
-STORE_CODE=$STORE_CODE
-SITEURL=$SITEURL
-TARGET_ROOT=$TARGET_ROOT
-SSR_ENABLED=$SSR_ENABLED
-PHP_ENV=$PHP_ENV
-ALLOWED_HOSTS=""
-EOF
-
-cat > "$ROOT/mcp/.env.${STORE_CODE}" <<EOF
-STORE_CODE=$STORE_CODE
-SITEURL=$SITEURL
-ALLOWED_HOSTS=""
 EOF
 
 cat > "$ROOT/browser-mcp/.env.${STORE_CODE}" <<EOF

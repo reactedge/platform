@@ -1,4 +1,4 @@
-import type {SsrStrategy} from "../../../../../../services/orchestrator/deployment/schema";
+export type SsrStrategy = 'static' | 'dynamic' | 'disabled';
 
 export interface WidgetSsrConfig {
     strategy: SsrStrategy;

@@ -17,10 +17,10 @@ Check test titles against use cases separately when the launcher does not enforc
 ## Deployed widgets
 
 ```bash
-mise run widgets-test
+SITEURL=https://store.example ./node_modules/.bin/playwright test --config=tests/playwright.stage.config.ts widgets/banner/tests
 ```
 
-Confirm the target store before running. Keep tests read-only, mock payments
+Replace the example URL and confirm the target store before running. Keep tests read-only, mock payments
 and skip real submissions. Report the target, command, results and any
 skipped or blocked checks.
 

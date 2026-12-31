@@ -1,9 +1,9 @@
 ---
 name: test
-description: Write, run or debug ReactEdge widget browser tests using widget-test for local development and widgets-test for deployed stores.
+description: Write, run or debug ReactEdge widget browser tests using widget-test for local development and Playwright for deployed stores.
 ---
 
-Use the platform launchers for [local](../../../../tests/README-dev.md#one-local-widget)
+Follow the test guide for [local](../../../../tests/README-dev.md#one-local-widget)
 and [deployed](../../../../tests/README-dev.md#deployed-widgets) runs.
 
 ## Behaviour and coverage

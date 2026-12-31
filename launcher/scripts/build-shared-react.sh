@@ -4,9 +4,7 @@ set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
-export STORE_CODE="${STORE_CODE:-default}"
-[[ "$STORE_CODE" =~ ^[a-zA-Z0-9_-]+$ ]] || { echo "Invalid store code" >&2; exit 1; }
-RELEASE_DIR="${REACTEDGE_RELEASE_SOURCE:-workspace/$STORE_CODE/release/source}"
+RELEASE_DIR="${REACTEDGE_RELEASE_SOURCE:-dist}"
 mkdir -p "$RELEASE_DIR"
 RELEASE_DIR="$(cd -- "$RELEASE_DIR" && pwd)"
 

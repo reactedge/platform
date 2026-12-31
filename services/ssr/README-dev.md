@@ -1,3 +1,6 @@
+The render endpoint accepts an inline `contract` or a JSON filename in `contractFile`.
+Files resolve from `widgets/<widget>/public/` and default to `default.json`.
+
 npm install express react react-dom
 npm install -D typescript tsx @types/node @types/express
 

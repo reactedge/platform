@@ -1,64 +1,44 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { allowedHostDetails, applyConfiguration, listEnvironments, previewConfiguration, readConfiguration, readConfigurationTemplate, repositoryRoot, retainAdvancedSsrSettings } from './configuration.ts';
-
-function writeWorkspaceSample(root: string) {
-    mkdirSync(join(root, 'workspace.sample/default/contracts'), { recursive: true });
-    mkdirSync(join(root, 'workspace.sample/default/release/source'), { recursive: true });
-    writeFileSync(join(root, 'workspace.sample/default/registry.json'), '{}');
-    writeFileSync(join(root, 'workspace.sample/default/contracts/example.json'), '{}');
-    writeFileSync(join(root, 'workspace.sample/default/release/source/example.txt'), 'release');
-}
+import { applyConfiguration, listEnvironments, previewConfiguration, readConfiguration, readConfigurationTemplate, repositoryRoot, retainAdvancedSsrSettings } from './configuration.ts';
 
 test('preview and save cover all configuration outputs without touching a real host', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
-    const targetParent = mkdtempSync(join(tmpdir(), 'reactedge-target-'));
     try {
-        writeWorkspaceSample(root);
         mkdirSync(join(root, 'widgets/usp/public'), { recursive: true });
         mkdirSync(join(root, 'packages/widget-template/runtime/public'), { recursive: true });
-        writeFileSync(join(root, '.env.sample'), 'SITEURL=https://example.org\nALLOWED_HOSTS=localhost\n');
+        writeFileSync(join(root, '.env.sample'), 'SITEURL=https://example.org\n');
         const config = {
-            ...readConfiguration(root, 'fr'), targetRoot: join(targetParent, 'magento'),
+            ...readConfiguration(root, 'fr'),
             siteUrl: 'https://example.org/', intentApiBaseUrl: 'https://intent.example.test', observabilityEnabled: true, turnstileEnabled: true,
             turnstileSiteKey: 'site-key', googleMapsEnabled: true, googleReviewsEnabled: true,
             googleMapsApiKey: 'a"b\\c', googlePlaceId: 'place-123',
         };
         const preview = previewConfiguration(root, config);
-        assert.equal(preview.workspace, 'create from sample');
         assert.ok(preview.changed.includes('widgets/usp/public/reactedge-runtime.json'));
-        assert.ok(preview.changed.includes('services/orchestrator/.env.fr'));
+        assert.equal(preview.changed.includes('services/orchestrator/.env.fr'), false);
         assert.throws(() => readFileSync(join(root, '.env.fr')));
         applyConfiguration(root, config);
         assert.deepEqual(JSON.parse(readFileSync(join(root, 'widgets/usp/public/reactedge-runtime.json'), 'utf8')).integrations.googleMaps,
             { apiKey: 'a"b\\c', placeId: 'place-123' });
         assert.deepEqual(JSON.parse(readFileSync(join(root, 'widgets/usp/public/reactedge-runtime.json'), 'utf8')).integrations.intentApi,
             { baseUrl: 'https://intent.example.test' });
-        const mcpEnv = readFileSync(join(root, 'mcp/.env.fr'), 'utf8');
-        assert.match(mcpEnv, /CLOUDFLARE_TURNSTILE_SITE_KEY='site-key'/);
-        assert.match(mcpEnv, /GOOGLE_MAPS_API_KEY='a"b\\c'/);
-        assert.match(mcpEnv, /GOOGLE_PLACE_ID='place-123'/);
-        assert.equal(readFileSync(join(root, 'workspace/fr/registry.json'), 'utf8'), '{}');
-        assert.equal(readFileSync(join(root, 'workspace/fr/contracts/example.json'), 'utf8'), '{}');
         assert.equal(readConfiguration(root, 'fr').googleMapsApiKey, 'a"b\\c');
         assert.equal(previewConfiguration(root, config).changed.length, 0);
     } finally {
         rmSync(root, { recursive: true, force: true });
-        rmSync(targetParent, { recursive: true, force: true });
     }
 });
 
 test('rejects unsafe store paths and incomplete optional services before writing', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
     try {
-        writeWorkspaceSample(root);
         const defaults = readConfiguration(root, 'default');
         assert.throws(() => previewConfiguration(root, { ...defaults, storeCode: '../other' }), /Store code/);
         assert.throws(() => previewConfiguration(root, { ...defaults, googleReviewsEnabled: true }), /Google Maps/);
-        assert.throws(() => previewConfiguration(root, { ...defaults, targetRoot: 'relative/path' }), /absolute/);
         assert.throws(() => previewConfiguration(root, { ...defaults, category: "one' two" }), /apostrophe/);
         assert.throws(() => previewConfiguration(root, { ...defaults, intentApiBaseUrl: 'not-a-url' }), /Intent API URL/);
     } finally { rmSync(root, { recursive: true, force: true }); }
@@ -67,12 +47,11 @@ test('rejects unsafe store paths and incomplete optional services before writing
 test('Vocabulary Trainer API URL defaults for older stores and is scoped to its widget', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
     try {
-        writeWorkspaceSample(root);
         for (const dir of ['widgets/vocabularytrainer', 'widgets/usp', 'packages/widget-template/runtime']) {
             mkdirSync(join(root, dir, 'public'), { recursive: true });
         }
         writeFileSync(join(root, '.env.fr'), 'SITEURL=https://example.org\n');
-        const config = { ...readConfiguration(root, 'fr'), targetRoot: join(root, 'site') };
+        const config = readConfiguration(root, 'fr');
         assert.equal(config.vocabularytrainerApiBaseUrl, 'http://localhost:8000');
 
         const configured = { ...config, vocabularytrainerApiBaseUrl: 'https://words.example.org/api///' };
@@ -93,13 +72,11 @@ test('Vocabulary Trainer API URL defaults for older stores and is scoped to its 
 
 test('sites without a catalog do not require or write demo SKU and category', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
-    const targetParent = mkdtempSync(join(tmpdir(), 'reactedge-target-'));
     try {
-        writeWorkspaceSample(root);
         mkdirSync(join(root, 'widgets/usp/public'), { recursive: true });
         const defaults = readConfiguration(root, 'site');
         assert.throws(() => previewConfiguration(root, { ...defaults, sku: '', category: '' }), /catalog/);
-        const config = { ...defaults, hasCatalog: false, sku: '', category: '', targetRoot: join(targetParent, 'site') };
+        const config = { ...defaults, hasCatalog: false, sku: '', category: '' };
         assert.match(previewConfiguration(root, config).note, /Catalog widgets/);
         applyConfiguration(root, config);
         const env = readFileSync(join(root, '.env.site'), 'utf8');
@@ -110,40 +87,34 @@ test('sites without a catalog do not require or write demo SKU and category', ()
         assert.equal(readConfiguration(root, 'site').hasCatalog, false);
     } finally {
         rmSync(root, { recursive: true, force: true });
-        rmSync(targetParent, { recursive: true, force: true });
     }
 });
 
-test('hidden SSR settings survive saving other fields and disabling SSR', () => {
+test('hidden SSR settings survive saving other fields', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
-    const targetParent = mkdtempSync(join(tmpdir(), 'reactedge-target-'));
     try {
-        writeWorkspaceSample(root);
         writeFileSync(join(root, '.env.site'), "SSR_PORT='4501'\nSSR_BASE_URL='https://legacy.example/ssr'\nSSR_ENABLED='1'\n");
         const submitted: Record<string, unknown> = {
-            ...readConfiguration(root, 'site'), ssrEnabled: false, category: 'new-category', targetRoot: join(targetParent, 'site'),
+            ...readConfiguration(root, 'site'), category: 'new-category',
         };
         delete submitted.ssrPort;
         delete submitted.ssrBaseUrl;
         applyConfiguration(root, retainAdvancedSsrSettings(root, submitted));
         const env = readFileSync(join(root, '.env.site'), 'utf8');
-        assert.match(env, /SSR_ENABLED='0'/);
+        assert.doesNotMatch(env, /SSR_ENABLED/);
         assert.match(env, /SSR_PORT='4501'/);
         assert.match(env, /SSR_BASE_URL='https:\/\/legacy.example\/ssr'/);
         assert.match(readFileSync(join(root, 'services/ssr/.env'), 'utf8'), /SSR_PORT='4501'/);
     } finally {
         rmSync(root, { recursive: true, force: true });
-        rmSync(targetParent, { recursive: true, force: true });
     }
 });
 
 test('maps and reviews independently require the shared Google API key', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
-    const targetParent = mkdtempSync(join(tmpdir(), 'reactedge-target-'));
     try {
-        writeWorkspaceSample(root);
         mkdirSync(join(root, 'widgets/storefinder/public'), { recursive: true });
-        const defaults = { ...readConfiguration(root, 'maps'), targetRoot: join(targetParent, 'site') };
+        const defaults = readConfiguration(root, 'maps');
         assert.throws(() => previewConfiguration(root, { ...defaults, googleMapsEnabled: true }), /API key/);
         const maps = { ...defaults, googleMapsEnabled: true, googleMapsApiKey: 'shared-key' };
         applyConfiguration(root, maps);
@@ -151,100 +122,53 @@ test('maps and reviews independently require the shared Google API key', () => {
         assert.deepEqual(mapRuntime.integrations.googleMaps, { apiKey: 'shared-key' });
         assert.equal(readConfiguration(root, 'maps').googleMapsEnabled, true);
         assert.match(readFileSync(join(root, '.env.maps'), 'utf8'), /GOOGLE_MAPS_API_KEY='shared-key'/);
-        assert.match(readFileSync(join(root, 'mcp/.env.maps'), 'utf8'), /GOOGLE_MAPS_API_KEY='shared-key'/);
+        assert.equal(existsSync(join(root, 'mcp/.env.maps')), false);
 
         const reviews = { ...maps, storeCode: 'reviews', googleMapsEnabled: false, googleReviewsEnabled: true };
         assert.throws(() => previewConfiguration(root, reviews), /Place ID/);
         applyConfiguration(root, { ...reviews, googlePlaceId: 'place-123' });
         const reviewsRuntime = JSON.parse(readFileSync(join(root, 'widgets/storefinder/public/reactedge-runtime.json'), 'utf8'));
         assert.deepEqual(reviewsRuntime.integrations.googleMaps, { apiKey: 'shared-key', placeId: 'place-123' });
-        const reviewsMcpEnv = readFileSync(join(root, 'mcp/.env.reviews'), 'utf8');
-        assert.match(reviewsMcpEnv, /GOOGLE_MAPS_API_KEY='shared-key'/);
-        assert.match(reviewsMcpEnv, /GOOGLE_PLACE_ID='place-123'/);
         assert.equal(readConfiguration(root, 'reviews').googleMapsEnabled, false);
         assert.equal(readConfiguration(root, 'reviews').googleReviewsEnabled, true);
     } finally {
         rmSync(root, { recursive: true, force: true });
-        rmSync(targetParent, { recursive: true, force: true });
     }
 });
 
-test('site and development hosts are explained and external contract hosts are explicit', () => {
+test('fresh clones have no environments and can create an environment from .env.sample', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
-    const targetParent = mkdtempSync(join(tmpdir(), 'reactedge-target-'));
     try {
-        writeWorkspaceSample(root);
-        writeFileSync(join(root, '.env.sample'), 'SITEURL=https://old.example\nALLOWED_HOSTS=localhost,127.0.0.1,old.example\n');
-        const config = {
-            ...readConfiguration(root, 'site'), siteUrl: 'https://new.example/path',
-            additionalHosts: 'cdn.example, NEW.EXAMPLE, cdn.example', targetRoot: join(targetParent, 'site'),
-        };
-        assert.equal(readConfiguration(root, 'site').additionalHosts, '');
-        const preview = previewConfiguration(root, config);
-        assert.deepEqual(preview.allowedHosts, [
-            { host: 'new.example', reason: 'Site URL (always allowed)' },
-            { host: 'localhost', reason: 'Local development' },
-            { host: '127.0.0.1', reason: 'Local development' },
-            { host: 'cdn.example', reason: 'Additional contract URL' },
-        ]);
-        applyConfiguration(root, config);
-        const env = readFileSync(join(root, '.env.site'), 'utf8');
-        assert.match(env, /ALLOWED_HOSTS='new.example,localhost,127.0.0.1,cdn.example'/);
-        assert.equal(readConfiguration(root, 'site').additionalHosts, 'cdn.example');
-        const production = { ...config, environment: 'production', additionalHosts: '' };
-        assert.deepEqual(allowedHostDetails(production).map(entry => entry.host), ['new.example']);
-        assert.throws(() => previewConfiguration(root, { ...config, additionalHosts: 'https://cdn.example' }), /hostname/);
-    } finally {
-        rmSync(root, { recursive: true, force: true });
-        rmSync(targetParent, { recursive: true, force: true });
-    }
-});
-
-test('fresh clones have no environments and create a store from the sample layout', () => {
-    const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
-    const targetParent = mkdtempSync(join(tmpdir(), 'reactedge-target-'));
-    try {
-        writeWorkspaceSample(root);
         writeFileSync(join(root, '.env.sample'), 'SITEURL=https://sample.example\nSTORE_CODE=default\n');
         assert.deepEqual(listEnvironments(root), []);
         const template = readConfigurationTemplate(root);
         assert.equal(template.storeCode, '');
         assert.equal(template.siteUrl, 'https://sample.example');
 
-        const config = { ...template, storeCode: 'new-store', targetRoot: join(targetParent, 'site') };
+        const config = { ...template, storeCode: 'new-store' };
         const preview = previewConfiguration(root, config);
-        assert.equal(preview.workspace, 'create from sample');
-        assert.deepEqual(preview.workspaceSetup, [
-            'workspace/new-store/ from workspace.sample/default/',
-        ]);
         applyConfiguration(root, config);
+        assert.ok(preview.changed.includes('.env.new-store'));
+        assert.equal(existsSync(join(root, 'workspace')), false);
+        assert.equal(existsSync(join(root, 'services/orchestrator')), false);
         assert.deepEqual(listEnvironments(root), [{ storeCode: 'new-store', siteUrl: 'https://sample.example' }]);
-        assert.equal(readFileSync(join(root, 'workspace/new-store/registry.json'), 'utf8'), '{}');
-        assert.equal(readFileSync(join(root, 'workspace/new-store/contracts/example.json'), 'utf8'), '{}');
-        assert.equal(readFileSync(join(root, 'workspace/new-store/release/source/example.txt'), 'utf8'), 'release');
-        assert.equal(previewConfiguration(root, config).workspace, 'existing');
-        assert.deepEqual(previewConfiguration(root, config).workspaceSetup, []);
 
         writeFileSync(join(root, '.env.default'), 'SITEURL=https://existing.example\n');
         assert.equal(readConfigurationTemplate(root).siteUrl, 'https://sample.example');
     } finally {
         rmSync(root, { recursive: true, force: true });
-        rmSync(targetParent, { recursive: true, force: true });
     }
 });
 
 test('seller listing settings write only the createlisting seller runtime identity and context', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
-    const targetParent = mkdtempSync(join(tmpdir(), 'reactedge-target-'));
     try {
-        writeWorkspaceSample(root);
         mkdirSync(join(root, 'widgets/createlisting/public'), { recursive: true });
         mkdirSync(join(root, 'widgets/usp/public'), { recursive: true });
 
         const defaults = readConfiguration(root, 'seller');
         const config = {
             ...defaults,
-            targetRoot: join(targetParent, 'site'),
             sellerListingEnabled: true,
             defaultSellerId: 'seller-123',
         };
@@ -283,7 +207,6 @@ test('seller listing settings write only the createlisting seller runtime identi
         assert.equal(productionRuntime.identity, undefined);
     } finally {
         rmSync(root, { recursive: true, force: true });
-        rmSync(targetParent, { recursive: true, force: true });
     }
 });
 
@@ -297,13 +220,10 @@ test('configure UI makes the CMSBlock API URL conditional on the capability', ()
 
 test('disabled CMSBlock does not validate or emit its API integration', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
-    const targetParent = mkdtempSync(join(tmpdir(), 'reactedge-target-'));
     try {
-        writeWorkspaceSample(root);
         mkdirSync(join(root, 'widgets/cmsblock/public'), { recursive: true });
         const config = {
             ...readConfiguration(root, 'cmsblock-off'),
-            targetRoot: join(targetParent, 'site'),
             cmsblockEnabled: false,
             cmsblockApiBaseUrl: '',
         };
@@ -317,20 +237,16 @@ test('disabled CMSBlock does not validate or emit its API integration', () => {
         assert.throws(() => previewConfiguration(root, { ...config, cmsblockEnabled: true }), /CMSBlock API URL is required/);
     } finally {
         rmSync(root, { recursive: true, force: true });
-        rmSync(targetParent, { recursive: true, force: true });
     }
 });
 
 test('CMSBlock API URL is saved and emitted with the runtime api key', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
-    const targetParent = mkdtempSync(join(tmpdir(), 'reactedge-target-'));
     try {
-        writeWorkspaceSample(root);
         mkdirSync(join(root, 'widgets/cmsblock/public'), { recursive: true });
         const cmsblockApiBaseUrl = 'http://127.0.0.1:4190///';
         const config = {
             ...readConfiguration(root, 'cmsblock'),
-            targetRoot: join(targetParent, 'site'),
             cmsblockEnabled: true,
             cmsblockApiBaseUrl,
         };
@@ -357,28 +273,20 @@ test('CMSBlock API URL is saved and emitted with the runtime api key', () => {
         );
     } finally {
         rmSync(root, { recursive: true, force: true });
-        rmSync(targetParent, { recursive: true, force: true });
     }
 });
 
-test('existing stores require their own registry and new stores use the sample', () => {
+test('configuration leaves existing store files untouched and creates no new store directories', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-stores-'));
     try {
-        writeWorkspaceSample(root);
         mkdirSync(join(root, 'workspace/fr/contracts'), { recursive: true });
         const contract = join(root, 'workspace/fr/contracts/example.json');
         writeFileSync(contract, 'custom');
-        const configure = (store: string) => applyConfiguration(root, {
-            ...readConfiguration(root, store), targetRoot: join(root, 'host/site'),
-        });
-        assert.throws(() => configure('fr'), /Missing registry: .*fr.*registry.json/);
-        const registry = join(root, 'workspace/fr/registry.json');
-        writeFileSync(registry, '{"custom":{}}');
-        configure('fr');
-        configure('de');
+        applyConfiguration(root, readConfiguration(root, 'fr'));
+        applyConfiguration(root, readConfiguration(root, 'de'));
+        assert.equal(existsSync(join(root, 'workspace/de')), false);
+        assert.equal(existsSync(join(root, 'workspace/fr/release')), false);
         assert.equal(readFileSync(contract, 'utf8'), 'custom');
-        assert.equal(readFileSync(registry, 'utf8'), '{"custom":{}}');
-        assert.equal(readFileSync(join(root, 'workspace/de/registry.json'), 'utf8'), '{}');
     } finally {
         rmSync(root, { recursive: true, force: true });
     }
@@ -387,12 +295,11 @@ test('existing stores require their own registry and new stores use the sample',
 test('Website Quote publishes only its configured public API base URL to the consuming widget', () => {
     const root = mkdtempSync(join(tmpdir(), 'reactedge-config-'));
     try {
-        writeWorkspaceSample(root);
         for (const dir of ['widgets/websitequote', 'widgets/usp', 'packages/widget-template/runtime']) {
             mkdirSync(join(root, dir, 'public'), { recursive: true });
         }
         writeFileSync(join(root, '.env.fr'), 'SITEURL=https://example.org\n');
-        const config = { ...readConfiguration(root, 'fr'), targetRoot: join(root, 'site') };
+        const config = readConfiguration(root, 'fr');
         assert.equal(config.websiteQuoteApiBaseUrl, 'http://127.0.0.1:8096');
         const websiteQuoteApiBaseUrl = 'https://quotes.example.org/api///';
         const preview = applyConfiguration(root, { ...config, websiteQuoteApiBaseUrl });

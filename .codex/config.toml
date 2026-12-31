@@ -28,7 +28,7 @@ description = "Maintain shared React dependencies, build and npm presets, templa
 config_file = "agents/platform-agent.toml"
 
 [agents.registry-agent]
-description = "Maintain the ReactEdge registry implementation, workspace registries and sample widget contracts."
+description = "Maintain the ReactEdge registry implementation and widget capability discovery."
 config_file = "agents/registry-agent.toml"
 
 [agents.configure-agent]
