@@ -19,10 +19,10 @@ test('switching widget formats keeps only the current bundle and its manifest ha
         rmSync(repo, { recursive: true, force: true });
     });
     mkdirSync(root, { recursive: true });
-    const source = join(repo, 'workspace/north/release/source');
+    const source = join(repo, 'dist/north/release/source');
     const outDir = join(source, 'fixture');
     const sibling = join(source, 'other');
-    const otherStore = join(repo, 'workspace/south/release/source/fixture');
+    const otherStore = join(repo, 'dist/south/release/source/fixture');
     mkdirSync(otherStore, { recursive: true });
     writeFileSync(join(otherStore, 'widget-fixture@0.9.0.iife.js'), 'previous version');
     mkdirSync(sibling, { recursive: true });

@@ -24,7 +24,6 @@ coverage/
 
 # Environment
 .env.*
-!.env.sample
 
 # IDE
 .idea/
@@ -79,8 +78,6 @@ venv/
 .pytest_cache/
 
 **/public/reactedge-runtime.json
-workspace/*
-
 # Generated whitepaper diagram exports
 packages/docs/whitepaper/**/*.png
 

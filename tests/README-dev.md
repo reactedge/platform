@@ -14,16 +14,6 @@ mise run widget-test -- usp debug
 The launcher starts the widget dev server and runs its Playwright suite.
 Check test titles against use cases separately when the launcher does not enforce them.
 
-## Deployed widgets
-
-```bash
-mise run widgets-test
-```
-
-Confirm the target store before running. Keep tests read-only, mock payments
-and skip real submissions. Report the target, command, results and any
-skipped or blocked checks.
-
 ## Direct Playwright diagnostics
 
 ```bash
