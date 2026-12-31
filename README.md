@@ -210,6 +210,8 @@ inspected before running them.
 | --- | --- |
 | `mise run widget-dev -- <widget>` | Starts a widget locally with Vite |
 | `mise run widget-test -- <widget>` | Runs tests for a selected widget |
+| `mise run widget-audit -- all` | Runs npm audit in each installed widget and reports failure after checking all widgets |
+| `mise run widget-audit -- all --production` | Runs the same checks without development dependencies |
 | `mise run widget-package -- <widget>` | Builds and tests the npm package locally without publishing |
 | `mise run widget-publish -- <widget>` | Builds, tests and publishes the generated package to npmjs.org |
 

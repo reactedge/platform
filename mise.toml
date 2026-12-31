@@ -19,6 +19,16 @@ arg "[debug]" help="Optional debug mode"
 '''
 run = './launcher/scripts/widget-test.sh "${usage_widget}" "${usage_debug:-}"'
 
+[tasks.widget-audit]
+description = "Audit dependencies in all installed widgets"
+usage = '''
+arg "<target>" {
+  choices "all"
+}
+flag "--production" help="Omit development dependencies"
+'''
+run = './launcher/scripts/widget-audit.sh "${usage_production:-false}"'
+
 [tasks."widget-install"]
 description = "Install a widget repository at a version or latest stable tag"
 usage = '''
