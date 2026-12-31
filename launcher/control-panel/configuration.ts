@@ -261,7 +261,6 @@ function environmentFiles(root: string, c: Configuration, siteUrl: string, allow
         SSR_PORT: c.ssrPort, ALLOW_SELF_SIGNED_SSL: c.environment === 'development' ? 'true' : 'false',
         OTEL_HOST: c.observabilityEnabled ? c.otelHost : '',
     }));
-    files.set(join(root, `browser-mcp/.env.${c.storeCode}`), envFile({ SITEURL: siteUrl }));
     return files;
 }
 

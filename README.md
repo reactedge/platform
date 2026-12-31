@@ -53,112 +53,6 @@ npm ci
 
 ---
 
-## 4. Configure ReactEdge
-
-### Browser setup
-
-From the repository root, start the local configuration UI:
-
-```bash
-node --experimental-strip-types launcher/control-panel/server.ts
-```
-
-Or use `npm run configure:ui` if Node is already available. The UI itself needs
-no installed project dependencies. Open <http://127.0.0.1:4173> in your browser.
-
-1. On a fresh clone, select **Create new environment** and enter a store code.
-   To edit an existing configuration, select it from the list and click
-   **Load selected environment**.
-2. Enter the Site URL and the absolute path to the platform root (for example,
-   your Magento installation), then choose the environment and capabilities.
-   If the site has a product catalog, provide an example SKU and category.
-   Maps and reviews share one Google API key; reviews also need a Place ID.
-   The Vocabulary Trainer API defaults to `http://localhost:8000`. Set its base
-   URL to the word service address reachable from the browser.
-3. Click **Review changes** to inspect allowed URL hosts and files to change.
-   The Site URL host is included automatically; local
-   hosts are included in development. Add other domains only for absolute URLs
-   used in widget contracts.
-4. Click **Save configuration** to write `.env.<store-code>`, service
-   environment files, and widget runtime JSON. Configuration does not create
-   build or deployment artifacts.
-
-Saving another store replaces the shared widget runtime JSON and
-`services/ssr/.env`. For a site without a catalog, avoid widgets that require
-SKU and catalog services. SSR port and public URL settings are retained in the
-configuration but hidden in this basic form while unused.
-
-To run the configuration tests:
-
-```bash
-node --experimental-strip-types --test launcher/control-panel/configuration.test.ts
-```
-
-### Existing script fallback
-
-Keep using the existing interactive Bash setup while the browser workflow is
-being validated:
-
-```bash
-bash launcher/scripts/widgets-configure.sh
-```
-
----
-
-# 5. Magento integration
-
-Change to your Magento or Mage-OS installation directory:
-
-```bash
-cd /path/to/magento
-```
-
-Update `composer.json`:
-
-```json
-"minimum-stability": "dev"
-```
-
-Install the ReactEdge bridge:
-
-```bash
-composer require reactedge/widgetbridge
-```
-
-Enable the module:
-
-```bash
-bin/magento module:enable ReactEdge_WidgetBridge
-bin/magento setup:upgrade
-```
-
----
-
-### Install Magento layout integration
-
-ReactEdge provides starter Magento layout files in:
-
-```text
-widgets/integration/magento/
-```
-
-These files define where the ReactEdge widgets are mounted within the Magento storefront.
-
-Copy:
-
-```text
-widgets/integration/magento/*
-```
-
-to your active Magento theme:
-
-```text
-app/design/frontend/<Vendor>/<theme>/Magento_Catalog/layout/
-```
-
-If your theme already contains one of these layout files, **do not overwrite it**. Merge the ReactEdge layout instructions into the existing file instead.
-
-The supplied files are starter integrations and can be adjusted to change widget placement within your theme.
 
 ## 5. Add a widget locally
 
@@ -242,16 +136,7 @@ mise run widget-dev -- megamenu
 
 ---
 
-### Shared React for browser widgets
 
-Build and test the browser bundles for the installed widgets from the repository
-root. Intent Discovery uses its own `vite_project` and requires its dependencies
-to be installed there.
-
-```bash
-STORE_CODE=default npm run build:shared-react
-STORE_CODE=default npm run test:shared-react
-```
 
 Replace `default` with the store code. The build writes to
 `dist/<store-code>/release/source/`. The host loads
@@ -261,18 +146,7 @@ Widget scripts keep the `widget-<name>@<version>.iife.js` filename. Use ordered
 Publish the runtime and its widgets together. When replacing a cached bundle
 at the same URL, invalidate that URL as part of the rollout.
 
-## 7. Configure integrations
 
-Enable server-side rendering:
-
-```bash
-bin/magento config:set reactedge/widgets_ssr/enabled 1
-```
-
-SSR render requests must include the widget contract in the request body; the
-service no longer reads contracts from local files.
-
----
 
 ### 8. Enable widgets
 
@@ -349,4 +223,3 @@ Start the server with:
 
 ```bash
 npx @modelcontextprotocol/inspector npx tsx mcp/server.ts
-npx @modelcontextprotocol/inspector npx tsx browser-mcp/server.ts default
