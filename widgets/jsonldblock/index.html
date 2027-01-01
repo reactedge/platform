@@ -11,7 +11,8 @@
     const loader = new ResourceLoader();
 
     const selection = new URLSearchParams(location.search).get("contract");
-    const contract = await loader.loadContract(selection === "organization" ? "organization.json" : "default.json");
+    const selected = ["default", "organization", "page-home"].includes(selection) ? selection : "default";
+    const contract = await loader.loadContract(selected + ".json");
     const runtime = await loader.loadRuntime();
 
     const element = document.querySelector("jsonldblock-widget");

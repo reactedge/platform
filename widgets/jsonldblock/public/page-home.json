@@ -1,0 +1,37 @@
+{
+  "data": {
+    "title": "Homepage metadata",
+    "structured": {
+      "blockId": "page-home",
+      "templateId": "webpage",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Page title",
+          "type": "text"
+        },
+        {
+          "key": "description",
+          "label": "Meta description",
+          "type": "textarea"
+        },
+        {
+          "key": "image",
+          "label": "Social sharing image URL",
+          "type": "text"
+        }
+      ],
+      "initialContent": {
+        "title": "ReactEdge Widgets in Next.js – Florist Case Study",
+        "description": "Separate JSON contracts let Poppy & Fern update each CMSBlock, Banner and MegaMenu independently. The interactive RegionMap loads only when visitors flip the 24-hour delivery schedule.",
+        "image": ""
+      }
+    }
+  },
+  "settings": {
+    "colour": "#1f2937"
+  },
+  "integration": {
+    "requires": ["cmsblockApi"]
+  }
+}

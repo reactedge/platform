@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import contract from "../public/default.json" with { type: "json" };
-import { execFileSync } from "node:child_process";
+import { readJsonLd } from "./contractFixtures.ts";
 
 const endpoint = "**/service/cmsblock/blocks/website";
 
@@ -12,14 +12,7 @@ async function configureEditor(page: Page) {
 }
 
 test("Render a single WebSite JSON-LD script from the local contract without contacting the CMS.", async ({ page }) => {
-    // Render in Node so Playwright does not transform React JSX into component-test objects.
-    const html = execFileSync(process.execPath, ["--import", "tsx", "render.ts"], {
-        cwd: import.meta.dirname, encoding: "utf8", env: { ...process.env, TSX_TSCONFIG_PATH: "../tsconfig.app.json" },
-    });
-    await page.setContent(html);
-    const script = page.locator('script[type="application/ld+json"]');
-    await expect(script).toHaveCount(1);
-    expect(JSON.parse(await script.innerText())).toEqual({
+    expect(await readJsonLd(page, "default")).toEqual({
         "@context": "https://schema.org",
         "@type": "WebSite",
         "@id": "https://example.com/#website",
@@ -31,7 +24,7 @@ test("Render a single WebSite JSON-LD script from the local contract without con
 test("Preview changes to the website identity when no saved source exists.", async ({ page }) => {
     await configureEditor(page);
     await page.route(endpoint, route => route.fulfill({ status: 404 }));
-    await page.goto("/");
+    await page.goto("/?contract=default");
     const name = page.getByLabel("Website name");
     await expect(name).toHaveValue(contract.data.structured.initialContent.name);
     await name.fill("</script><b>New name</b>");
@@ -48,7 +41,7 @@ test("Save website fields to the configured CMS block and restore them on reload
         if (route.request().method() === "PUT") record = { id: "website", ...route.request().postDataJSON() };
         return record ? route.fulfill({ json: record }) : route.fulfill({ status: 404 });
     });
-    await page.goto("/");
+    await page.goto("/?contract=default");
     await page.getByLabel("Website name").fill("Updated name");
     await page.getByRole("button", { name: "Save source" }).click();
     await expect(page.getByRole("status")).toContainText("Source saved");
@@ -63,7 +56,7 @@ test("Report invalid saved content without treating it as website markup.", asyn
     await page.route(endpoint, route => route.fulfill({ json: {
         id: "website", source: { format: "html", content: "<b>Untrusted</b>" },
     } }));
-    await page.goto("/");
+    await page.goto("/?contract=default");
     await expect(page.getByRole("alert")).toBeVisible();
     await expect(page.locator("b")).toHaveCount(0);
 });

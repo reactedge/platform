@@ -1,6 +1,10 @@
 import type { IdentityContent, SchemaWidgetConfig } from "../config/ConfigSchema.ts";
 
 function identity(data: SchemaWidgetConfig["data"], content: IdentityContent) {
+    if ("title" in content) {
+        const { title, description, image } = content;
+        return { "@type": "WebPage", name: title, description, ...(image && { image }) };
+    }
     if ("url" in content) {
         const { name, url, email, logo } = content;
         return {

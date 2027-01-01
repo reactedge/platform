@@ -1,34 +1,49 @@
 import { z } from "zod";
 import { BlockIdSchema } from "./BlockId.ts";
 
-const name = z.string().trim().min(1).max(200);
+const title = z.string().trim().min(1).max(200);
 const publicUrl = z.string().trim().max(2048).pipe(z.url({ protocol: /^https?$/ })).refine(value => {
     if (!URL.canParse(value)) return false;
     const url = new URL(value);
     return !url.username && !url.password;
 }, "Expected a public HTTP(S) URL.");
 
+const description = z.string().trim().min(1).max(2000);
+const optionalImage = z.union([z.literal(""), publicUrl]);
+
 export const WebsiteContentSchema = z.strictObject({
-    name,
-    description: z.string().trim().min(1).max(2000).optional(),
+    name: title,
+    description: description.optional(),
     inLanguage: z.string().trim().min(1).max(64).optional(),
 });
 
 const OrganizationContentSchema = z.strictObject({
-    name,
+    name: title,
     url: publicUrl,
-    logo: z.union([z.literal(""), publicUrl]),
+    logo: optionalImage,
     email: z.string().trim().max(254).pipe(z.email()),
 });
 
+const WebPageContentSchema = z.strictObject({
+    title,
+    description,
+    image: optionalImage,
+});
+
+const contentSchemas = {
+    website: WebsiteContentSchema,
+    organization: OrganizationContentSchema,
+    webpage: WebPageContentSchema,
+};
+
 const fieldSchema = z.strictObject({
-    key: z.union([WebsiteContentSchema.keyof(), OrganizationContentSchema.keyof()]),
+    key: z.union([WebsiteContentSchema.keyof(), OrganizationContentSchema.keyof(), WebPageContentSchema.keyof()]),
     label: z.string().trim().min(1).max(150),
     type: z.enum(["text", "textarea"]),
 });
 
 type Fields = { fields: z.infer<typeof fieldSchema>[] };
-export type IdentityContent = z.infer<typeof WebsiteContentSchema> | z.infer<typeof OrganizationContentSchema>;
+export type IdentityContent = z.infer<(typeof contentSchemas)[keyof typeof contentSchemas]>;
 
 function matchesFields({ fields }: Fields, content: Record<string, string | undefined>) {
     const keys = new Set(fields.map(field => field.key));
@@ -37,7 +52,7 @@ function matchesFields({ fields }: Fields, content: Record<string, string | unde
 }
 
 export function parseContent(structured: SchemaWidgetConfig["data"]["structured"], input: unknown): IdentityContent {
-    const schema = structured.templateId === "website" ? WebsiteContentSchema : OrganizationContentSchema;
+    const schema = contentSchemas[structured.templateId];
     const content = schema.parse(input);
     if (!matchesFields(structured, content)) throw new Error("Content must match the declared identity fields.");
     return content;
@@ -63,13 +78,16 @@ const organization = block.extend({
     initialContent: OrganizationContentSchema,
 }).refine(matchesInitialContent, fieldIssue);
 
+const webpage = block.extend({
+    templateId: z.literal("webpage"),
+    initialContent: WebPageContentSchema,
+}).refine(matchesInitialContent, fieldIssue);
+
 export const siteOrigin = publicUrl.refine(value => {
     if (!URL.canParse(value)) return false;
     const url = new URL(value);
     return url.href === url.origin + "/";
 }, "Expected an HTTP(S) site origin.");
-
-const title = z.string().trim().min(1).max(200);
 
 // Hosts using the standalone SSR component supply the origin separately.
 export const WebsiteContractSchema = z.object({
@@ -80,6 +98,7 @@ export const WidgetConfigSchema = z.object({
     data: z.union([
         WebsiteContractSchema.shape.data.extend({ siteUrl: siteOrigin }),
         z.object({ structured: organization, title: title.default("Organisation identity") }),
+        z.object({ structured: webpage, title: title.default("Page metadata") }),
     ]),
     settings: z.object({ colour: z.string().optional() }).optional(),
     integration: z.object({ requires: z.tuple([z.literal("cmsblockApi")]) }),

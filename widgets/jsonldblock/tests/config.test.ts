@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { readPreviewConfig, readWidgetConfig } from "../src/bootstrap/config/Config.ts";
 import contract from "../public/default.json" with { type: "json" };
 import organization from "../public/organization.json" with { type: "json" };
+import homepage from "../public/page-home.json" with { type: "json" };
 import runtime from "../examples/reactedge-runtime.json" with { type: "json" };
 
 test("Only the editor requires a runtime API URL", () => {
@@ -49,5 +50,15 @@ test("Organisation fields accept a blank logo and reject invalid URLs or email a
         Object.assign(contract.data.structured.initialContent, invalid);
         assert.throws(() => readPreviewConfig(contract));
         assert.throws(() => readWidgetConfig(contract, runtime));
+    }
+});
+
+test("Homepage metadata accepts an empty image and rejects invalid sharing URLs or blank titles", () => {
+    assert.equal(readWidgetConfig(homepage, runtime).data.structured.templateId, "webpage");
+    for (const invalid of [{ image: "javascript:alert(1)" }, { image: "/relative.png" }, { title: " " }]) {
+        const value = structuredClone(homepage);
+        Object.assign(value.data.structured.initialContent, invalid);
+        assert.throws(() => readPreviewConfig(value));
+        assert.throws(() => readWidgetConfig(value, runtime));
     }
 });

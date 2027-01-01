@@ -1,7 +1,7 @@
 {
   "id": "jsonldblock",
   "widget": "jsonldblock",
-  "description": "Edit website or organisation details and render WebSite or Organization JSON-LD from a local contract.",
+  "description": "Edit and render WebSite, Organization or WebPage JSON-LD from a local contract.",
   "signals": {
     "consumes": [],
     "emits": []
@@ -13,6 +13,8 @@
     ]
   },
   "useCases": [
+    "Render homepage metadata as WebPage JSON-LD without an empty image.",
+    "Preview and save homepage metadata with or without a social sharing image.",
     "Render an Organization JSON-LD script that omits an empty logo.",
     "Preview and save organisation details with or without a logo.",
     "Render a single WebSite JSON-LD script from the local contract without contacting the CMS.",
