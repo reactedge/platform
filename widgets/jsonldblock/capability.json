@@ -1,0 +1,21 @@
+{
+  "id": "jsonldblock",
+  "widget": "jsonldblock",
+  "description": "Edit website identity fields and render a WebSite JSON-LD script from a local contract.",
+  "signals": {
+    "consumes": [],
+    "emits": []
+  },
+  "runtime": {
+    "rendering": [
+      "client",
+      "ssr"
+    ]
+  },
+  "useCases": [
+    "Render a single WebSite JSON-LD script from the local contract without contacting the CMS.",
+    "Preview changes to the website identity when no saved source exists.",
+    "Save website fields to the configured CMS block and restore them on reload.",
+    "Report invalid saved content without treating it as website markup."
+  ]
+}

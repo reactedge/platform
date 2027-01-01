@@ -1,0 +1,57 @@
+.website-editor {
+    max-width: 46rem;
+    margin-inline: auto;
+    padding: 1rem;
+    font: 1rem/1.5 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+}
+
+.website-editor fieldset {
+    display: grid;
+    gap: 1rem;
+    min-inline-size: 0;
+    border: 1px solid #8794a2;
+    border-radius: .5rem;
+    padding: 1rem;
+}
+
+.website-editor label {
+    display: grid;
+    min-width: 0;
+    gap: .25rem;
+    font-weight: 600;
+}
+
+.website-editor :is(input, textarea, button) {
+    border: 1px solid #64748b;
+    border-radius: .3rem;
+    padding: .6rem;
+    font: 400 1rem/1.5 system-ui, sans-serif;
+    min-width: 0;
+}
+
+.website-editor textarea {
+    min-height: 5rem;
+    resize: vertical;
+}
+
+.website-editor button {
+    justify-self: start;
+    background: #144e48;
+    color: white;
+    padding-inline: 1rem;
+    cursor: pointer;
+}
+
+.website-editor button:disabled {
+    background: #596373;
+    cursor: default;
+}
+
+.website-editor pre {
+    padding: 1rem;
+    color: #173a3e;
+    background: #edf5f5;
+    border-radius: .5rem;
+    white-space: pre-wrap;
+}

@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readPreviewConfig, readWidgetConfig } from "../src/bootstrap/config/Config.ts";
+import contract from "../public/default.json" with { type: "json" };
+import runtime from "../examples/reactedge-runtime.json" with { type: "json" };
+
+test("Only the editor requires a runtime API URL", () => {
+    const preview = readPreviewConfig(contract);
+    assert.ok(Object.isFrozen(preview));
+    assert.ok(!("integrations" in preview));
+    const editor = readWidgetConfig(contract, runtime);
+    assert.ok(Object.isFrozen(editor));
+    assert.deepEqual(editor.integrations, runtime.integrations);
+    for (const api of [undefined, "invalid", "file:///tmp", "https://user:pass@example.org"]) {
+        assert.throws(() => readWidgetConfig(contract, { integrations: { cmsblockApi: { api } } }));
+    }
+    assert.throws(() => readWidgetConfig(contract, undefined));
+});
+
+test("Preview and editor reject mismatched fields, HTML, duplicate keys and invalid declarations", () => {
+    const { data } = contract;
+    const { fields } = data.structured;
+    const name = fields[0]!;
+    const invalid = [
+        { data },
+        { ...contract, data: { ...data, siteUrl: "https://example.org/page" } },
+        ...[fields.slice(1), [...fields, name], [{ ...name, type: "html" }, ...fields.slice(1)]]
+            .map(fields => ({ ...contract, data: { ...data, structured: { ...data.structured, fields } } })),
+    ];
+    for (const value of invalid) {
+        assert.throws(() => readPreviewConfig(value));
+        assert.throws(() => readWidgetConfig(value, runtime));
+    }
+});
+
+test("The website name alone is sufficient", () => {
+    const value = structuredClone(contract);
+    const block = value.data.structured;
+    block.fields = block.fields.slice(0, 1);
+    Object.assign(block, { initialContent: { name: "  Example  " } });
+    assert.deepEqual(readPreviewConfig(value).data.structured.initialContent, { name: "Example" });
+});

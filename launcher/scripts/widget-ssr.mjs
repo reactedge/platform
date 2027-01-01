@@ -9,6 +9,19 @@ import process from "node:process";
 /** @param {string} path */
 const url = path => pathToFileURL(resolve(path)).href;
 
+/** Metadata widgets can render a single non-executable JSON-LD document. */
+function isStructuredData(html) {
+    const match = html.trim().match(/^<script type="application\/ld\+json">([^<]+)<\/script>$/);
+    if (!match) return false;
+    try {
+        const data = JSON.parse(match[1]);
+        return data?.["@context"] === "https://schema.org" &&
+            typeof data["@type"] === "string" && data["@type"].trim().length > 0;
+    } catch {
+        return false;
+    }
+}
+
 /**
  * @param {string} entry
  * @param {() => unknown} produce
@@ -17,6 +30,7 @@ async function render(entry, produce) {
     try {
         const html = await produce();
         if (typeof html !== "string") throw new Error("expected an HTML string");
+        if (isStructuredData(html)) return html;
         const visible = html.replace(/<!--.*?-->|<(script|style|noscript)\b[^>]*>.*?<\/\1>/gis, "");
         if (!visible.replace(/<[^>]*>|&nbsp;/gi, "").trim() && !/<(?:img|svg|video)\b/i.test(visible)) {
             throw new Error("no visible content");

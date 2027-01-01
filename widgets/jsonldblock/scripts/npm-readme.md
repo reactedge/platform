@@ -1,0 +1,41 @@
+# @reactedge/jsonldblock
+
+Render the WebSite identity once on the homepage. Set `data.siteUrl` in the
+default contract to your public HTTP(S) origin. Replace the sample fields
+and choose a unique `data.structured.blockId` for the editor.
+
+```tsx
+import { WidgetComponent } from "@reactedge/jsonldblock/ssr";
+import contract from "./default.json";
+
+<WidgetComponent contract={contract} />
+```
+
+For a host that supplies the origin separately, use the smaller contract
+in `examples/website.json` with the standalone renderer.
+
+```tsx
+import { WebsiteJsonLd } from "@reactedge/jsonldblock/ssr";
+import website from "./website.json";
+
+<WebsiteJsonLd contract={website} siteUrl="https://example.com" />
+```
+
+Declare a plain text name and optionally description and inLanguage in both
+fields and initialContent. Both renderers use only local values. They ignore
+CMS revisions and emit one escaped script without visible markup.
+
+## Browser editor
+
+Mount the editor separately from the server script in a trusted editing
+environment. For local development, copy `examples/reactedge-runtime.json` to
+`public/reactedge-runtime.json`. Import `Widget` from `@reactedge/jsonldblock` and the stylesheet
+from `@reactedge/jsonldblock/styles.css`. Pass `container`, `contract`,
+`bootstrap: undefined` and `runtime` to Widget. Set
+`runtime.integrations.cmsblockApi.api` to the existing CMS Block service URL
+(locally `http://127.0.0.1:4191` in `public/reactedge-runtime.json`).
+
+The editor loads and saves the website fields as JSON text in source.content.
+A missing record starts with initialContent. Use a separate block ID from HTML
+blocks. To publish changes, copy the saved fields into the host contract’s
+initialContent and redeploy the page.
