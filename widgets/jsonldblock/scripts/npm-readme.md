@@ -33,11 +33,13 @@ identifier. Leave the logo empty to omit it from the JSON-LD, or supply an
 absolute HTTP(S) image URL. Open `/?contract=organization` in the local
 editor to preview this contract. The default route still edits WebSite.
 
-## Homepage metadata
+## Page metadata
 
-Use `public/page-home.json` with `WidgetComponent` or open `/?contract=page-home`
-in the editor. WebPage JSON-LD uses the page title as `name` and includes the
-description. Set `image` to an HTTP(S) URL or leave it empty to omit it.
+Pass `public/page-home.json` or `public/page-contact.json` to `WidgetComponent`.
+Open `/?contract=page-home` or `/?contract=page-contact` in the local editor.
+WebPage JSON-LD uses the page title as `name` and includes the description.
+Set `image` to an HTTP(S) URL or a root-relative path such as `/5409710.webp`.
+The host serves the image. Leave the field empty to omit it from JSON-LD.
 
 ## Browser editor
 

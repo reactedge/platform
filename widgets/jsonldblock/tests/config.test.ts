@@ -4,6 +4,7 @@ import { readPreviewConfig, readWidgetConfig } from "../src/bootstrap/config/Con
 import contract from "../public/default.json" with { type: "json" };
 import organization from "../public/organization.json" with { type: "json" };
 import homepage from "../public/page-home.json" with { type: "json" };
+import contact from "../public/page-contact.json" with { type: "json" };
 import runtime from "../examples/reactedge-runtime.json" with { type: "json" };
 
 test("Only the editor requires a runtime API URL", () => {
@@ -55,9 +56,21 @@ test("Organisation fields accept a blank logo and reject invalid URLs or email a
 
 test("Homepage metadata accepts an empty image and rejects invalid sharing URLs or blank titles", () => {
     assert.equal(readWidgetConfig(homepage, runtime).data.structured.templateId, "webpage");
-    for (const invalid of [{ image: "javascript:alert(1)" }, { image: "/relative.png" }, { title: " " }]) {
+    for (const invalid of [{ image: "javascript:alert(1)" }, { image: "relative.png" }, { title: " " }]) {
         const value = structuredClone(homepage);
         Object.assign(value.data.structured.initialContent, invalid);
+        assert.throws(() => readPreviewConfig(value));
+        assert.throws(() => readWidgetConfig(value, runtime));
+    }
+});
+
+test("WebPage sharing images support local paths without accepting a different authority", () => {
+    const { initialContent } = contact.data.structured;
+    assert.deepEqual(readPreviewConfig(contact).data.structured.initialContent, initialContent);
+    assert.deepEqual(readWidgetConfig(contact, runtime).data.structured.initialContent, initialContent);
+    for (const image of ["//example.org/file", "/\\example.org/file", "/\t/example.org/file"]) {
+        const value = structuredClone(contact);
+        value.data.structured.initialContent.image = image;
         assert.throws(() => readPreviewConfig(value));
         assert.throws(() => readWidgetConfig(value, runtime));
     }

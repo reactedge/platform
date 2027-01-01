@@ -10,6 +10,8 @@ const publicUrl = z.string().trim().max(2048).pipe(z.url({ protocol: /^https?$/ 
 
 const description = z.string().trim().min(1).max(2000);
 const optionalImage = z.union([z.literal(""), publicUrl]);
+const rootRelativePath = z.string().max(2048).regex(/^\/(?!\/)\S+$/);
+const pageImage = z.string().regex(/^[^\\\p{Cc}]*$/u).pipe(z.union([optionalImage, rootRelativePath]));
 
 export const WebsiteContentSchema = z.strictObject({
     name: title,
@@ -27,7 +29,7 @@ const OrganizationContentSchema = z.strictObject({
 const WebPageContentSchema = z.strictObject({
     title,
     description,
-    image: optionalImage,
+    image: pageImage,
 });
 
 const contentSchemas = {

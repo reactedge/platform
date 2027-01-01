@@ -13,6 +13,8 @@
     ]
   },
   "useCases": [
+    "Render contact page metadata with a root-relative sharing image in WebPage JSON-LD.",
+    "Preserve the contact page sharing image when editing and reloading the saved metadata.",
     "Render homepage metadata as WebPage JSON-LD without an empty image.",
     "Preview and save homepage metadata with or without a social sharing image.",
     "Render an Organization JSON-LD script that omits an empty logo.",

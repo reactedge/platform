@@ -1,0 +1,37 @@
+{
+  "data": {
+    "title": "Contact page metadata",
+    "structured": {
+      "blockId": "page-contact",
+      "templateId": "webpage",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Page title",
+          "type": "text"
+        },
+        {
+          "key": "description",
+          "label": "Meta description",
+          "type": "textarea"
+        },
+        {
+          "key": "image",
+          "label": "Social sharing image URL",
+          "type": "text"
+        }
+      ],
+      "initialContent": {
+        "title": "ReactEdge ContactUs Demo – Cloudflare Turnstile",
+        "description": "Try the ReactEdge ContactUs widget on Poppy & Fern’s fictional florist site. See how Cloudflare Turnstile helps filter out automated enquiries.",
+        "image": "/5409710.webp"
+      }
+    }
+  },
+  "settings": {
+    "colour": "#1f2937"
+  },
+  "integration": {
+    "requires": ["cmsblockApi"]
+  }
+}

@@ -9,6 +9,7 @@ import { WidgetComponent, WebsiteJsonLd } from "../dist/npm/ssr.js";
 import contract from "../public/default.json" with { type: "json" };
 import organization from "../public/organization.json" with { type: "json" };
 import homepage from "../public/page-home.json" with { type: "json" };
+import contact from "../public/page-contact.json" with { type: "json" };
 import website from "../examples/website.json" with { type: "json" };
 
 checkNpmPackage({ css: true });
@@ -53,7 +54,7 @@ block.fields.push({ key: "url", label: "Override", type: "text" });
 block.initialContent.url = "https://other.example";
 assert.throws(() => renderWebsite(website));
 
-for (const fixture of [organization, homepage]) {
+for (const fixture of [organization, homepage, contact]) {
     const { blockId } = fixture.data.structured;
     const markup = render(WidgetComponent, { contract: fixture });
     assert.equal(markup, execFileSync(process.execPath, ["--import", "tsx", "tests/render.ts", blockId], {
