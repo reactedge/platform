@@ -11,7 +11,7 @@
     const loader = new ResourceLoader();
 
     const selection = new URLSearchParams(location.search).get("contract");
-    const selected = ["default", "organization", "page-home", "page-contact"].includes(selection) ? selection : "default";
+    const selected = ["default", "organization", "page-home", "page-contact", "page-privacy"].includes(selection) ? selection : "default";
     const contract = await loader.loadContract(selected + ".json");
     const runtime = await loader.loadRuntime();
 

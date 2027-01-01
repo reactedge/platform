@@ -35,8 +35,9 @@ editor to preview this contract. The default route still edits WebSite.
 
 ## Page metadata
 
-Pass `public/page-home.json` or `public/page-contact.json` to `WidgetComponent`.
-Open `/?contract=page-home` or `/?contract=page-contact` in the local editor.
+Pass `public/page-home.json`, `public/page-contact.json` or `public/page-privacy.json`
+to `WidgetComponent`. Open the matching contract in the local editor with
+`/?contract=page-home`, `/?contract=page-contact` or `/?contract=page-privacy`.
 WebPage JSON-LD uses the page title as `name` and includes the description.
 Set `image` to an HTTP(S) URL or a root-relative path such as `/5409710.webp`.
 The host serves the image. Leave the field empty to omit it from JSON-LD.

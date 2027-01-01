@@ -1,0 +1,37 @@
+{
+  "data": {
+    "title": "Privacy page metadata",
+    "structured": {
+      "blockId": "page-privacy",
+      "templateId": "webpage",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Page title",
+          "type": "text"
+        },
+        {
+          "key": "description",
+          "label": "Meta description",
+          "type": "textarea"
+        },
+        {
+          "key": "image",
+          "label": "Social sharing image URL",
+          "type": "text"
+        }
+      ],
+      "initialContent": {
+        "title": "Privacy Notice",
+        "description": "Learn how Poppy & Fern handles your flower enquiries, who processes your details and how to ask us to correct or delete your information.",
+        "image": ""
+      }
+    }
+  },
+  "settings": {
+    "colour": "#1f2937"
+  },
+  "integration": {
+    "requires": ["cmsblockApi"]
+  }
+}
