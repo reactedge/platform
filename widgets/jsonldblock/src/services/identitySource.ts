@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { ResolvedWidgetConfig } from "../bootstrap/config/Config.ts";
 import { parseContent } from "../bootstrap/config/ConfigSchema.ts";
 
-type WebsiteContent = ResolvedWidgetConfig["data"]["structured"]["initialContent"];
+type IdentityContent = ResolvedWidgetConfig["data"]["structured"]["initialContent"];
 
 const recordSchema = z.object({
     id: z.string(),
@@ -12,8 +12,8 @@ const recordSchema = z.object({
 export async function requestSource(
     config: ResolvedWidgetConfig,
     signal: AbortSignal,
-    content?: WebsiteContent,
-): Promise<WebsiteContent> {
+    content?: IdentityContent,
+): Promise<IdentityContent> {
     const { structured } = config.data;
     const api = config.integrations.cmsblockApi.api.replace(/\/+$/, "");
     const url = `${api}/cmsblock/blocks/${structured.blockId}`;

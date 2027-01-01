@@ -1,0 +1,43 @@
+{
+  "data": {
+    "title": "Organisation identity",
+    "structured": {
+      "blockId": "organization",
+      "templateId": "organization",
+      "fields": [
+        {
+          "key": "name",
+          "label": "Organisation name",
+          "type": "text"
+        },
+        {
+          "key": "url",
+          "label": "Website URL",
+          "type": "text"
+        },
+        {
+          "key": "logo",
+          "label": "Logo URL",
+          "type": "text"
+        },
+        {
+          "key": "email",
+          "label": "Contact email",
+          "type": "text"
+        }
+      ],
+      "initialContent": {
+        "name": "ReactEdge",
+        "url": "https://reactedge.net/",
+        "logo": "",
+        "email": "herve@reactedge.net"
+      }
+    }
+  },
+  "settings": {
+    "colour": "#1f2937"
+  },
+  "integration": {
+    "requires": ["cmsblockApi"]
+  }
+}

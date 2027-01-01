@@ -38,5 +38,5 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
-  "description": "Edit website identity fields and render a WebSite JSON-LD script from a local contract."
+  "description": "Edit website or organisation details and render WebSite or Organization JSON-LD from a local contract."
 }

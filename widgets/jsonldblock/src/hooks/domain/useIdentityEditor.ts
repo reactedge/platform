@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { ResolvedWidgetConfig } from "../../bootstrap/config/Config.ts";
 import { parseContent } from "../../bootstrap/config/ConfigSchema.ts";
-import { requestSource } from "../../services/websiteSource.ts";
+import { requestSource } from "../../services/identitySource.ts";
 
 type Structured = ResolvedWidgetConfig["data"]["structured"];
 type Content = Structured["initialContent"];
@@ -19,7 +19,7 @@ function validate(structured: Structured, content: Content) {
     }
 }
 
-export function useWebsiteEditor(config: ResolvedWidgetConfig) {
+export function useIdentityEditor(config: ResolvedWidgetConfig) {
     const [editor, setEditor] = useState<Editor | "loading" | "loadError">("loading");
 
     useEffect(() => {

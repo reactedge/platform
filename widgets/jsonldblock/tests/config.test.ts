@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readPreviewConfig, readWidgetConfig } from "../src/bootstrap/config/Config.ts";
 import contract from "../public/default.json" with { type: "json" };
+import organization from "../public/organization.json" with { type: "json" };
 import runtime from "../examples/reactedge-runtime.json" with { type: "json" };
 
 test("Only the editor requires a runtime API URL", () => {
@@ -39,4 +40,14 @@ test("The website name alone is sufficient", () => {
     block.fields = block.fields.slice(0, 1);
     Object.assign(block, { initialContent: { name: "  Example  " } });
     assert.deepEqual(readPreviewConfig(value).data.structured.initialContent, { name: "Example" });
+});
+
+test("Organisation fields accept a blank logo and reject invalid URLs or email addresses", () => {
+    assert.equal(readWidgetConfig(organization, runtime).data.structured.templateId, "organization");
+    for (const invalid of [{ url: "not a URL" }, { logo: "javascript:alert(1)" }, { email: "not-email" }]) {
+        const contract = structuredClone(organization);
+        Object.assign(contract.data.structured.initialContent, invalid);
+        assert.throws(() => readPreviewConfig(contract));
+        assert.throws(() => readWidgetConfig(contract, runtime));
+    }
 });

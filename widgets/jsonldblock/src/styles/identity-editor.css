@@ -1,4 +1,4 @@
-.website-editor {
+.identity-editor {
     max-width: 46rem;
     margin-inline: auto;
     padding: 1rem;
@@ -6,7 +6,7 @@
     overflow-wrap: anywhere;
 }
 
-.website-editor fieldset {
+.identity-editor fieldset {
     display: grid;
     gap: 1rem;
     min-inline-size: 0;
@@ -15,14 +15,14 @@
     padding: 1rem;
 }
 
-.website-editor label {
+.identity-editor label {
     display: grid;
     min-width: 0;
     gap: .25rem;
     font-weight: 600;
 }
 
-.website-editor :is(input, textarea, button) {
+.identity-editor :is(input, textarea, button) {
     border: 1px solid #64748b;
     border-radius: .3rem;
     padding: .6rem;
@@ -30,12 +30,12 @@
     min-width: 0;
 }
 
-.website-editor textarea {
+.identity-editor textarea {
     min-height: 5rem;
     resize: vertical;
 }
 
-.website-editor button {
+.identity-editor button {
     justify-self: start;
     background: #144e48;
     color: white;
@@ -43,12 +43,12 @@
     cursor: pointer;
 }
 
-.website-editor button:disabled {
+.identity-editor button:disabled {
     background: #596373;
     cursor: default;
 }
 
-.website-editor pre {
+.identity-editor pre {
     padding: 1rem;
     color: #173a3e;
     background: #edf5f5;

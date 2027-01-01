@@ -5,13 +5,13 @@ type FieldKey = Structured["fields"][number]["key"];
 
 type Props = {
     fields: Structured["fields"];
-    content: Structured["initialContent"];
+    content: Record<string, string | undefined>;
     change: (key: FieldKey, value: string) => void;
 };
 
-const limits = { name: 200, description: 2000, inLanguage: 64 };
+const limits = { name: 200, description: 2000, inLanguage: 64, url: 2048, logo: 2048, email: 254 };
 
-export function WebsiteFields({ fields, content, change }: Props) {
+export function IdentityFields({ fields, content, change }: Props) {
     return (
         <>
             {fields.map(({ key, label, type }) => {
@@ -20,7 +20,7 @@ export function WebsiteFields({ fields, content, change }: Props) {
                     <label key={key}>
                         {label}
                         <Control name={key} value={content[key] ?? ""} maxLength={limits[key]}
-                            required onChange={event => change(key, event.target.value)} />
+                            required={key !== "logo"} onChange={event => change(key, event.target.value)} />
                     </label>
                 );
             })}

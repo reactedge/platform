@@ -6,5 +6,6 @@ export function WidgetComponent({ contract }: PreviewProps) {
 }
 
 export function WebsiteJsonLd({ contract, siteUrl }: WebsiteProps) {
+    if (typeof siteUrl !== "string") throw new Error("Expected an HTTP(S) site origin.");
     return <WidgetView contract={contract} siteUrl={siteUrl} />;
 }

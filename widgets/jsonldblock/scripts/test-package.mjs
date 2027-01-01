@@ -7,6 +7,7 @@ import { checkNpmPackage } from "../../../packages/widget-build/shared-resources
 import { Widget } from "../dist/npm/index.js";
 import { WidgetComponent, WebsiteJsonLd } from "../dist/npm/ssr.js";
 import contract from "../public/default.json" with { type: "json" };
+import organization from "../public/organization.json" with { type: "json" };
 import website from "../examples/website.json" with { type: "json" };
 
 checkNpmPackage({ css: true });
@@ -50,3 +51,9 @@ block.templateId = "website";
 block.fields.push({ key: "url", label: "Override", type: "text" });
 block.initialContent.url = "https://other.example";
 assert.throws(() => renderWebsite(website));
+
+const organizationHtml = render(WidgetComponent, { contract: organization });
+assert.equal(organizationHtml, execFileSync(process.execPath, ["--import", "tsx", "tests/render.ts", "organization"], {
+    encoding: "utf8", env: { ...process.env, TSX_TSCONFIG_PATH: "tsconfig.app.json" },
+}));
+assert.throws(() => renderWebsite(organization));

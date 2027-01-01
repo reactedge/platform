@@ -25,6 +25,14 @@ Declare a plain text name and optionally description and inLanguage in both
 fields and initialContent. Both renderers use only local values. They ignore
 CMS revisions and emit one escaped script without visible markup.
 
+## Organisation identity
+
+Pass `public/organization.json` to `WidgetComponent` to render an Organization.
+The website URL in `initialContent.url` supplies the organisation URL and
+identifier. Leave the logo empty to omit it from the JSON-LD, or supply an
+absolute HTTP(S) image URL. Open `/?contract=organization` in the local
+editor to preview this contract. The default route still edits WebSite.
+
 ## Browser editor
 
 Mount the editor separately from the server script in a trusted editing
@@ -35,7 +43,7 @@ from `@reactedge/jsonldblock/styles.css`. Pass `container`, `contract`,
 `runtime.integrations.cmsblockApi.api` to the existing CMS Block service URL
 (locally `http://127.0.0.1:4191` in `public/reactedge-runtime.json`).
 
-The editor loads and saves the website fields as JSON text in source.content.
+The editor loads and saves the fields as JSON text in source.content.
 A missing record starts with initialContent. Use a separate block ID from HTML
 blocks. To publish changes, copy the saved fields into the host contract’s
 initialContent and redeploy the page.
