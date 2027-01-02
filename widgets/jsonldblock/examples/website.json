@@ -1,0 +1,18 @@
+{
+  "data": {
+    "structured": {
+      "blockId": "website",
+      "templateId": "website",
+      "fields": [
+        { "key": "name", "label": "Website name", "type": "text" },
+        { "key": "description", "label": "Description", "type": "textarea" },
+        { "key": "inLanguage", "label": "Language", "type": "text" }
+      ],
+      "initialContent": {
+        "name": "Poppy & Fern",
+        "description": "A fictional Bristol florist showcasing ReactEdge widgets in Next.js.",
+        "inLanguage": "en-GB"
+      }
+    }
+  }
+}

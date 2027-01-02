@@ -8,7 +8,7 @@ Maintain shared engineering infrastructure under packages/:
 - Shared React dependencies in widget-build/shared-react/.
 - Build presets and npm packaging in widget-build/shared-resources/widget-preset/.
 - The canonical widget templates in widget-template/.
-- Widget and workspace validators in widget-validation/.
+- Widget source validator in widget-validation/.
 - Shared libraries such as image-zoom/.
 
 Inspect affected widgets before changing shared code. Follow the relevant

@@ -1,0 +1,5 @@
+{
+  "integrations": {
+    "cmsblockApi": { "api": "http://127.0.0.1:4191" }
+  }
+}

@@ -13,7 +13,6 @@ import { registerWidgetResource } from "../resources/capability";
 
 type ToolHandler = (input: Record<string, unknown>) => Promise<unknown>;
 type ResourceHandler = (uri: URL) => Promise<unknown>;
-
 type ToolRegistration = {
     name: string;
     config: {
@@ -23,9 +22,7 @@ type ToolRegistration = {
     };
     handler: ToolHandler;
 };
-
 type ResourceRegistration = {
-    name: string;
     uri: string;
     config: {
         title?: string;
@@ -53,12 +50,7 @@ class RecordingServer {
         config: ResourceRegistration["config"],
         handler: ResourceHandler,
     ): void {
-        this.resources.set(name, {
-            name,
-            uri,
-            config,
-            handler,
-        });
+        this.resources.set(name, { uri, config, handler });
     }
 
     asMcpServer(): McpServer {
@@ -104,28 +96,55 @@ test("list_widgets exposes the current public tool contract", () => {
     assert.deepEqual(tool.config.inputSchema, {});
 });
 
-test("list_widgets returns the current deterministic, sorted widget payload", async () => {
+test("list_widgets returns capabilities sorted by id", async t => {
+    const root = await mkdtemp(resolve(tmpdir(), "reactedge-list-widgets-"));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    t.mock.method(ReactEdgeRoot, "get", () => root);
+
+    const widgetsRoot = resolve(root, "widgets");
+    for (const widget of ["widget-z", "widget-a", "widget-empty"]) {
+        await mkdir(resolve(widgetsRoot, widget), { recursive: true });
+    }
+    await writeFile(resolve(widgetsRoot, "widget-z", "capability.json"), JSON.stringify({ id: "zebra" }));
+    await writeFile(resolve(widgetsRoot, "widget-a", "capability.json"), JSON.stringify({ id: "alpha" }));
+
     const server = new RecordingServer();
     registerListWidgetsTool(server.asMcpServer());
+    const payload = textPayload(await getTool(server, "list_widgets").handler({}));
 
-    const result = await getTool(server, "list_widgets").handler({});
-    const payload = textPayload(result);
+    assert.equal(payload.count, 2);
+    assert.deepEqual(payload.widgets, [{ id: "alpha" }, { id: "zebra" }]);
+});
 
-    assert.equal(typeof payload.count, "number");
-    assert.ok(Array.isArray(payload.widgets));
-    assert.equal(payload.count, payload.widgets.length);
+test("widget capability is exposed as an MCP resource", async t => {
+    const root = await mkdtemp(resolve(tmpdir(), "reactedge-resource-"));
+    t.after(() => rm(root, { recursive: true, force: true }));
+    t.mock.method(ReactEdgeRoot, "get", () => root);
 
-    const widgets = payload.widgets as Array<Record<string, unknown>>;
+    const widget = "sample";
+    const capability = { title: "Sample", description: "Sample widget", id: widget };
+    const widgetRoot = resolve(root, "widgets", widget);
+    await mkdir(widgetRoot, { recursive: true });
+    await writeFile(resolve(widgetRoot, "capability.json"), JSON.stringify(capability));
 
-    for (const widget of widgets) {
-        assert.deepEqual(Object.keys(widget), ["id"]);
-        assert.equal(typeof widget.id, "string");
-        assert.ok((widget.id as string).length > 0);
-    }
+    const server = new RecordingServer();
+    registerWidgetResource(server.asMcpServer(), widget);
 
-    const ids = widgets.map(widget => widget.id as string);
-    assert.deepEqual(ids, [...ids].sort((a, b) => a.localeCompare(b)));
-    assert.equal(new Set(ids).size, ids.length);
+    const resource = server.resources.get(widget);
+    assert.ok(resource);
+    assert.equal(resource.uri, `reactedge://widgets/${widget}`);
+    assert.equal(resource.config.title, capability.title);
+    assert.equal(resource.config.description, capability.description);
+    assert.equal(resource.config.mimeType, "application/json");
+
+    const result = await resource.handler(new URL(resource.uri)) as {
+        contents?: Array<{ uri?: string; mimeType?: string; text?: string }>;
+    };
+    assert.deepEqual(result.contents, [{
+        uri: resource.uri,
+        mimeType: "application/json",
+        text: JSON.stringify(capability, null, 2),
+    }]);
 });
 
 test("validate_contract exposes the current public tool contract", () => {
@@ -211,46 +230,6 @@ test("validate_structure exposes the current public tool contract", () => {
         "Validates a widget byte-for-byte against the canonical ReactEdge structure.",
     );
     assert.deepEqual(Object.keys(tool.config.inputSchema ?? {}), ["widget"]);
-});
-
-test("a widget capability is exposed through the reactedge resource contract", async t => {
-    const widget = "sample";
-    const capability = { description: "Sample widget" };
-    const root = await mkdtemp(resolve(tmpdir(), "reactedge-resource-"));
-    t.after(() => rm(root, { recursive: true, force: true }));
-    t.mock.method(ReactEdgeRoot, "get", () => root);
-
-    const directory = resolve(root, "widgets", widget);
-    await mkdir(directory, { recursive: true });
-    await writeFile(resolve(directory, "capability.json"), JSON.stringify(capability));
-
-    const server = new RecordingServer();
-
-    registerWidgetResource(server.asMcpServer(), widget);
-
-    const resource = server.resources.get(widget);
-    assert.ok(resource);
-    assert.equal(resource.uri, `reactedge://widgets/${widget}`);
-    assert.equal(resource.config.mimeType, "application/json");
-
-    assert.equal(resource.config.title, widget);
-    assert.equal(resource.config.description, capability.description);
-
-    const result = await resource.handler(
-        new URL(`reactedge://widgets/${widget}`),
-    ) as {
-        contents?: Array<{
-            uri?: string;
-            mimeType?: string;
-            text?: string;
-        }>;
-    };
-
-    assert.ok(Array.isArray(result.contents));
-    assert.equal(result.contents.length, 1);
-    assert.equal(result.contents[0]?.uri, `reactedge://widgets/${widget}`);
-    assert.equal(result.contents[0]?.mimeType, "application/json");
-    assert.deepEqual(JSON.parse(result.contents[0]!.text!), capability);
 });
 
 test("the canonical widget scaffold remains on the repository Vite major", async () => {

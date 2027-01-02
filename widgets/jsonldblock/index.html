@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<jsonldblock-widget></jsonldblock-widget>
+
+<script type="module">
+    import { mount } from "./api/runtime-widget.tsx";
+    import { ResourceLoader } from "@reactedge/framework/contract";
+
+    const loader = new ResourceLoader();
+
+    const selection = new URLSearchParams(location.search).get("contract");
+    const selected = ["default", "organization", "page-home", "page-contact", "page-privacy"].includes(selection) ? selection : "default";
+    const contract = await loader.loadContract(selected + ".json");
+    const runtime = await loader.loadRuntime();
+
+    const element = document.querySelector("jsonldblock-widget");
+
+    if (!element) {
+        throw new Error(
+            "jsonldblock-widget element not found"
+        );
+    }
+
+    requestAnimationFrame(() => {
+        mount(element, contract, undefined, runtime);
+    });
+</script>
+
+</body>
+</html>

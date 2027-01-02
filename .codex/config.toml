@@ -22,15 +22,3 @@ config_file = "agents/widgets/vocabulary-trainer-agent.toml"
 [agents.widget-api-agent]
 description = "Create and maintain Express APIs for widgets."
 config_file = "agents/widget-api-agent.toml"
-
-[agents.platform-agent]
-description = "Maintain shared React dependencies, build and npm presets, templates, validators and libraries under packages/."
-config_file = "agents/platform-agent.toml"
-
-[agents.registry-agent]
-description = "Maintain the ReactEdge registry implementation, workspace registries and sample widget contracts."
-config_file = "agents/registry-agent.toml"
-
-[agents.configure-agent]
-description = "Maintain dependencies across the ReactEdge configure script and browser control panel."
-config_file = "agents/configure-agent.toml"

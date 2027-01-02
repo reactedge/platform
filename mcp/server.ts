@@ -2,20 +2,9 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { registerValidateContractTool } from "./tools/validateContract";
 import { registerValidateStructureTool } from "./tools/validateStructure";
-import { registerListWidgetsTool } from './tools/listWidgets';
-import { registerListActiveWidgetsTool } from './tools/listActiveWidgets';
-import { registerVerifyActiveWidgetTool } from './tools/verifyActiveWidgets';
 import { registerCreateWidgetTool } from './tools/createWidget';
+import { registerListWidgetsTool, listWidgetIds } from './tools/listWidgets';
 import { registerWidgetResource } from './resources/capability';
-import { WidgetRegistry } from "../packages/widget-registry";
-import { ReactEdgeRoot } from "@reactedge/filesystem/reactedgeRoot";
-import {registerValidateWorkspaceTool} from "./tools/validateWorkspace";
-import {loadConfig} from "./config";
-
-const requestedEnvironment =
-    process.argv[2] ?? "default";
-
-loadConfig(requestedEnvironment);
 
 function createServer() {
     const server = new McpServer({
@@ -23,20 +12,13 @@ function createServer() {
         version: '1.0.0',
     });
 
-    const registry = new WidgetRegistry(
-        ReactEdgeRoot.get()
-    );
-
-    for (const capability of registry.list()) {
-        registerWidgetResource(server, capability.id);
+    for (const widget of listWidgetIds()) {
+        registerWidgetResource(server, widget);
     }
 
     registerValidateContractTool(server)
     registerValidateStructureTool(server)
-    registerValidateWorkspaceTool(server)
     registerListWidgetsTool(server);
-    registerListActiveWidgetsTool(server);
-    registerVerifyActiveWidgetTool(server);
     registerCreateWidgetTool(server);
 
     return server;

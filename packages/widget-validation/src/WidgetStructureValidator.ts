@@ -4,7 +4,7 @@ import {
     readdirSync,
     readFileSync,
 } from "node:fs";
-import { basename, resolve } from "node:path";
+import { resolve } from "node:path";
 import { getWidgetType } from "@reactedge/widget-preset/widgetType";
 
 /**
@@ -177,7 +177,7 @@ export class WidgetStructureValidator {
         const comparison = this.compareCanonicalFiles(
             widgetRoot,
             canonicalRoot,
-            [...sharedFiles, ...variantFiles[variant]].filter(
+            [...sharedFiles, ...variantFiles[variant], ...this.activityModels(widgetRoot)].filter(
                 file => !widgetSpecificFiles.has(file),
             ),
         );
@@ -197,6 +197,24 @@ export class WidgetStructureValidator {
             modified: comparison.modified,
             unexpected,
         };
+    }
+
+    private activityModels(widgetRoot: string): string[] {
+        const models = {
+            observability: "src/activity/Model/Observability.ts",
+            analytics: "src/activity/Model/Analytics.ts",
+        };
+        let contract: Record<string, unknown> | undefined;
+        try {
+            contract = JSON.parse(readFileSync(resolve(widgetRoot, "public/default.json"), "utf8"));
+        } catch {
+            // Contract diagnostics belong to validate_contract.
+        }
+
+        // Older widgets can omit models for features they do not declare.
+        return Object.entries(models)
+            .filter(([key, file]) => contract?.[key] !== undefined || existsSync(resolve(widgetRoot, file)))
+            .map(([, file]) => file);
     }
 
     private findUnexpectedFiles(
@@ -261,7 +279,7 @@ export class WidgetStructureValidator {
             const actual = resolve(widgetRoot, file);
             const canonical = resolve(canonicalRoot, file);
 
-            if (!existsSync(actual)) {
+            if (!existsSync(actual) || !lstatSync(actual).isFile()) {
                 missing.push(file);
                 continue;
             }
@@ -287,18 +305,6 @@ export class WidgetStructureValidator {
         actual: string,
         canonical: string,
     ): boolean {
-        const input = readFileSync(actual);
-        const template = readFileSync(canonical);
-        if (input.equals(template)) return true;
-        if (basename(actual) !== "vite.config.ts") return false;
-
-        // Only accept the exact previous template. Its outDir option is ignored by the preset.
-        const previous = template.toString().replace("    widgetRoot: widgetDir,", [
-            "    outDir: resolve(",
-            "        widgetDir,",
-            '        `../../workspace/release/source/${widgetName}`',
-            "    ),",
-        ].join("\n"));
-        return input.toString() === previous;
+        return readFileSync(actual).equals(readFileSync(canonical));
     }
 }

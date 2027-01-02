@@ -1,0 +1,29 @@
+{
+  "id": "jsonldblock",
+  "widget": "jsonldblock",
+  "description": "Edit and render WebSite, Organization or WebPage JSON-LD from a local contract.",
+  "signals": {
+    "consumes": [],
+    "emits": []
+  },
+  "runtime": {
+    "rendering": [
+      "client",
+      "ssr"
+    ]
+  },
+  "useCases": [
+    "Render the privacy notice as WebPage JSON-LD without an empty image.",
+    "Save and reload the privacy page description independently of other pages.",
+    "Render contact page metadata with a root-relative sharing image in WebPage JSON-LD.",
+    "Preserve the contact page sharing image when editing and reloading the saved metadata.",
+    "Render homepage metadata as WebPage JSON-LD without an empty image.",
+    "Preview and save homepage metadata with or without a social sharing image.",
+    "Render an Organization JSON-LD script that omits an empty logo.",
+    "Preview and save organisation details with or without a logo.",
+    "Render a single WebSite JSON-LD script from the local contract without contacting the CMS.",
+    "Preview changes to the website identity when no saved source exists.",
+    "Save website fields to the configured CMS block and restore them on reload.",
+    "Report invalid saved content without treating it as website markup."
+  ]
+}
