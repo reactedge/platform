@@ -1,16 +1,17 @@
-type FeatureEvent = "feature-seen" | "feature-complete" | "feature-failed";
+const FEATURE_SEEN = "feature-seen";
 
-export function bindVisit(
+type FeatureEvent = typeof FEATURE_SEEN | "feature-complete" | "feature-failed";
+
+export function bindVisitEvent(
     host: HTMLElement | null | undefined,
-    eventName: string,
     onVisit: () => void,
 ) {
     function handleVisit(event: Event) {
         if (event.target === host) onVisit();
     }
 
-    host?.addEventListener(eventName, handleVisit);
-    return () => host?.removeEventListener(eventName, handleVisit);
+    host?.addEventListener(FEATURE_SEEN, handleVisit);
+    return () => host?.removeEventListener(FEATURE_SEEN, handleVisit);
 }
 
 function newId() {
@@ -46,7 +47,7 @@ export function createObservability(journeyUrl: string | undefined, operationIdP
     function visit() {
         if (!journeyUrl || correlationId) return;
         correlationId = newId();
-        void report("feature-seen");
+        void report(FEATURE_SEEN);
     }
 
     function resetOperation() {

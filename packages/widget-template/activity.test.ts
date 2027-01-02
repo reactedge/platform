@@ -1,9 +1,26 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {createAnalytics} from "./runtime/src/activity/Model/Analytics.ts";
-import {createObservability} from "./runtime/src/activity/Model/Observability.ts";
+import {bindVisitEvent, createObservability} from "./runtime/src/activity/Model/Observability.ts";
 
 const base = "https://example.test";
+
+test("visit binding listens only for feature-seen on its host until cleanup", t => {
+    const host = new EventTarget() as HTMLElement;
+    const visit = t.mock.fn();
+    const unbind = bindVisitEvent(host, visit);
+    host.dispatchEvent(new Event("other-event"));
+    const nested = new Event("feature-seen");
+    Object.defineProperty(nested, "target", {value: new EventTarget()});
+    host.dispatchEvent(nested);
+    assert.equal(visit.mock.callCount(), 0);
+
+    host.dispatchEvent(new Event("feature-seen"));
+    unbind();
+    host.dispatchEvent(new Event("feature-seen"));
+    assert.equal(visit.mock.callCount(), 1);
+    bindVisitEvent(null, visit)();
+});
 
 test("a catalogue search can correlate requests without operation IDs", t => {
     const events: string[] = [];
