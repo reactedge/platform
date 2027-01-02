@@ -21,9 +21,9 @@ function newId() {
     }
 }
 
-export function createObservability(journeyUrl: string | undefined) {
+export function createObservability(journeyUrl: string | undefined, operationIdParam?: string) {
     let correlationId: string | undefined;
-    let submissionId: string | undefined;
+    let operationId: string | undefined;
     let sequence = 0;
     let pending = false;
 
@@ -49,18 +49,20 @@ export function createObservability(journeyUrl: string | undefined) {
         void report("feature-seen");
     }
 
-    function resetSubmission() {
-        submissionId = undefined;
+    function resetOperation() {
+        operationId = undefined;
     }
 
-    function submissionUrl(endpoint: string, base: string) {
+    function prepareRequest(endpoint: string, base: string) {
         if (!correlationId) return endpoint;
-        submissionId ??= newId();
-        if (!submissionId) return endpoint;
         try {
             const url = new URL(endpoint, base);
             url.searchParams.set("correlationId", correlationId);
-            url.searchParams.set("submissionId", submissionId);
+            if (operationIdParam && operationIdParam !== "correlationId") {
+                operationId ??= newId();
+                if (!operationId) return endpoint;
+                url.searchParams.set(operationIdParam, operationId);
+            }
             pending = true;
             return url.href;
         } catch {
@@ -76,9 +78,8 @@ export function createObservability(journeyUrl: string | undefined) {
 
     return {
         visit,
-        active: () => Boolean(correlationId),
-        resetSubmission,
-        submissionUrl,
+        resetOperation,
+        prepareRequest,
         complete: () => finish("feature-complete"),
         failed: () => finish("feature-failed"),
     };

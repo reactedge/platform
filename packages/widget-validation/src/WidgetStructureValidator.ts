@@ -177,7 +177,7 @@ export class WidgetStructureValidator {
         const comparison = this.compareCanonicalFiles(
             widgetRoot,
             canonicalRoot,
-            [...sharedFiles, ...variantFiles[variant], ...this.observabilityFiles(widgetRoot)].filter(
+            [...sharedFiles, ...variantFiles[variant], ...this.activityModels(widgetRoot)].filter(
                 file => !widgetSpecificFiles.has(file),
             ),
         );
@@ -199,18 +199,22 @@ export class WidgetStructureValidator {
         };
     }
 
-    private observabilityFiles(widgetRoot: string): string[] {
-        const model = "src/activity/Model/Observability.ts";
-        if (existsSync(resolve(widgetRoot, model))) return [model];
-
-        // Older widgets without the observability contract can omit the model.
+    private activityModels(widgetRoot: string): string[] {
+        const models = {
+            observability: "src/activity/Model/Observability.ts",
+            analytics: "src/activity/Model/Analytics.ts",
+        };
+        let contract: Record<string, unknown> | undefined;
         try {
-            const contract = JSON.parse(readFileSync(resolve(widgetRoot, "public/default.json"), "utf8"));
-            return contract?.observability !== undefined ? [model] : [];
+            contract = JSON.parse(readFileSync(resolve(widgetRoot, "public/default.json"), "utf8"));
         } catch {
             // Contract diagnostics belong to validate_contract.
-            return [];
         }
+
+        // Older widgets can omit models for features they do not declare.
+        return Object.entries(models)
+            .filter(([key, file]) => contract?.[key] !== undefined || existsSync(resolve(widgetRoot, file)))
+            .map(([, file]) => file);
     }
 
     private findUnexpectedFiles(

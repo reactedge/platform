@@ -255,20 +255,24 @@ test("validate_structure currently rejects a widget when its API entrypoint no l
     });
 });
 
-test("validate_structure checks shared observability while supporting older widgets", async () => {
-    await withTemporaryReactEdgeRoot(async root => {
-        const widget = "fixture-observability";
-        const directory = await createWidgetFixture(root, "runtime", widget);
-        const model = "src/activity/Model/Observability.ts";
-        const file = resolve(directory, model);
-        await writeFile(file, "// local change");
-        assert.deepEqual((await validate(widget)).modified, [model]);
+for (const name of ["Observability", "Analytics"]) {
+    const key = name.toLowerCase();
+    test(`validate_structure checks the shared ${key} model when present or declared`, async () => {
+        await withTemporaryReactEdgeRoot(async root => {
+            const widget = `fixture-${key}`;
+            const directory = await createWidgetFixture(root, "runtime", widget);
+            const model = `src/activity/Model/${name}.ts`;
+            const file = resolve(directory, model);
+            await writeFile(file, "// local change");
+            assert.deepEqual((await validate(widget)).modified, [model]);
 
-        await unlink(file);
-        assert.equal((await validate(widget)).valid, true);
-        await writeFile(resolve(directory, "public/default.json"), JSON.stringify({observability: {enabled: true}}));
-        const result = await validate(widget);
-        assert.equal(result.valid, false);
-        assert.deepEqual(result.missing, [model]);
+            await unlink(file);
+            assert.equal((await validate(widget)).valid, true);
+            const contract = { [key]: { enabled: true } };
+            await writeFile(resolve(directory, "public/default.json"), JSON.stringify(contract));
+            const result = await validate(widget);
+            assert.equal(result.valid, false);
+            assert.deepEqual(result.missing, [model]);
+        });
     });
-});
+}
