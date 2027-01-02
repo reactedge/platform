@@ -177,7 +177,7 @@ export class WidgetStructureValidator {
         const comparison = this.compareCanonicalFiles(
             widgetRoot,
             canonicalRoot,
-            [...sharedFiles, ...variantFiles[variant]].filter(
+            [...sharedFiles, ...variantFiles[variant], ...this.observabilityFiles(widgetRoot)].filter(
                 file => !widgetSpecificFiles.has(file),
             ),
         );
@@ -197,6 +197,20 @@ export class WidgetStructureValidator {
             modified: comparison.modified,
             unexpected,
         };
+    }
+
+    private observabilityFiles(widgetRoot: string): string[] {
+        const model = "src/activity/Model/Observability.ts";
+        if (existsSync(resolve(widgetRoot, model))) return [model];
+
+        // Older widgets without the observability contract can omit the model.
+        try {
+            const contract = JSON.parse(readFileSync(resolve(widgetRoot, "public/default.json"), "utf8"));
+            return contract?.observability !== undefined ? [model] : [];
+        } catch {
+            // Contract diagnostics belong to validate_contract.
+            return [];
+        }
     }
 
     private findUnexpectedFiles(
@@ -261,7 +275,7 @@ export class WidgetStructureValidator {
             const actual = resolve(widgetRoot, file);
             const canonical = resolve(canonicalRoot, file);
 
-            if (!existsSync(actual)) {
+            if (!existsSync(actual) || !lstatSync(actual).isFile()) {
                 missing.push(file);
                 continue;
             }
